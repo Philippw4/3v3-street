@@ -1,0 +1,135 @@
+import { test, expect, type Page } from '@playwright/test'
+const issues = new WeakMap<Page, string[]>()
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = []
+  issues.set(page, errors)
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('requestfailed', (r) => errors.push(r.url() + ' ' + r.failure()?.errorText))
+  page.on('response', (res) => {
+    const url = new URL(res.url())
+    if (res.status() >= 400 || !url.pathname.startsWith('/3v3-street/'))
+      errors.push(String(res.status()) + ' ' + res.url())
+  })
+  await page.clock.install()
+  await page.goto('./')
+  await expect(page.locator('#start')).toBeEnabled()
+})
+test.afterEach(async ({ page }) => {
+  await expect(page.getByRole('alert')).toBeHidden()
+  expect(issues.get(page)).toEqual([])
+})
+async function pauseTime(page: Page) {
+  const time = await page.evaluate(() => Date.now())
+  await page.clock.pauseAt(time + 5000)
+  await page.clock.fastForward(50)
+}
+async function advance(page: Page, ms: number) {
+  while (ms > 0) {
+    const dt = Math.min(200, ms)
+    await page.clock.fastForward(dt)
+    ms -= dt
+  }
+}
+test('Unterpfad, Reload, Profile, FPS und Hochformat', async ({ page }) => {
+  const binary = page.waitForResponse((r) => r.url().endsWith('.wasm'))
+  await page.reload()
+  await expect(page.locator('#start')).toBeEnabled()
+  await expect(page.locator('#view')).toBeVisible()
+  const response = await binary
+  expect(response.ok()).toBe(true)
+  expect(response.headers()['content-type']).toContain('application/wasm')
+  for (const [i, name] of ['Philipp', 'Wolfgang', 'Paul', 'Sam', 'Tim'].entries()) {
+    await page.locator('#list button').nth(i).click()
+    await expect(page.locator('#name')).toHaveText(name)
+    await expect(page.locator('#stats > div')).toHaveCount(10)
+    await expect(page.locator('#ovr')).toContainText(String([83, 92, 82, 82, 83][i]))
+  }
+  await page.locator('#fps').click()
+  await expect(page.locator('#frames')).toContainText('FPS')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('#turn')).toBeVisible()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.locator('#start').click()
+  await expect(page.locator('#active')).toHaveText('Tim')
+  await page.locator('#back').click()
+  await expect(page.locator('#menu')).toBeVisible()
+})
+test('Tastatur, Fokusverlust, perfekter Dreier und Reset', async ({ page }) => {
+  await page.locator('#start').click()
+  const hud = page.locator('#hud')
+  await expect(hud).toBeVisible()
+  await pauseTime(page)
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('ArrowLeft')
+  await page.keyboard.down('w')
+  await advance(page, 400)
+  await expect(hud).toHaveAttribute('data-motion', 'Sprint')
+  expect(Number(await hud.getAttribute('data-x'))).toBeLessThan(-3.35)
+  expect(Number(await hud.getAttribute('data-z'))).toBeGreaterThan(0)
+  expect(Number(await page.locator('#energy').getAttribute('aria-valuenow'))).toBeLessThan(100)
+  await page.keyboard.down('Space')
+  await advance(page, 150)
+  await expect(page.locator('#meter')).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  for (const key of ['w', 'ArrowLeft', 'Shift', 'Space']) await page.keyboard.up(key)
+  await advance(page, 100)
+  await expect(hud).toHaveAttribute('data-ball', 'held')
+  await page.keyboard.down('Space')
+  await advance(page, 1000)
+  await page.keyboard.up('Space')
+  await advance(page, 100)
+  await expect(hud).toHaveAttribute('data-ball', 'flight')
+  await expect(page.locator('#feedback')).toContainText('Perfekt')
+  await advance(page, 3300)
+  await expect(page.locator('#score')).toHaveText('3')
+  await expect(hud).toHaveAttribute('data-ball', 'held')
+  await page.clock.resume()
+  await page.locator('#reset').click()
+  await expect(page.locator('#score')).toHaveText('0')
+  await expect(hud).toHaveAttribute('data-x', '-3.350')
+})
+test.describe('Touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } })
+  test('Touch-Auswahl, Wurf und Zurücksetzen', async ({ page }) => {
+    await page.locator('#list button').nth(2).tap()
+    await page.locator('#start').tap()
+    await expect(page.locator('#active')).toHaveText('Paul')
+    await page.locator('#shoot').tap()
+    await expect(page.locator('#feedback')).toContainText('Zu früh')
+    await page.locator('#reset').tap()
+    await expect(page.locator('#feedback')).toBeEmpty()
+  })
+  test(
+    'Drei Kontakte für Bewegung, Sprint und Wurf, dann Touch-Abbruch',
+    { tag: '@cdp' },
+    async ({ page }) => {
+      await page.locator('#start').tap()
+      const hud = page.locator('#hud')
+      const session = await page.context().newCDPSession(page)
+      const send = (
+        type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+        ...touchPoints: { x: number; y: number; id: number }[]
+      ) => session.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const stick = { x: 100, y: 262, id: 1 },
+        move = { ...stick, x: 167 },
+        sprint = { x: 658, y: 265, id: 2 },
+        shoot = { x: 763, y: 316, id: 3 }
+      await send('touchStart', stick)
+      await send('touchMove', move)
+      await send('touchStart', move, sprint)
+      await send('touchStart', move, sprint, shoot)
+      await expect(hud).toHaveAttribute('data-motion', 'Sprint')
+      await expect(hud).toHaveAttribute('data-ball', 'charging')
+      expect(Number(await hud.getAttribute('data-x'))).toBeGreaterThan(-3.35)
+      await send('touchCancel')
+      await expect(hud).toHaveAttribute('data-motion', 'Idle')
+      await expect(hud).toHaveAttribute('data-ball', 'held')
+      await send('touchStart', stick)
+      await send('touchMove', move)
+      await send('touchStart', move, shoot)
+      await expect(hud).toHaveAttribute('data-ball', 'charging')
+      await send('touchEnd')
+      await expect(hud).toHaveAttribute('data-ball', 'flight')
+    },
+  )
+})

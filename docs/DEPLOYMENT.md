@@ -1,0 +1,22 @@
+# GitHub Pages für 3v3-street
+
+## Freigabe
+
+1. Im Repository [Philippw4/3v3-street](https://github.com/Philippw4/3v3-street) einen vorhandenen main als Basis verwenden. Ein ganz leeres Repository benötigt zuerst einen freigegebenen Initialcommit. Ohne Zielbranch kann GitHub keinen PR anzeigen. Den Feature-Branch nie als Ersatz für main veröffentlichen.
+2. In **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** wählen. Falls nötig die Umgebung **github-pages** für Deployments von main freigeben. Es werden keine eigenen Schlüssel oder bezahlten Dienste benötigt.
+3. Den PR von **feature/v0.1.0-foundation** nach **main** prüfen. Unter **Files changed** insbesondere Workflows, Lizenzen und Wurfregeln ansehen. Unter **Checks** auf erfolgreiche CI warten. Branchschutz für main und eine verpflichtende CI-Prüfung sind empfohlen.
+4. Nur der Product Owner oder ein autorisierter Maintainer gibt den Merge frei. Push auf main löst das Deployment aus. Bei aktivierten Pages gilt der Merge als Veröffentlichungsfreigabe. Unter **Actions → Deploy 3v3-street to GitHub Pages** die Jobs build und deploy und anschließend die Umgebungs-URL prüfen.
+
+Erwarteter Link nach erfolgreichem Deployment → https://philippw4.github.io/3v3-street/
+
+## Ablauf
+
+CI prüft Pull Requests und main mit Node aus .nvmrc, npm ci, Lint, Typecheck, Vitest, Build und Playwright. Deploy ruft dieselben Prüfungen über workflow_call auf, sodass das exakt geprüfte dist als Pages-Artefakt hochgeladen wird. Bei main laufen dadurch zwei Prüfläufe. Ein manueller Lauf ist auf main beschränkt. Keine Veröffentlichung aus PRs.
+
+Nur der separate Deploy-Job erhält pages: write und id-token: write zusätzlich zu contents: read. Quellcode wird dort nicht ausgecheckt. Die Actions sind auf Release-Commits fixiert. Concurrency gruppiert Veröffentlichungen und unterbricht einen laufenden Deploy nicht. Die Pages-Quelle wird nicht automatisch umgestellt.
+
+`vite.config.ts` setzt die Basis auf `/3v3-street/`. JS, CSS, WASM, dynamische Shader, Schriften und Icon werden gebündelt und mit Inhalts-Hashes oder inline ausgeliefert. Texturen entstehen zur Laufzeit. Es gibt keine externen Audiodateien. Die statischen Lizenzhinweise bleiben unverändert adressierbar. Keine Client-Routen unterhalb der Startadresse. Kein Node-Prozess auf GitHub Pages.
+
+## Probleme eingrenzen
+
+Bei 404 zuerst Projektname, Schrägstrich, Pages-Quelle und Artefaktwurzel prüfen. Bei Startfehler WebGL, WASM-Antwort mit application/wasm und fehlende Chunks prüfen. Bei abgewiesenem Deploy Environment-Regeln und Berechtigungen prüfen. Für ein Rollback einen geprüften Revert-PR des fehlerhaften Commits freigeben. Ein erneuter manueller Lauf von main baut den aktuellen Stand.

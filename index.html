@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101012" />
+    <title>Streetball 3v3 · Freies Training</title>
+    <link rel="icon" href="./src/ui/ball.svg" />
+  </head>
+  <body>
+    <canvas id="art" aria-hidden="true"></canvas>
+    <canvas id="view" aria-label="3D-Spielfeld und Spieler"></canvas>
+    <main id="menu">
+      <header>
+        <h1><img src="./src/ui/ball.svg" alt="" />Streetball <em>3v3</em></h1>
+        <div class="tools">
+          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.0</small>
+        </div>
+      </header>
+      <section id="roster">
+        <h2><i></i>Spieler wählen</h2>
+        <div id="list"></div>
+      </section>
+      <div id="alias"></div>
+      <section id="profile">
+        <div id="headline">
+          <div>
+            <h2 id="name"></h2>
+            <div id="role"></div>
+          </div>
+          <div id="ovr"></div>
+        </div>
+        <div id="stats"></div>
+        <div id="action">
+          <div class="venue">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" /></svg
+            >Urban Street <b>Freies Training</b>
+          </div>
+          <button id="start" disabled>
+            Training starten
+            <svg viewBox="0 0 30 24"><path d="m3 2 10 10-10 10M15 2l10 10-10 10" /></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+    <section id="hud" hidden>
+      <div class="top">
+        <div id="identity">
+          <strong id="active"></strong><label>Ausdauer</label>
+          <div id="energy" role="meter" aria-label="Ausdauer" aria-valuemin="0" aria-valuemax="100">
+            <span></span>
+          </div>
+        </div>
+        <div class="score"><small>Punkte</small><strong id="score">0</strong></div>
+        <div class="buttons">
+          <button id="reset" aria-label="Training zurücksetzen" title="Training zurücksetzen">
+            <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" /></svg>
+          </button>
+          <button id="back" aria-label="Zurück zur Auswahl" title="Zurück zur Auswahl">
+            <svg viewBox="0 0 24 24"><path d="m11 4-8 8 8 8M3 12h19" /></svg>
+          </button>
+        </div>
+      </div>
+      <output id="feedback"></output>
+      <div id="meter" hidden>
+        <div></div>
+        <span></span>
+      </div>
+      <div class="keys">
+        <kbd>WASD</kbd> Bewegen <kbd>Shift</kbd> Sprint <kbd>Leertaste</kbd> Wurf halten &amp;
+        loslassen
+      </div>
+      <div id="touch">
+        <div id="zone">
+          <div id="stick"><div></div></div>
+        </div>
+        <button id="sprint">Sprint</button><button id="shoot">Wurf</button>
+      </div>
+    </section>
+    <output id="frames" hidden></output>
+    <div id="loading">Spiel laden …</div>
+    <div role="alert" id="error" hidden></div>
+    <div id="turn">
+      <svg viewBox="0 0 50 42">
+        <rect x="4" y="13" width="42" height="25" rx="4" />
+        <path d="M39 21v9M9 10Q12 2 24 3l8 1m-6-4 6 4-6 4" /></svg
+      >Bitte drehe dein Gerät ins Querformat.
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
