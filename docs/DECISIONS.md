@@ -44,3 +44,19 @@ Alle Kamerawerte sind Startwerte. Der Product Owner entscheidet nach dem Praxist
 - Der Puffer erlaubt ein Kommando. Aktionen starten nur mit voller Kostendeckung. Das vermeidet einen negativen Kontostand, eine Verringerung des Tempos kurz vor null und abgebrochene Animationen. Alle Zeiten, Wege und Kosten in GAME_DESIGN.md sind vorläufig.
 - Gesten beginnen auf Dribble. Die Schwelle beträgt 6,5 % der kürzeren Displayseite, begrenzt auf 19 bis 38 CSS-Pixel. Ein Tipp dauert höchstens 240 ms, ein Wischer 570 ms und ein Kreis 950 ms. Die Winkel-, Form- und Zeittoleranzen sind in src/config/dribbling.ts gebündelt.
 - Animationen, Trikotelemente, Schuhdetails und das Tastensymbol sind eigenständig prozedural bzw. als SVG erstellt. Keine zusätzlichen Fremdassets oder Laufzeitabhängigkeiten. Die Lizenzliste aus Task 002 bleibt gültig.
+
+## Task 004 · v0.1.3
+
+Die bisherigen drei Profile erzwangen auch weit vom Korb eine gemeinsame Ansicht von Spieler und Ring. Die neue Kamera folgt zunächst der Ballführung. Beim Wurf schwenkt sie ohne Änderung von horizontalem Winkel oder Brennweite auf den gemeinsamen Ausschnitt. Bei langen Dreiern ist der Wechsel in Close am deutlichsten.
+
+| Preset   |   Höhe | Abstand | Horizontal | Neigung | FOV | Zoom | Verfolgung | Glättung | X-Versatz |
+| -------- | -----: | ------: | ---------: | ------: | --: | ---: | ---------: | -------: | --------: |
+| Close    | 1,58 m |  3,40 m |       −12° |      9° | 43° | 1,00 |     24 m/s |    45 ms |    0,78 m |
+| Balanced | 1,94 m |  4,45 m |        10° |   10,4° | 42° | 1,00 |     20 m/s |    55 ms |    1,22 m |
+| Wide     | 2,95 m |  7,80 m |        16° |   11,9° | 43° | 1,00 |     20 m/s |    80 ms |    2,45 m |
+
+- Balanced bleibt vorläufiger Startwert. Y-Versatz 0 m, Zoomgrenzen 0,80 und 1,14. Grenzregler wirken beim Überschreiten. Tracking und Glättung beurteilt man in Bewegung. Extreme eigene Werte können die Figur anschneiden. Die Projektionstests gelten für die drei Vorgaben.
+- Korrektur zu Task 003. Im ausgelieferten Quellcode war der Schlüssel weiterhin `3v3-street:training:1`. Das neue Profil endet auf `:3`. Beim ersten Laden übernimmt es Grafik- und Trainingswerte aus `:2` oder `:1`, setzt aber Kamera und Wurftempo neu. Altprofile bleiben erhalten.
+- Die Wischschwelle beträgt 5,7 % der kurzen Seite, mindestens 19 und höchstens 38 CSS-Pixel. Auf 390 Pixeln sind das 22,23 statt 25,35 Pixel. Zeitgrenzen, Abbruch, Einzelkommando, Kreis- und Richtungsprüfung bleiben erhalten.
+- Die Folge Hesitation, Crossover, Between the Legs, Behind the Back, Spin und Stepback kostet ohne Regenerationspause je nach Profil etwa 26,4 bis 35,8 von 100. Der Preis pro Move bleibt vorerst bestehen. Erst bei verfrühter Erschöpfung im Gerätetest einen niedrigeren lokalen Verbrauchsfaktor vergleichen. Die Spielbarkeit des zeitlich kürzeren Green-Fensters ist auf dem Gerät separat zu prüfen.
+- Keine neuen Bibliotheken oder Fremdassets. Die veränderte Himmelsgeometrie verwendet dieselbe eigene Textur. Die Wettkampfregeln und übrigen Spielmodi bleiben außerhalb dieses Auftrags.

@@ -2,22 +2,22 @@
 
 Alle fünf Profile sind kostenlos und ab Start spielbar. Die Datenquelle ist `src/game/characters/roster.ts`. OVR ist der gerundete arithmetische Mittelwert der zehn Attribute. Die vorläufigen Fähigkeiten liegen ausschließlich als Konfiguration vor. Effekte sind offen. Keine Fähigkeit wirkt im Training.
 
-| Wert                  | Philipp | Wolfgang | Paul | Sam |  Tim |
-| --------------------- | ------: | -------: | ---: | --: | ---: |
-| Geschwindigkeit       |      90 |      100 |   90 |  90 |   75 |
-| Dribbling             |      95 |      100 |   90 |  70 |   70 |
-| Passen                |      90 |       95 |   85 |  70 |   75 |
-| Mitteldistanz         |      90 |       85 |   95 |  60 |   80 |
-| Dreier                |      80 |       95 |   85 |  50 |   70 |
-| Korbleger             |     100 |       95 |   90 |  85 |   95 |
-| Dunking               |      60 |       85 |   70 | 100 |   95 |
-| Steals                |      80 |       80 |   70 |  90 |   75 |
-| Blocks                |      75 |       95 |   70 | 100 |   95 |
-| Rebounds              |      70 |       90 |   70 | 100 |   95 |
-| OVR                   |      83 |       92 |   82 |  82 |   83 |
-| Größe in cm           |     183 |      183 |  180 | 195 |  195 |
-| Wurfzeit in s         |       1 |     0,95 |  0,8 | 1,1 | 1,15 |
-| Sprintverbrauch pro s |      18 |       21 |   17 |  19 |   23 |
+| Wert                  | Philipp | Wolfgang | Paul |  Sam |   Tim |
+| --------------------- | ------: | -------: | ---: | ---: | ----: |
+| Geschwindigkeit       |      90 |      100 |   90 |   90 |    75 |
+| Dribbling             |      95 |      100 |   90 |   70 |    70 |
+| Passen                |      90 |       95 |   85 |   70 |    75 |
+| Mitteldistanz         |      90 |       85 |   95 |   60 |    80 |
+| Dreier                |      80 |       95 |   85 |   50 |    70 |
+| Korbleger             |     100 |       95 |   90 |   85 |    95 |
+| Dunking               |      60 |       85 |   70 |  100 |    95 |
+| Steals                |      80 |       80 |   70 |   90 |    75 |
+| Blocks                |      75 |       95 |   70 |  100 |    95 |
+| Rebounds              |      70 |       90 |   70 |  100 |    95 |
+| OVR                   |      83 |       92 |   82 |   82 |    83 |
+| Größe in cm           |     183 |      183 |  180 |  195 |   195 |
+| Wurfzeit in s         |    0,70 |    0,665 | 0,56 | 0,77 | 0,805 |
+| Sprintverbrauch pro s |      18 |       21 |   17 |   19 |    23 |
 
 ## Philipp – The Floor General
 

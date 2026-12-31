@@ -1,4 +1,4 @@
-# Architektur v0.1.2
+# Architektur v0.1.3
 
 ## Laufzeit
 
@@ -33,6 +33,8 @@ Es gibt genau einen Ballzustand. Aus held wird beim Drücken charging. Abbruch f
 
 Spätere Kontakte gehören vor die Positionsübernahme, ein Steal in die Besitzlogik. Eine spätere Serverinstanz müsste Eingaben nach Tick und Sequenz ordnen, Berechtigungen prüfen und Zustand einschließlich Phase, Hand, Restenergie und Vormerkung bestätigen. Online-Logik, Steals und Ankle Breaker sind außerhalb dieses Builds.
 
+Die lokale Funktion `shotTime` teilt die persönliche Zielzeit durch `shotSpeed`. Anzeige, Sprunghöhe und Bewertung teilen diese Dauer. Bei einem Wurf aus einer Bewegung bleibt der Puffer leer. Der letzte Schritt belegt höchstens 57 % der Zielzeit, bei einem Stepback läuft der Rest mit mindestens 1,26-fachem Tempo. Die Streckung endet regulär bei 91 %. Bei zu langem Halten sinkt die Figur zurück. Nach dem Abwurf dauert die Landung 360 ms. Bei späteren Online-Spielen muss der Server die Parameter vorgeben.
+
 ## Physische Green Releases
 
 1. Der Wert entsteht an der Fußposition beim Übergang zu flight. Die Wurfzeit bestimmt den relativen Timingfehler. Innerhalb des Fensters wird kein Zufallswert gezogen. Ein normaler Wurf kann ebenfalls das Ziel erhalten.
@@ -42,9 +44,9 @@ Spätere Kontakte gehören vor die Positionsübernahme, ein Steal in die Besitzl
 
 ## Darstellung und Lebenszyklus
 
-Die FreeCamera liest Spieler, Korb, optional den freien Ball und später weitere Aktionspunkte aus dem Fokus in `rendering/camera.ts`. Seitliche Projektion, Bildschutz, begrenzte Nachführung und Sichtfeld laufen unabhängig von den Regeln. Kamera A startet vorläufig mit Balanced. Die Schnittmenge der zulässigen seitlichen Bildausschnitte und die Projektion von Füßen, Ring und Ball begrenzen Abstand und Neigung. Die Blickrichtung folgt der Kameraeinstellung und bleibt bei Drehungen der Figur stabil.
+Die FreeCamera liest Spieler, Korb, optional den freien Ball und später weitere Aktionspunkte aus dem Fokus in `rendering/camera.ts`. Seitliche Projektion, Bildschutz, begrenzte Nachführung und Sichtfeld laufen unabhängig von den Regeln. Kamera A startet vorläufig mit Balanced. Beim Dribbeln gelten Höhe, Blickrichtung, Zielversatz und Abstand geteilt durch den begrenzten Zoom direkt. Der seitliche Schutz hält die Kamera zwischen Zaun und Korbständer. Beim Aufladen interpoliert die Kamera zum gemeinsamen Ausschnitt für Füße und Ring. Die Winkel der oberen und unteren Bildgrenze bestimmen per Intervallsuche die nötige Tiefe. Im Flug folgt die Neigung dem Ball. Die Kamera kann dabei die Füße ausblenden. Die Blickrichtung folgt der Kameraeinstellung und bleibt bei Drehungen der Figur stabil.
 
-`rendering/district.ts` zeichnet eine eigene Skyline, einen Fassadenatlas und ein Wandbild. Statische Umgebungsteile teilen Materialien. Einfache Körperteile werden je beweglichem Gelenk über Vertexfarben gebündelt. Die Darstellung nutzt Lichtverlauf und Schatten im Bodenmaterial, weiche Kontakte unter Ball und Figur sowie Nebel. Die Kollisionsgeometrie ist unverändert. Low, Medium, High und Ultra begrenzen Renderpixel auf 0,85 / 1,5 / 2,1 / 3 Millionen und die effektive Pixeldichte auf 1 / 1,4 / 1,6 / 2. Die niedrigste Grenze einschließlich Geräte-DPR gilt. Automatische Stufenwechsel und teurere Schatten bleiben bis zu vergleichbaren Gerätemessungen zurückgestellt.
+`rendering/district.ts` zeichnet eine eigene, um das Spielfeld gebogene Skyline, einen Fassadenatlas und ein Wandbild. Statische Umgebungsteile teilen Materialien. Einfache Körperteile werden je beweglichem Gelenk über Vertexfarben gebündelt. Die Darstellung nutzt Lichtverlauf und Schatten im Bodenmaterial, weiche Kontakte unter Ball und Figur sowie Nebel. Die Kollisionsgeometrie ist unverändert. Low, Medium, High und Ultra begrenzen Renderpixel auf 0,85 / 1,5 / 2,1 / 3 Millionen und die effektive Pixeldichte auf 1 / 1,4 / 1,6 / 2. Die niedrigste Grenze einschließlich Geräte-DPR gilt. Automatische Stufenwechsel und teurere Schatten bleiben bis zu vergleichbaren Gerätemessungen zurückgestellt.
 
 `config/practice.ts` validiert Testprofile und Zahlenbereiche. `ui/developer.ts` verwaltet Regler, lokale Speicherung, Bericht und Textkopie. Der Durchschnitt verwendet aktive Zeit seit Messbeginn, das 95. Perzentil höchstens 600 letzte Bildintervalle. Die Draw Calls stammen aus Differenzen des Babylon-Engine-Zählers. Bei einem Engine-Update die Zählweise erneut prüfen. Keine Hardwareauslastung aus den FPS ableiten. Bei Pause wird der Zeitübergang übersprungen.
 

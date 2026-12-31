@@ -33,3 +33,10 @@ Chromium und WebKit luden über die öffentliche Adresse v0.1.1 und Havok mit HT
 ## Veröffentlichung v0.1.2
 
 Nach Freigabe durch den Product Owner hat der [Pages-Lauf](https://github.com/Philippw4/3v3-street/actions/runs/53045622463) den geprüften Build aus df59270 mit Commit 9a3663d veröffentlicht. Alle 34 Dateien auf der öffentlichen Seite waren bytegleich mit dem freigegebenen Paket. Chromium und WebKit luden die Spielversion v0.1.2 und Havok. In beiden Browsern startete das Training per Touch. Behind the Back, Stepback und ein zeitgesteuerter Sprungwurf ergaben jeweils drei Punkte ohne erfasste Seiten- oder Ladefehler. Die Abnahme auf einem echten iPhone bleibt offen. Kein Merge und keine Änderung an main.
+
+## Task 004 · v0.1.3 · Gameplay Refinement
+
+- Ausgangspunkt war der vollständige GitHub-Quellstand 4103073 nach der Veröffentlichung von v0.1.2. Alle 34 Dateien des Vergleichsbuilds stimmen mit dem Pages-Commit 9a3663d überein. Task 003 war abgeschlossen. Vor der Änderung liefen 75 Projekt- und 16 Browserfälle erfolgreich.
+- e7821fd trennt die Nahansicht im Dribbling vom gemeinsamen Ausschnitt bei Würfen und korrigiert die lokale Migration. ae59287 überarbeitet die Bewegungen und verkürzt das Eingabefenster bis zur ersten Vormerkung. Der Geometrietest zeigte bei Between the Legs noch eine Überschneidung. Angepasste Schrittlänge, Tiefe und Ballhöhe beheben sie in der Testmatrix.
+- 7d40d45 synchronisiert das um 30 % verkürzte Timing mit Wurf, Handübergabe und Entwicklerregler. Aufnahmen zeigten bei hohen Würfen einen sichtbaren Hintergrundrand sowie zu wenig Abstand zwischen Ring und Dribble. c77ee6f korrigiert den Ausschnitt, schützt den Bereich um den Korbständer und spannt die bestehende Himmelstextur über einen Bogen.
+- Die neue Version befindet sich auf feature/v0.1.3-gameplay-refinement. Der stabile Zielbranch main fehlt. Daher kein PR, kein Merge und keine Veröffentlichung. Die offene Abnahme umfasst Standardkamera, subjektives Timing, Gesten und Leistung auf dem iPhone. Die Messmethoden und Prüfschritte stehen in TESTING.md.

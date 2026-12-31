@@ -1,4 +1,4 @@
-# Streetball 3v3 · v0.1.2
+# Streetball 3v3 · v0.1.3 · Entwicklungsbranch
 
 **Freies Training auf Urban Street** mit sechs Dribbling-Moves, frei verkettbaren Aktionen und drei niedrigen Seitenkameras. Kader und Spielregeln bleiben erhalten.
 
@@ -26,18 +26,18 @@ Im Training die Taste **Dribble** antippen oder dort eine Geste beginnen. Der Fi
 | Spin Move        | Kreis gegen oder im Uhrzeigersinn | V oder B |
 | Stepback         | nach unten                        | X        |
 
-Zum Ausprobieren zuerst tippen, dann ab der Mitte der Finte nach rechts wischen und mit dem linken Stick plus Sprint weiterziehen. Einen Wurf schon gegen Ende eines Stepbacks halten und im grünen Bereich loslassen. Ein grüner Hintergrund auf Dribble zeigt eine vorgemerkte Aktion. Bei zu wenig Ausdauer warten oder normal laufen.
+Zum Ausprobieren zuerst tippen, dann nach dem ersten Viertel der Finte nach rechts wischen und mit dem linken Stick plus Sprint weiterziehen. Einen Wurf schon gegen Ende eines Stepbacks halten und im grünen Bereich loslassen. Ein grüner Hintergrund auf Dribble zeigt eine vorgemerkte Aktion. Bei zu wenig Ausdauer warten oder normal laufen.
 
 ## Lokale Testeinstellungen
 
 Im Training zweimal schnell auf **Punkte** tippen oder F8 drücken. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
 
-- **Kamera A** bietet die Presets Close, Balanced und Wide. Die zwölf Parameter wirken auf die Kameraführung. Der Bildschutz kann die Entfernung und Neigung zusätzlich begrenzen. „Kopieren“ exportiert die gewählte Konfiguration als JSON.
-- **Training** verändert nur die lokalen Versuchsparameter. Zwischen zwei Würfen einstellen. Die fünf Profile bleiben unverändert. „Kopieren“ liefert das gesamte lokale Profil.
+- **Kamera A** bietet die Presets Close, Balanced und Wide. Die zwölf Parameter wirken auf die Kameraführung. Beim Dribbeln folgt die Kamera der Figur. Während des Wurfs öffnet sie den Bildausschnitt für den Korb. An den Rändern schützt ein seitlicher Grenzwert vor dem Korbständer und den Zäunen. „Kopieren“ exportiert die gewählte Konfiguration als JSON.
+- **Training** verändert nur die lokalen Versuchsparameter. „Wurftempo ×“ zwischen zwei Würfen einstellen. 1,00 entspricht bei Philipp 700 ms, 1,25 ergibt 560 ms. Die fünf Profile bleiben unverändert. „Kopieren“ liefert das gesamte lokale Profil.
 - **Performance** bietet vier Auflösungsbudgets. „Messung neu starten“ beginnt ein neues Zeitfenster. Optional die Anzeige im Spiel einschalten und das Menü schließen. Nach dem Test erneut öffnen und „Kopieren“ wählen. Wenn die Zwischenablage gesperrt ist, den markierten Text im Exportfeld verwenden.
 - **Alles zurücksetzen** stellt in allen Bereichen die Ausgangswerte wieder her. Der Kreispfeil auf dem Court startet eine neue Einheit mit den gewählten Einstellungen.
 
-Die Werte liegen im Browser dieses Geräts unter `3v3-street:training:2`. Ohne Speicherzugriff gelten sie bis zum Neuladen. Es gibt keine automatische Übertragung. Die Auswahl der Grafikeinstellung verändert ausschließlich die Renderauflösung.
+Die Werte liegen im Browser dieses Geräts unter `3v3-street:training:3`. Ohne Speicherzugriff gelten sie bis zum Neuladen. Es gibt keine automatische Übertragung. Die Auswahl der Grafikeinstellung verändert ausschließlich die Renderauflösung.
 
 ## Cloud-Entwicklung
 

@@ -6,6 +6,8 @@
 
 **v0.1.2** ergänzt sechs kombinierbare Dribblings, angepasste Animationen und drei Kameras im freien Training. Der Feature-Branch ist auf GitHub gesichert. Die öffentliche Testversion ist v0.1.2.
 
+**v0.1.3** liegt zur Abnahme auf dem Entwicklungsbranch. Fokus sind Kameraführung, freiere Kombinationen, individuelle Bewegungen und schnellere Sprungwürfe. Der nächste öffentliche Test erfordert eine Freigabe.
+
 **Nächster empfohlener Schritt** ist eine Geräteabnahme mit Messungen für Ladezeit, Bildrate, Touch-Verzögerung, Wurftiming und Kamera an den Spielfeldgrenzen. Erst nach Freigabe einen eigenen Folgeauftrag definieren.
 
 ## Bestätigte langfristige Ziele ohne Terminzusage
