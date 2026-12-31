@@ -176,3 +176,55 @@ test('Simulation ist bei 30, 60 und 144 Hz identisch', () => {
   expect(run(30)).toEqual(run(144))
   expect(run(60)).toEqual(run(144))
 })
+test('Frühes Puffern beschleunigt nur den Ausklang und kostet einmal', () => {
+  for (let i = 0; i < 5; i++) {
+    const g = game(i)
+    for (const kind of all) {
+      g.reset()
+      g.action(cmd(kind), idle)
+      const a = g.dribble.active!
+      let elapsed = 0
+      while (g.dribble.phase < 0.25) {
+        g.tick(idle)
+        elapsed += dt
+      }
+      expect(g.action(cmd('cross', -1), idle)).toBe(true)
+      expect(g.action(cmd('legs'), idle)).toBe(false)
+      while (g.dribble.active === a) {
+        g.tick(idle)
+        elapsed += dt
+      }
+      expect(elapsed).toBeLessThan(a.duration)
+      expect(g.dribble.chain).toBe(2)
+      expect(g.ball.state).toBe('held')
+      expect(g.state.stamina).toBeCloseTo(100 - a.cost - g.dribble.active!.cost)
+      while (g.dribble.active) g.tick(sprint)
+      tick(g, 8, sprint)
+      expect(g.state.motion).toBe('Sprint')
+    }
+  }
+})
+test('Rhythmus und Höhe variieren im Stand ohne Positionsänderung', () => {
+  for (let i = 0; i < 5; i++) {
+    const g = game(i)
+    const peaks: number[] = [],
+      periods: number[] = []
+    let start = 0,
+      peak = 0
+    for (let j = 0; j < 800; j++) {
+      const phase = g.state.bounce
+      g.tick(idle)
+      if (g.state.bounce < phase) {
+        peaks.push(peak)
+        periods.push(j - start)
+        peak = 0
+        start = j
+      }
+      peak = Math.max(peak, playerPose(g).ball.y)
+    }
+    expect(Math.max(...peaks) - Math.min(...peaks)).toBeGreaterThan(0.1)
+    expect(Math.max(...periods) - Math.min(...periods)).toBeGreaterThan(5)
+    expect(g.state.x).toBe(tuning.spawn)
+    expect(g.ball.state).toBe('held')
+  }
+})

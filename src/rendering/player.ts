@@ -253,6 +253,7 @@ export function avatar(s: Shapes, p: Player) {
     hips.position.set(shift, rise, 0)
     body.position.set(shift, rise + 0.946 * (1 - cs), -0.946 * sn)
     body.rotation.x = lean
+    body.rotation.z = -shift * 0.29 * (1 - reach)
     face.rotation.set(0.06 - lean + reach * 0.24, -0.6 * foot.open, 0.07 * foot.hand * (1 - reach))
     for (const { i, hip, knee, shoe, arm, elbow } of limbs) {
       // Solve a planted sole and a travelling foot with the actual thigh
@@ -290,8 +291,9 @@ export function avatar(s: Shapes, p: Player) {
       )
       const y = goalY / scale - body.position.y,
         z = (bz + 0.055 * reach) / scale - body.position.z
-      const gx = goalX / (scale * width)
-      const gy = y * cs + z * sn
+      const roll = body.rotation.z
+      const gx = goalX / (scale * width) + y * Math.sin(roll)
+      const gy = (y * Math.cos(roll) - goalX * Math.sin(roll)) * cs + z * sn
       const gz = z * cs - y * sn
       target.set(
         i * (0.32 + 0.47 * foot.spread) * (1 - weight) + gx * weight,
@@ -318,5 +320,5 @@ export function avatar(s: Shapes, p: Player) {
       inv.multiplyToRef(lower, elbowQ)
     }
   }
-  return { root, hips, preview, animate }
+  return { root, hips, body, preview, animate }
 }

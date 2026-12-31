@@ -1,5 +1,5 @@
 import { Dribbling, type DribbleCommand } from './dribble'
-import { combo } from '../../config/dribbling'
+import { combo, styles } from '../../config/dribbling'
 import { practiceDefaults, court as c, tuning as t, dt, clamp, type V } from '../../config/game'
 import type { Player } from '../characters/roster'
 import type { BallPhysics } from '../physics/ball'
@@ -35,6 +35,8 @@ function initial() {
     motion: 'Idle',
     stride: 0,
     bounce: 0,
+    pulse: 0,
+    cut: 0,
     yaw: -Math.PI / 2,
     plantTime: 0,
     intensity: 0,
@@ -164,6 +166,7 @@ export class Training {
     const n = Math.hypot(input.x, input.z)
     if (s.stamina <= 0) s.tired = true
     if (s.stamina >= t.restart) s.tired = false
+    const style = styles[p.position]
     const moves = this.dribble
     moves.advance()
     const move = moves.active
@@ -176,7 +179,7 @@ export class Training {
     const scale = n < t.deadzone ? 0 : (speed * (wantSprint ? options.sprint : 1)) / Math.max(1, n)
     const push =
       wantSprint && moves.link > combo.link - combo.sprintExit
-        ? 1 + (0.13 * (moves.link - combo.link + combo.sprintExit)) / combo.sprintExit
+        ? 1 + (style.burst * (moves.link - combo.link + combo.sprintExit)) / combo.sprintExit
         : 1
     const stick = move
       ? move.kind === 'stepback'
@@ -196,10 +199,10 @@ export class Training {
     const reversing = dx * s.vx + dz * s.vz < 0
     const braking = Math.hypot(dx, dz) < before
     const response = reversing
-      ? t.reverse
+      ? t.reverse * style.drive
       : braking
         ? options.braking
-        : options.response * (wantSprint ? 1.32 : 1)
+        : options.response * style.drive * (wantSprint ? 1.32 : 1)
     const blend = 1 - Math.exp(-dt * response)
     s.vx += (dx - s.vx) * blend
     s.vz += (dz - s.vz) * blend
@@ -230,7 +233,11 @@ export class Training {
       stand +
       (run - stand) * Math.min(1, ratio) +
       (fast - run) * clamp((ratio - 1) / (options.sprint - 1), 0, 1)
-    if (!move) s.bounce = (s.bounce + dt * hz * options.rhythm * (0.8 + p.stats[1] / 450)) % 1
+    if (!move) {
+      s.pulse += dt * (2.45 + 1.6 * s.intensity) * style.pace
+      const rhythm = style.pace * (1 + 0.085 * Math.sin(s.pulse) + 0.045 * Math.sin(s.pulse * 1.63))
+      s.bounce = (s.bounce + dt * hz * options.rhythm * rhythm * (0.8 + p.stats[1] / 450)) % 1
+    }
     s.netTime = Math.max(0, s.netTime - dt)
     s.rebound = Math.max(0, s.rebound - dt)
     if (!s.rebound) s.returning = null
@@ -242,6 +249,8 @@ export class Training {
       const limit = ((options.turn * Math.PI) / 180) * dt
       s.yaw += clamp(error, -limit, limit)
     }
+    const across = (s.vx * Math.cos(s.yaw) - s.vz * Math.sin(s.yaw)) / speed
+    s.cut += (clamp(across, -1, 1) - s.cut) * (1 - Math.exp(-dt * 12))
     moves.finish(p, s, input, options.drain)
     const b = this.ball
     if (b.state === 'charging') {

@@ -1,5 +1,5 @@
 import { tuning as t, clamp } from '../../config/game'
-import { moves } from '../../config/dribbling'
+import { moves, styles } from '../../config/dribbling'
 import { smooth } from './dribble'
 import type { Training } from './training'
 
@@ -10,18 +10,25 @@ export function handling(game: Training) {
   const { dribble, state: s, player: p } = game
   const a = dribble.active
   const size = p.height / 183
-  const apex = (0.99 - 0.16 * s.intensity) * game.practice.bounce * size
+  const style = styles[p.position]
+  const beat = Math.sin(s.pulse * 1.37)
+  const press = Math.cos(2 * Math.PI * s.bounce)
+  const apex =
+    (0.99 + 0.085 * beat - 0.19 * s.intensity - 0.06 * s.brake) *
+    game.practice.bounce *
+    size *
+    style.carry
   const side = -dribble.hand
-  const radius = 0.4 * p.width + 0.048
-  const normalZ = -0.27 - 0.18 * s.intensity
+  const radius = 0.4 * p.width + 0.07 + 0.042 * Math.sin(s.pulse) + 0.035 * Math.abs(s.cut)
+  const normalZ = -0.3 - 0.21 * s.intensity + 0.055 * press - 0.05 * beat
   const normalY = t.radius + (apex - t.radius) * 4 * s.bounce * (1 - s.bounce)
   const out = {
     x: side * radius,
     y: normalY,
     z: normalZ,
     hand: side,
-    sink: 0,
-    shift: 0,
+    sink: 0.035 * (1 + press) + 0.022 * (1 - beat),
+    shift: style.sway * (side * (0.04 - 0.032 * press) + 0.043 * Math.sin(s.pulse) + 0.056 * s.cut),
     split: 0,
     spread: 0,
     open: 0,
@@ -34,23 +41,44 @@ export function handling(game: Training) {
   const swap = moves[kind].swap
   const window = smooth(q / 0.29) * smooth((1 - q) / 0.28)
   const wave = Math.sin(q * Math.PI)
-  const change = swap ? smooth((q - 0.22) / 0.56) : 0
+  const span = kind === 'cross' ? style.transfer : 0.56
+  const change = swap ? smooth(0.5 + (q - 0.5) / span) : 0
   const height =
-    kind === 'hesitation' ? 1.21 : kind === 'spin' ? 0.96 : kind === 'stepback' ? 0.97 : 0.83
+    kind === 'hesitation'
+      ? 1.16
+      : kind === 'cross'
+        ? 0.74
+        : kind === 'spin'
+          ? 0.96
+          : kind === 'stepback'
+            ? 0.97
+            : kind === 'legs'
+              ? 0.675
+              : 0.83
   const impact =
-    kind === 'hesitation' ? 0.6 : kind === 'stepback' ? 0.42 : kind === 'legs' ? 0.475 : 0.5
+    kind === 'hesitation'
+      ? 0.6
+      : kind === 'stepback'
+        ? 0.42
+        : kind === 'legs'
+          ? 0.465
+          : kind === 'cross'
+            ? 0.47
+            : 0.5
   const hit =
     q < impact
-      ? 1 - clamp((q - 0.16) / (impact - 0.16), 0, 1)
+      ? 1 - clamp((q - 0.195) / (impact - 0.195), 0, 1)
       : clamp((q - impact) / (0.88 - impact), 0, 1)
   const drop =
     t.radius +
     ((q >= impact && kind === 'hesitation' ? apex : height * size) - t.radius) *
       (2 * hit - hit * hit)
-  out.y = mix(mix(normalY, drop, smooth(q / 0.16)), apex, smooth((q - 0.88) / 0.12))
+  out.y = mix(mix(normalY, drop, smooth(q / 0.195)), apex, smooth((q - 0.88) / 0.12))
   out.hand = start * (1 - 2 * change)
   out.x = out.hand * (radius + 0.13 * window)
   out.z = mix(normalZ, -0.5, window)
+  const restSink = out.sink,
+    restShift = out.shift
   out.sink = wave * 0.13
   out.spread = wave * 0.14
   out.shift = wave * start * (0.14 - 0.28 * change)
@@ -58,47 +86,55 @@ export function handling(game: Training) {
   switch (kind) {
     case 'cross':
       out.z -= 0.25 * window
-      out.sink += 0.08 * window
-      out.split = Math.sin(q * 2 * Math.PI) * 0.19
+      out.sink += 0.1 * window
+      out.shift = start * window * (0.19 - 0.38 * change)
+      out.open = window * 0.72
+      out.split = Math.sin(q * 2 * Math.PI) * 0.225 * start
       break
     case 'legs':
       // Pass diagonally across the gap between two staggered feet.
       out.z = mix(normalZ, 1.14 * (change - 0.5), smooth(q / 0.23) * smooth((1 - q) / 0.19))
-      out.split = start * 0.47 * window
-      out.spread = 0.025 * window
-      out.sink = 0.075 * window
+      out.split = start * 0.51 * window
+      out.spread = 0.01 * window
+      out.sink = 0.095 * window
+      out.shift = start * window * (0.105 - 0.21 * change)
       out.open = window * 0.23
       break
     case 'behind':
       out.z = mix(
         normalZ,
-        0.29 + 0.23 * Math.sin(change * Math.PI),
+        0.32 + 0.27 * Math.sin(change * Math.PI),
         smooth(q / 0.35) * smooth((1 - q) / 0.35),
       )
-      out.x += start * 0.12 * Math.sin(change * 2 * Math.PI)
+      out.x += start * 0.14 * Math.sin(change * 2 * Math.PI)
       out.split = -0.17 * start * window
-      out.open = -0.3 * wave
+      out.open = -0.45 * wave
       break
     case 'spin':
       out.open = 0
       out.spread = 0.035 * window
-      out.pivot = a.dir * window
+      out.pivot = a.dir * window * Math.cos(q * Math.PI)
       out.z = mix(normalZ, -0.32, window)
       out.x = start * (radius + 0.17 * window)
-      out.split = 0.24 * a.dir * wave
+      out.split = 0.26 * a.dir * Math.sin(2 * Math.PI * q)
       break
     case 'stepback':
       out.open = 0.12 * window
-      out.sink = 0.17 * wave
-      out.split = 0.3 * start * wave
+      out.sink = 0.18 * Math.sin(Math.PI * smooth(q))
+      out.split = 0.34 * start * wave
+      out.pivot = start * wave * Math.cos(Math.PI * q)
       out.z = mix(normalZ, -0.4, window)
       break
     case 'hesitation':
-      out.sink = 0.09 * wave - 0.105 * Math.sin(q * 2 * Math.PI)
+      out.sink = 0.09 * wave - 0.14 * Math.sin(q * 2 * Math.PI)
       out.x = start * (radius + 0.15 * window)
       out.shift = 0.16 * start * Math.sin(2 * q * Math.PI)
-      out.open = 0.42 * wave
+      out.open = 0.65 * Math.sin(2 * Math.PI * q)
+      out.split = 0.2 * start * wave
       break
   }
+  const weight = smooth(q / 0.19) * smooth((1 - q) / 0.16)
+  out.shift = mix(restShift, out.shift * style.sway, weight)
+  out.sink = mix(restSink, out.sink, weight)
   return out
 }

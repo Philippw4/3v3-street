@@ -44,3 +44,17 @@ test('Abbruch, lange Berührung, Zurückwischen und halbe Gesten', () => {
   s.cancel()
   expect(s.end(90, 40, 120)).toBeUndefined()
 })
+test('Kurze Wischfolgen trennen links, rechts und diagonal', () => {
+  const s = new Stroke()
+  for (let n = 0; n < 10; n++) {
+    const t = 100 * n
+    s.begin(150, 90, t, 390)
+    const dx = n % 2 ? -23 : 23,
+      dy = n % 3 ? 4 : 20
+    expect(s.end(150 + dx, 90 + dy, t + 65)).toEqual({
+      kind: n % 3 ? 'cross' : 'behind',
+      dir: n % 2 ? -1 : 1,
+    })
+    expect(s.end(150 + dx, 90 + dy, t + 66)).toBeUndefined()
+  }
+})

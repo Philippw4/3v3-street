@@ -1,4 +1,4 @@
-import { combo, moves, type Trick } from '../../config/dribbling'
+import { combo, moves, styles, type Trick } from '../../config/dribbling'
 import { clamp, court, dt } from '../../config/game'
 import type { Player } from '../characters/roster'
 import type { Controls } from './training'
@@ -69,7 +69,15 @@ export class Dribbling {
       (1.24 - 0.31 * skill) *
       (chained ? 1 - 0.085 * skill : 1) *
       (p.position === 'SF' && kind === 'stepback' ? 0.9 : p.position === 'C' ? 1.06 : 1)
-    const distance = spec.distance * (0.89 + 0.2 * skill)
+    const lateral = kind === 'cross' || kind === 'behind'
+    const range = lateral
+      ? styles[p.position].cut
+      : kind === 'stepback' && p.position === 'SF'
+        ? 1.1
+        : kind === 'hesitation' && p.position === 'PF'
+          ? 1.22
+          : 1
+    const distance = spec.distance * (0.89 + 0.2 * skill) * range
     let dx = dir * Math.cos(axis),
       dz = -dir * Math.sin(axis)
     const n = Math.hypot(input.x, input.z)
@@ -85,7 +93,7 @@ export class Dribbling {
       dx = -tx - 0.22 * Math.sin(s.yaw) + 0.29 * ix
       dz = -tz - 0.22 * Math.cos(s.yaw) + 0.29 * iz
     } else if (kind === 'legs' || kind === 'hesitation') {
-      const side = kind === 'legs' ? this.hand * 0.68 : 0
+      const side = kind === 'legs' ? this.hand * (p.position === 'PF' ? 0.36 : 0.72) : 0
       dx = ix - tz * side
       dz = iz + tx * side
     } else if (kind === 'spin') {
@@ -115,19 +123,22 @@ export class Dribbling {
     const a = this.active
     if (!a) return
     const prev = this.phase
-    a.elapsed = Math.min(a.duration, a.elapsed + dt)
+    a.elapsed = Math.min(
+      a.duration,
+      a.elapsed + dt * (this.queued && prev >= combo.recovery ? combo.exitRate : 1),
+    )
     const t = this.phase
-    const delay = a.kind === 'hesitation' ? 0.46 : a.kind === 'stepback' ? 0.1 : 0.21
+    const delay = moves[a.kind].load
     const speed = (travel(t, delay) - travel(prev, delay)) / dt
     let arc = 0
     if (a.kind === 'spin') {
-      const delta = smooth(t) - smooth(prev)
+      const delta = (smooth(t) - smooth(prev)) * 0.82 + 0.18 * (t - prev)
       this.spin = a.dir * 2 * Math.PI * delta
       arc = (a.dir * 0.32 * (Math.sin(Math.PI * smooth(t)) - Math.sin(Math.PI * smooth(prev)))) / dt
     }
     this.vx = a.dx * speed - a.dz * arc
     this.vz = a.dz * speed + a.dx * arc
-    if (t >= 0.52 && moves[a.kind].swap) this.hand = a.from === 1 ? -1 : 1
+    if (t >= 0.5 && moves[a.kind].swap) this.hand = a.from === 1 ? -1 : 1
   }
   finish(p: Player, s: Position, input: Controls, drain: number) {
     const a = this.active

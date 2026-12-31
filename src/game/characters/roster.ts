@@ -1,3 +1,4 @@
+import type { styles } from '../../config/dribbling'
 export const labels = [
   'Geschwindigkeit',
   'Dribbling',
@@ -18,7 +19,7 @@ function skill(name: string, seconds = 0): Ability {
 interface Profile {
   name: string
   title: string
-  position: string
+  position: keyof typeof styles
   role: string
   color: string
   height: number

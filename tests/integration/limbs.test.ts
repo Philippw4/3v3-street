@@ -8,7 +8,7 @@ import { playerPose } from '../../src/game/simulation/pose'
 import { roster } from '../../src/game/characters/roster'
 import { court, tuning } from '../../src/config/game'
 const idle = { x: 0, z: 0, sprint: false }
-test('Abstand der Ballmitte zu den Bein-Meshes während der Übergabe', () => {
+test('Abstand der Ballmitte zu Bein- und Rumpf-Meshes während der Übergabe', () => {
   const engine = new NullEngine()
   try {
     for (const p of roster) {
@@ -21,13 +21,15 @@ test('Abstand der Ballmitte zu den Bein-Meshes während der Übergabe', () => {
       const g = new Training(p, { launch() {}, step: () => ({ ...court.rim }), clear() {} })
       const ball = new Vector3(),
         closest = new Vector3()
-      const geometry = legs.map((part) => {
+      const torso = rig.body.getChildMeshes(true)
+      expect(torso.length).toBeGreaterThan(0)
+      const geometry = [...legs, ...torso].map((part) => {
         const indices = part.getIndices()!
         const positions = part.getVerticesData('position')!
         const vertices = Array.from({ length: positions.length / 3 }, () => new Vector3())
         return { part, indices, positions, vertices }
       })
-      for (const input of [idle, { x: 1, z: 0.4, sprint: true }])
+      for (const input of [idle, { x: 1, z: 0.4, sprint: true }, { x: -0.7, z: 1, sprint: true }])
         for (const dir of [-1, 1] as const)
           for (const kind of [
             'legs',
@@ -38,7 +40,7 @@ test('Abstand der Ballmitte zu den Bein-Meshes während der Übergabe', () => {
             'stepback',
           ] as const) {
             g.reset()
-            if (input.sprint) for (let i = 0; i < 36; i++) g.tick(input)
+            if (input.sprint) for (let i = 0; i < (input.x > 0 ? 36 : 55); i++) g.tick(input)
             if (dir === -1) g.dribble.hand = p.hand === 1 ? -1 : 1
             expect(g.action({ kind, dir, axis: 0.31 }, input)).toBe(true)
             let min = 2,
