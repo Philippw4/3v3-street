@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#101012" />
     <title>Streetball 3v3 · Freies Training</title>
     <link rel="icon" href="/3v3-street/assets/ball-CU5GgBX0.svg" />
-    <script type="module" crossorigin src="/3v3-street/assets/index-Cz-jcXwn.js"></script>
-    <link rel="stylesheet" crossorigin href="/3v3-street/assets/index-BOrLYn_o.css">
+    <script type="module" crossorigin src="/3v3-street/assets/index-Tu6iezCE.js"></script>
+    <link rel="stylesheet" crossorigin href="/3v3-street/assets/index-hv7rnyzu.css">
   </head>
   <body>
     <canvas id="art" aria-hidden="true"></canvas>
@@ -16,7 +16,7 @@
       <header>
         <h1><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2054'%3e%3cg%20fill='%23ffd226'%3e%3ccircle%20cx='37'%20cy='27'%20r='25'/%3e%3cpath%20d='M0%2019h23l-2%205H6zm1%2010h22v5H7zm7%2010h14l4%205H14z'/%3e%3c/g%3e%3cg%20stroke='%23111114'%20fill='none'%20stroke-width='2.8'%3e%3cpath%20d='M16%2043%2058%2011M20%206q14%206%2020%2018t11%2024M34%201q-2%2017-22%2026m50-1Q41%2029%2035%2053'/%3e%3c/g%3e%3c/svg%3e" alt="" />Streetball <em>3v3</em></h1>
         <div class="tools">
-          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.1</small>
+          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.2</small>
         </div>
       </header>
       <section id="roster">
@@ -59,6 +59,15 @@
           <small>Punkte</small><strong id="score">0</strong>
         </button>
         <div class="buttons">
+          <button
+            id="guide"
+            title="Dribbling-Hilfe"
+            aria-label="Dribbling-Hilfe"
+            aria-pressed="false"
+            aria-controls="help"
+          >
+            ?
+          </button>
           <button id="reset" aria-label="Training zurücksetzen" title="Training zurücksetzen">
             <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" /></svg>
           </button>
@@ -67,6 +76,14 @@
           </button>
         </div>
       </div>
+      <aside id="help" hidden>
+        <strong>Dribbling</strong><span>Geste</span><span>Taste</span> <b>Hesitation</b
+        ><span>Tippen</span><kbd>F</kbd> <b>Crossover</b><span>← / →</span><kbd>Q / E</kbd>
+        <b>Between the Legs</b><span>↑</span><kbd>R</kbd> <b>Behind the Back</b><span>Diagonal</span
+        ><kbd>Z / C</kbd> <b>Spin Move</b><span>↺ / ↻</span><kbd>V / B</kbd> <b>Stepback</b
+        ><span>↓</span><kbd>X</kbd>
+        <output id="lastTrick" aria-live="polite"></output>
+      </aside>
       <output id="feedback"></output>
       <div id="meter" hidden>
         <div></div>
@@ -80,6 +97,13 @@
         <div id="zone">
           <div id="stick"><div></div></div>
         </div>
+        <button id="dribble" aria-label="Dribbling">
+          <svg viewBox="0 0 60 26" aria-hidden="true">
+            <path d="M10 6 3 13l7 7m-6-7h10m36-7 7 7-7 7m6-7H46" />
+            <circle cx="30" cy="13" r="11" />
+            <path d="M20 17 40 9M26 3l8 20M20 9q9 0 8 14M32 3q0 11 8 14" /></svg
+          >Dribble
+        </button>
         <button id="sprint">Sprint</button><button id="shoot">Wurf</button>
       </div>
     </section>
