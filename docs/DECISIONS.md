@@ -28,3 +28,19 @@
 | Barlow und Barlow Condensed                                                | @fontsource, jeweils 6.0.1                                         | SIL OFL in public/assets/Barlow-OFL.txt                   |
 | Babylon.js Core 9.40.0                                                     | @babylonjs/core                                                    | Apache-2.0 in dist/assets/licenses.md                     |
 | Havok 1.3.14 einschließlich WASM                                           | @babylonjs/havok                                                   | MIT in dist/assets/licenses.md                            |
+
+## Task 003 · v0.1.2
+
+Alle Kamerawerte sind Startwerte. Der Product Owner entscheidet nach dem Praxistest über das Standardprofil. Die Spielrichtung bleibt bei allen Varianten seitlich.
+
+| Preset   |   Höhe | Abstand | Horizontal | Neigung | FOV | Zoom | Verfolgung | Glättung | X-Versatz |
+| -------- | -----: | ------: | ---------: | ------: | --: | ---: | ---------: | -------: | --------: |
+| Close    | 2,40 m |  6,00 m |        22° |      8° | 44° | 1,12 |     14 m/s |    55 ms |   −1,25 m |
+| Balanced | 2,76 m |  7,25 m |        17° |    9,5° | 40° | 1,00 |     12 m/s |    70 ms |   −0,86 m |
+| Wide     | 3,18 m |  8,70 m |        12° |   10,5° | 44° | 1,00 |     12 m/s |    95 ms |   −0,48 m |
+
+- Balanced ist die vorläufige Startansicht. Y-Versatz 0 m, Zoomgrenzen 0,80 bis 1,14. Der Bildausschnitt passt sich an, damit die Projektion von Figur und Ring auf unterschiedliche Bildformate passt. Die vergrößerte Himmelsfläche verhindert im geprüften hohen Wurf eine sichtbare Kante.
+- Das Profil nutzt den Schlüssel `3v3-street:training:2`. Beim ersten Laden werden Grafik und Trainingsparameter des alten Profils übernommen. Die alte Kamera bleibt unter ihrem alten Schlüssel erhalten.
+- Der Puffer erlaubt ein Kommando. Aktionen starten nur mit voller Kostendeckung. Das vermeidet einen negativen Kontostand, eine Verringerung des Tempos kurz vor null und abgebrochene Animationen. Alle Zeiten, Wege und Kosten in GAME_DESIGN.md sind vorläufig.
+- Gesten beginnen auf Dribble. Die Schwelle beträgt 6,5 % der kürzeren Displayseite, begrenzt auf 19 bis 38 CSS-Pixel. Ein Tipp dauert höchstens 240 ms, ein Wischer 570 ms und ein Kreis 950 ms. Die Winkel-, Form- und Zeittoleranzen sind in src/config/dribbling.ts gebündelt.
+- Animationen, Trikotelemente, Schuhdetails und das Tastensymbol sind eigenständig prozedural bzw. als SVG erstellt. Keine zusätzlichen Fremdassets oder Laufzeitabhängigkeiten. Die Lizenzliste aus Task 002 bleibt gültig.
