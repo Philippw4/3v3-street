@@ -4,9 +4,9 @@
 
 **v0.1.1** lag als öffentliche Testversion mit Seitenkamera A, Court am Abend, überarbeiteter Bewegung, Ballführung und Korberkennung sowie lokalen Einstellungen vor. Im zweiten Praxistest wurden insbesondere Kamera und Vielfalt der Dribblings beanstandet.
 
-**v0.1.2** ergänzt sechs kombinierbare Dribblings, angepasste Animationen und drei Kameras im freien Training. Der Feature-Branch ist auf GitHub gesichert. Die öffentliche Testversion ist v0.1.2.
+**v0.1.2** ergänzt sechs kombinierbare Dribblings, angepasste Animationen und drei Kameras im freien Training. Der Feature-Branch ist auf GitHub gesichert.
 
-**v0.1.3** liegt zur Abnahme auf dem Entwicklungsbranch. Fokus sind Kameraführung, freiere Kombinationen, individuelle Bewegungen und schnellere Sprungwürfe. Der nächste öffentliche Test erfordert eine Freigabe.
+**v0.1.3** ist als öffentlicher Teststand auf GitHub Pages verfügbar. Fokus sind Kameraführung, freiere Kombinationen, individuelle Bewegungen und schnellere Sprungwürfe.
 
 **Nächster empfohlener Schritt** ist eine Geräteabnahme mit Messungen für Ladezeit, Bildrate, Touch-Verzögerung, Wurftiming und Kamera an den Spielfeldgrenzen. Erst nach Freigabe einen eigenen Folgeauftrag definieren.
 
