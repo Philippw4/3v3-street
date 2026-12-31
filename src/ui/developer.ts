@@ -4,7 +4,7 @@ import type { Training } from '../game/simulation/training'
 import type { createView } from '../rendering/view'
 import { el } from './menu'
 
-const storageKey = '3v3-street:training:1'
+const storageKey = '3v3-street:training:3'
 export function developer(
   view: ReturnType<typeof createView>,
   game: Training,
@@ -20,8 +20,12 @@ export function developer(
   if (!raw) {
     // Migrate practice and rendering budgets, leaving the old camera profile intact.
     try {
-      const legacy = localProfile(localStorage.getItem('3v3-street:training:1') ?? '')
-      profile.practice = legacy.practice
+      const legacy = localProfile(
+        localStorage.getItem('3v3-street:training:2') ??
+          localStorage.getItem('3v3-street:training:1') ??
+          '',
+      )
+      profile.practice = { ...legacy.practice, release: profile.practice.release }
       profile.quality = legacy.quality
     } catch {
       /* storage disabled */
@@ -62,7 +66,7 @@ export function developer(
       }
     }
   }
-  apply(false)
+  apply(!raw)
   function selectBudget() {
     view.setBudget(quality[profile.quality])
     reset()

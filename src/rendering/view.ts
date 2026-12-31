@@ -124,11 +124,12 @@ export function createView(canvas: HTMLCanvasElement) {
       const airborne = b.state === 'flight' && b.age >= 0
       const strength =
         b.state === 'charging'
-          ? clamp((b.time / game.releaseTime) * 1.35, 0, 1)
+          ? clamp((b.time / game.releaseTime) * 1.75, 0, 1)
           : b.state === 'flight'
             ? clamp((b.returnAt - b.age - 0.55) * 2, 0, 1)
             : 0
-      anticipation += (strength - anticipation) * (1 - Math.exp(-delta * 5))
+      anticipation +=
+        (strength - anticipation) * (1 - Math.exp(-delta * (strength > anticipation ? 11 : 5)))
       const shot = follow.frame(
         {
           player: { x, y: 0, z },

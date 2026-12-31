@@ -141,13 +141,13 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await expect(panel).toBeVisible()
   await expect(panel.locator('input[type=range]')).toHaveCount(12)
   await page.locator('#presets').selectOption('Close')
-  await expect(panel.locator('[name=height]')).toHaveValue('2.4')
+  await expect(panel.locator('[name=height]')).toHaveValue('1.58')
   await page.locator('#copy').click()
-  await expect(page.locator('#export')).toHaveValue(/"height": 2.4/)
+  await expect(page.locator('#export')).toHaveValue(/"height": 1.58/)
   await page.reload()
   await page.locator('#start').click()
   await page.keyboard.press('F8')
-  await expect(panel.locator('[name=height]')).toHaveValue('2.4')
+  await expect(panel.locator('[name=height]')).toHaveValue('1.58')
   await page.locator('#tabs').selectOption('perf')
   await page.locator('#quality').selectOption('Low')
   await page.locator('#showMetrics').check()
@@ -159,7 +159,7 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await page.locator('#defaults').click()
   await expect(page.locator('#quality')).toHaveValue('Medium')
   await page.locator('#tabs').selectOption('camera')
-  await expect(panel.locator('[name=height]')).toHaveValue('2.76')
+  await expect(panel.locator('[name=height]')).toHaveValue('1.94')
   await page.locator('#closeLab').click()
   await expect(panel).toBeHidden()
 })
@@ -201,9 +201,9 @@ test.describe('Dribble auf Touch', () => {
     const preset = page.locator('#presets')
     await expect(preset).toHaveValue('Balanced')
     for (const [name, value] of [
-      ['Wide', '3.18'],
-      ['Balanced', '2.76'],
-      ['Close', '2.4'],
+      ['Wide', '2.95'],
+      ['Balanced', '1.94'],
+      ['Close', '1.58'],
     ]) {
       await preset.selectOption(name)
       await expect(page.locator('[name=height]')).toHaveValue(value)

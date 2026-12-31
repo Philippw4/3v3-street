@@ -112,7 +112,7 @@ test('Defekte lokale Profile dürfen Regeln und Grenzen nicht überschreiben', (
   const p = localProfile(
     '{"camera":{"zoom":22,"maxZoom":1.1,"height":-1,"fov":"bad"},"quality":"bad","practice":{"speed":20,"power":111}}',
   )
-  expect(p.camera).toMatchObject({ zoom: 1.1, height: 2.4, fov: 40 })
+  expect(p.camera).toMatchObject({ zoom: 1.1, height: 1.15, fov: 42 })
   expect(p.quality).toBe('Medium')
   expect(p.practice.speed).toBe(5)
   expect(p.practice).not.toHaveProperty('power')
@@ -131,7 +131,7 @@ test('Kamera A hält Spieler und Ring im Bild, auch an den Ecken', () => {
     for (const x of [-5.19, -3.35, 1.6, 3.925, 5.19])
       for (const z of [-7.19, 0, 7.19]) {
         const player = { x, y: 0, z }
-        const a = framing({ player, anticipation: 0 }, aspect, broadcast)
+        const a = framing({ player, anticipation: 1 }, aspect, broadcast)
         for (const point of [player, { ...player, y: 2.25 }, court.rim]) {
           const dx = point.x - a.x,
             dz = point.z - a.z,

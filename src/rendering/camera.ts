@@ -1,17 +1,17 @@
 import { clamp, court, type V } from '../config/game'
 
 export const broadcast = {
-  height: 2.76,
-  distance: 7.25,
-  yaw: 17,
-  pitch: 9.5,
-  fov: 40,
+  height: 1.94,
+  distance: 4.45,
+  yaw: 10,
+  pitch: 10.4,
+  fov: 42,
   zoom: 1,
   minZoom: 0.8,
   maxZoom: 1.14,
-  tracking: 12,
-  smoothing: 70,
-  offsetX: -0.86,
+  tracking: 20,
+  smoothing: 55,
+  offsetX: 1.22,
   offsetY: 0,
 }
 export type CameraOptions = typeof broadcast
@@ -26,63 +26,71 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
   const yaw = p.yaw * rad,
     c = Math.cos(yaw),
     s = Math.sin(yaw)
-  const rim = court.rim
-  const near = clamp((4 - Math.hypot(f.player.x - rim.x, f.player.z)) / 2, 0, 1)
-  const height = p.height - 0.12 * near
-  const midX = (f.player.x + rim.x) * 0.5
-  const midZ = f.player.z * 0.54
+  const { player, ball } = f
+  const { height, offsetX, offsetY } = p
   const width = Math.tan((p.fov * rad) / 2)
-  const zoom = clamp(p.zoom * (1 + 0.1 * near - 0.18 * f.anticipation), p.minZoom, p.maxZoom)
-  const tilt = p.pitch * rad - near * 0.018 - f.anticipation * 0.115
-  // Intersect the lateral intervals of both subjects in camera space.
-  // Reserve more room for the player's feet and the controls on the left.
   const h = width * aspect
-  const u = (f.player.x - midX) * c - (f.player.z - midZ) * s
-  const v = (f.player.x - midX) * s + (f.player.z - midZ) * c
-  const ru = (rim.x - midX) * c + midZ * s
-  const rv = (rim.x - midX) * s - midZ * c
-  const left = 0.49 * h,
-    right = 0.745 * h
-  let d = Math.max(
-    p.distance / zoom,
-    Math.max(4.65, height / (1.46 * width)) - v,
-    4.15 - rv,
-    (Math.abs(ru - u) - left * v - right * rv) / (left + right),
-  )
-  // Reserve the HUD strip above the rim, including at the short baseline.
-  const feetAngle = Math.atan(0.775 * width)
-  const rimAngle = Math.atan(0.56 * width)
-  for (let i = 0; i < 2; i++) {
-    const tiltLimit = Math.atan2(height - rim.y, d + rv) + rimAngle
-    d = Math.max(d, height / Math.tan(tiltLimit + feetAngle) - v)
+  const base = p.distance / clamp(p.zoom, p.minZoom, p.maxZoom)
+  const tilt = p.pitch * rad - Math.atan2(offsetY, base)
+  let d = base,
+    center = offsetX,
+    pitch = tilt
+
+  // Stay on the handler until the gather. Only then fit both subjects
+  // in the fixed camera axes, without changing lens or orbiting.
+  const blend = clamp(f.anticipation, 0, 1)
+  if (blend > 0) {
+    const rim = court.rim
+    const u = (rim.x - player.x) * c + player.z * s
+    const v = (rim.x - player.x) * s - player.z * c
+    const left = 0.47 * h,
+      right = 0.72 * h
+    let fit = Math.max(base, 3.8, 4.15 - v, (Math.abs(u) - right * v) / (left + right))
+    const feet = Math.atan(0.755 * width),
+      top = Math.atan(0.54 * width)
+    // Monotone angular span for presets. Keep a safe upper bound even
+    // with an extreme lens and a low custom viewpoint.
+    const fits = (depth: number) =>
+      Math.atan2(height, depth) - feet <= Math.atan2(height - rim.y, depth + v) + top
+    if (!fits(fit)) {
+      let near = fit,
+        far = fit + 14
+      for (let i = 0; i < 11; i++) {
+        const mid = (near + far) / 2
+        if (fits(mid)) far = mid
+        else near = mid
+      }
+      fit = far
+    }
+    const aim = clamp(
+      u * 0.44,
+      Math.max(-left * fit, u - right * (fit + v)),
+      Math.min(left * fit, u + right * (fit + v)),
+    )
+    const low = Math.atan2(height, fit) - feet
+    const high = Math.atan2(height - rim.y, fit + v) + top
+    let angle = clamp(tilt - 0.09, low, Math.max(low, high))
+    if (ball) {
+      const depth = (ball.x - player.x) * s + (ball.z - player.z) * c
+      angle = Math.min(
+        angle,
+        Math.atan2(height - ball.y - 0.15, fit + depth) + Math.atan(0.63 * width),
+      )
+    }
+    center += (aim - center) * blend
+    pitch += (angle - pitch) * blend
+    d += (fit - d) * blend
   }
-  const center = clamp(
-    p.offsetX,
-    Math.max(u - left * (d + v), ru - right * (d + rv)),
-    Math.min(u + left * (d + v), ru + right * (d + rv)),
-  )
   if (f.participants)
     for (const point of f.participants) {
-      const dx = point.x - midX,
-        dz = point.z - midZ
+      const dx = point.x - player.x,
+        dz = point.z - player.z
       d = Math.max(d, Math.abs(dx * c - dz * s - center) / (0.68 * h) - dx * s - dz * c)
     }
-  // At the apex, gradually open the frame to fit the ball and the shooter.
-  const ball = f.ball
-  const bv = ball ? (ball.x - midX) * s + (ball.z - midZ) * c : 0
-  if (ball) d = Math.max(d, (ball.y + 0.25) / (1.31 * width) - Math.min(v, bv), 3 - bv)
-  const minPitch = Math.atan2(height, d + v) - feetAngle
-  let maxPitch = Math.atan2(height - rim.y, d + rv) + rimAngle
-  if (ball)
-    maxPitch = Math.min(
-      maxPitch,
-      Math.atan2(height - ball.y - 0.15, d + bv) + Math.atan(0.66 * width),
-    )
-  const pitch = clamp(tilt - p.offsetY / d, minPitch, Math.max(minPitch, maxPitch))
   return {
-    x: midX + c * center - s * d,
+    x: player.x + c * center - s * d,
     y: height,
-    z: midZ - s * center - c * d,
+    z: player.z - s * center - c * d,
     pitch,
     yaw,
     fov: p.fov * rad,
