@@ -14,7 +14,7 @@
       <header>
         <h1><img src="./src/ui/ball.svg" alt="" />Streetball <em>3v3</em></h1>
         <div class="tools">
-          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.0</small>
+          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.1</small>
         </div>
       </header>
       <section id="roster">
@@ -53,7 +53,9 @@
             <span></span>
           </div>
         </div>
-        <div class="score"><small>Punkte</small><strong id="score">0</strong></div>
+        <button class="score" id="points" title="Doppeltippen für Testeinstellungen">
+          <small>Punkte</small><strong id="score">0</strong>
+        </button>
         <div class="buttons">
           <button id="reset" aria-label="Training zurücksetzen" title="Training zurücksetzen">
             <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" /></svg>
@@ -79,6 +81,38 @@
         <button id="sprint">Sprint</button><button id="shoot">Wurf</button>
       </div>
     </section>
+    <aside id="lab" hidden aria-label="Trainingseinstellungen">
+      <div class="labrow">
+        <select id="tabs" aria-label="Bereich">
+          <option value="camera">Kamera A</option>
+          <option value="play">Training</option>
+          <option value="perf">Performance</option>
+        </select>
+        <button id="closeLab" aria-label="Schließen">×</button>
+      </div>
+      <label id="presetsRow"
+        >Ansicht
+        <select id="presets">
+          <option value="">Eigene Werte</option>
+        </select></label
+      >
+      <div id="fields"></div>
+      <div id="perf" hidden>
+        <label
+          >Grafik
+          <select id="quality"></select
+        ></label>
+        <label>Anzeige im Spiel <input type="checkbox" id="showMetrics" /></label>
+        <pre id="report"></pre>
+        <button id="measure">Messung neu starten</button>
+      </div>
+      <div class="labrow">
+        <button id="copy">Kopieren</button><button id="defaults">Alles zurücksetzen</button>
+      </div>
+      <output id="notice"></output>
+      <textarea id="export" readonly hidden aria-label="Export"></textarea>
+    </aside>
+    <pre id="metrics" hidden></pre>
     <output id="frames" hidden></output>
     <div id="loading">Spiel laden …</div>
     <div role="alert" id="error" hidden></div>

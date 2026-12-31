@@ -1,3 +1,4 @@
+import { district } from './district'
 import { court as c } from '../config/game'
 import { Shapes, Mesh, type XYZ } from './shapes'
 export function court(s: Shapes) {
@@ -11,9 +12,9 @@ export function court(s: Shapes) {
     (ctx) => {
       ctx.scale(128, 128)
       ctx.translate(8, 8)
-      ctx.fillStyle = '#414654'
+      ctx.fillStyle = '#343642'
       ctx.fillRect(-8, -8, 16, 16)
-      ctx.fillStyle = '#38627a'
+      ctx.fillStyle = '#264854'
       ctx.fillRect(-5.5, -7.5, 11, 15)
       const angle = Math.asin(c.corner / c.arc)
       const arc = () => {
@@ -23,13 +24,32 @@ export function court(s: Shapes) {
         ctx.lineTo(5.5, c.corner)
       }
       arc()
-      ctx.fillStyle = '#46788a'
+      ctx.fillStyle = '#37686a'
       ctx.fill()
-      ctx.fillStyle = '#cc5a37'
+      ctx.fillStyle = '#b74e36'
       ctx.fillRect(-0.3, -2.45, 5.8, 4.9)
-      for (let i = 0; i < 130000; i++) {
-        ctx.fillStyle = rnd() > 0.5 ? '#ffffff19' : '#00000023'
-        ctx.fillRect(rnd() * 16 - 8, rnd() * 16 - 8, rnd() * 0.029, 0.017)
+      const wash = ctx.createLinearGradient(-7, -3, 6, 6)
+      wash.addColorStop(0, '#ffb06138')
+      wash.addColorStop(0.55, '#2524400c')
+      wash.addColorStop(1, '#0e19347a')
+      ctx.fillStyle = wash
+      ctx.fillRect(-8, -8, 16, 16)
+      for (let i = 0; i < 210; i++) {
+        const x = rnd() * 16 - 8,
+          y = rnd() * 16 - 8
+        ctx.fillStyle = i % 2 ? '#ffffff06' : '#0006220a'
+        ctx.beginPath()
+        ctx.ellipse(x, y, rnd() * 1.1, rnd() * 0.6, rnd() * 3, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      for (let i = 0; i < 470; i++) {
+        const x = rnd() * 12 - 6,
+          y = rnd() * 13 - 6.5
+        ctx.strokeStyle = i % 2 ? '#ffffff13' : '#13152527'
+        ctx.lineWidth = 0.004 + rnd() * 0.018
+        ctx.beginPath()
+        ctx.arc(x, y, rnd() * 0.5, rnd() * 4, 3 + rnd() * 0.45)
+        ctx.stroke()
       }
       ctx.strokeStyle = '#fffcdf'
       ctx.lineWidth = 0.055
@@ -63,12 +83,39 @@ export function court(s: Shapes) {
       ctx.textAlign = 'center'
       ctx.scale(1 / 128, 1 / 128)
       ctx.font = 'italic 900 74px "Barlow Condensed"'
-      ctx.fillText('STREETBALL  3V3', -128, -736)
+      ctx.fillText('STREETBALL  /  3V3', -142, -772)
+      ctx.font = 'italic 900 47px "Barlow Condensed"'
+      ctx.fillText('URBAN STREET', -136, 757)
+      // Directional shadows from the back fence and basket support.
+      ctx.save()
+      ctx.transform(1, 0, -0.52, 1, 0, 0)
+      ctx.fillStyle = '#14142e41'
+      ctx.fillRect(-1800, -930, 3600, 13)
+      for (let x = -1600; x < 1700; x += 256) ctx.fillRect(x, -1050, 10, 170)
+      ctx.restore()
+      ctx.fillStyle = '#10122c48'
+      ctx.beginPath()
+      ctx.moveTo(820, -23)
+      ctx.lineTo(685, -374)
+      ctx.lineTo(446, -374)
+      ctx.lineTo(446, -360)
+      ctx.lineTo(673, -356)
+      ctx.lineTo(786, 20)
+      ctx.fill()
+      ctx.fillStyle = '#10122c24'
+      ctx.fillRect(421, -485, 47, 234)
+      // Grain is generated once. A single upload avoids thousands of state changes.
+      const pixels = ctx.getImageData(0, 0, 2048, 2048)
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        const noise = (rnd() - 0.5) * 24
+        for (let j = 0; j < 3; j++) pixels.data[i + j] += noise
+      }
+      ctx.putImageData(pixels, 0, 0)
     },
     false,
   )
   s.plane(root, [0, 0, 0], 16, 16, ground).rotation.x = Math.PI / 2
-  s.box(root, [0, -0.12, 0], [90, 0.2, 90], '#4b4959')
+  s.box(root, [0, -0.12, 0], [90, 0.2, 90], '#343640')
   const steel = '#262937',
     paint = '#fbf6dc',
     orange = '#ff5119'
@@ -91,19 +138,20 @@ export function court(s: Shapes) {
   }
   s.box(root, [4.23, r.y, 0], [0.18, 0.05, 0.11], orange)
   s.ring(root, [r.x, r.y, 0], 2 * c.rimRadius, 2 * c.tube, orange)
+  const mesh = s.group(root, [r.x, r.y, 0])
   const net = (i: number, j: number): XYZ => [
-    r.x + Math.cos((i * Math.PI) / 6) * (0.226 - 0.042 * j),
-    r.y - 0.176 * j,
+    Math.cos((i * Math.PI) / 6) * (0.226 - 0.042 * j),
+    -0.176 * j,
     Math.sin((i * Math.PI) / 6) * (0.226 - 0.042 * j),
   ]
   for (let i = 0; i < 12; i++)
     for (const d of [-1, 1])
-      for (let j = 0; j < 2; j++) s.bar(root, net(i, j), net(i + d, j + 1), 0.009, paint)
-  s.ring(root, [r.x, r.y - 0.352, 0], 0.284, 0.009, paint)
+      for (let j = 0; j < 2; j++) s.bar(mesh, net(i, j), net(i + d, j + 1), 0.009, paint)
+  s.ring(mesh, [0, -0.352, 0], 0.284, 0.009, paint)
   const wire = s.ink('mesh', 1024, 256, (ctx) => {
-    ctx.strokeStyle = '#242938aa'
-    ctx.lineWidth = 1.6
-    for (let x = -256; x < 1280; x += 16)
+    ctx.strokeStyle = '#24293878'
+    ctx.lineWidth = 1.3
+    for (let x = -256; x < 1280; x += 21)
       for (const d of [-1, 1]) {
         ctx.beginPath()
         ctx.moveTo(x, 0)
@@ -118,69 +166,17 @@ export function court(s: Shapes) {
     for (let i = -8; i <= 8; i += 2) s.box(fence, [i, 1.8, 0], [0.062, 3.65, 0.062], steel)
     for (const y of [0.12, 2.25, 3.6]) s.box(fence, [0, y, 0], [17, 0.055, 0.062], steel)
   }
-  const ad = s.ink(
-    'mural',
-    1024,
-    192,
-    (ctx) => {
-      ctx.fillStyle = '#18191d'
-      ctx.fillRect(0, 0, 1024, 192)
-      ctx.font = 'italic 900 142px "Barlow Condensed"'
-      ctx.fillStyle = '#ffcf21'
-      ctx.fillText('///', 36, 145)
-      ctx.fillStyle = '#faf8f3'
-      ctx.fillText('URBAN STREET', 203, 145)
-    },
-    false,
-  )
-  s.plane(root, [-1.4, 1.19, 8.24], 4.4, 0.83, ad)
-  for (const sign of [-1, 1]) {
-    const x = sign * 5.45
-    s.box(root, [x, 0.45, 7.97], [3, 0.11, 0.45], '#ae683e')
-    for (const d of [-1, 1]) s.box(root, [x + d, 0.21, 7.97], [0.12, 0.42, 0.45], steel)
-    s.box(root, [x, 3.05, 8.47], [0.1, 6.1, 0.1], steel)
-    s.box(root, [x, 6.08, 8.44], [1.27, 0.51, 0.21], steel)
-    for (let i = -2; i <= 2; i++)
-      s.box(root, [x + i * 0.24, 6.08, 8.31], [0.193, 0.383, 0.059], paint)
+  district(s, root, rnd)
+  for (const z of [-0.61, 0.61]) {
+    s.bar(root, [5.6, 3.54, 0], [4.4, 3.09, z], 0.05, steel)
+    s.box(root, [4.38, 3.35, z], [0.06, 1, 0.04], steel)
   }
-  const brick = ['#9c6160', '#a87865', '#5b6277', '#7d5360', '#58516a']
-  for (let j = 0; j < 2; j++)
-    for (let i = -9; i <= 9; i++) {
-      const h = 4 + rnd() * 6 + j * 6,
-        z = 14 + j * 8 + rnd() * 2,
-        x = i * 3.65
-      const wall = s.ink(
-        'block' + i + ',' + j,
-        128,
-        384,
-        (ctx) => {
-          ctx.fillStyle = brick[Math.floor(rnd() * brick.length)]
-          ctx.fillRect(0, 0, 128, 384)
-          for (let y = 18; y < 384; y += 38) {
-            ctx.fillStyle = '#39314355'
-            ctx.fillRect(0, y - 6, 128, 3)
-            for (let k = 9; k < 128; k += 24) {
-              ctx.fillStyle = rnd() < 0.18 ? '#fbc78d' : '#3e4056'
-              ctx.fillRect(k, y, 14, 24)
-              ctx.fillStyle = '#2e314766'
-              ctx.fillRect(k, y + 9, 14, 2)
-            }
-          }
-        },
-        false,
-      )
-      s.box(root, [x, h / 2, z], [3.59, h, 4], brick[i % 2 === 0 ? 0 : 3])
-      s.plane(root, [x, h / 2, z - 2.01], 3.6, h, wall)
-      s.box(root, [x, h, z], [3.74, 0.22, 4.14], steel)
-      if (i % 4 === 0) {
-        s.cyl(root, [x, h + 1.23, z], 1.9, 1.58, 1.58, '#6d4340')
-        s.cyl(root, [x, h + 2.42, z], 0.55, 0.05, 1.92, steel)
-      }
-    }
+  for (const y of [0.22, 0.29, 1.45]) s.box(root, [6.27, y, 0], [0.4, 0.035, 0.4], orange)
+  s.box(root, [6.27, 0.06, 0], [0.7, 0.12, 0.65], steel)
   // Batch static geometry by material, preserving individual transparent surfaces.
   const groups = new Map<string, Mesh[]>()
   for (const m of root.getChildMeshes()) {
-    if (m instanceof Mesh && m.material && !m.material.needAlphaBlending()) {
+    if (m.parent !== mesh && m instanceof Mesh && m.material && !m.material.needAlphaBlending()) {
       const list = groups.get(m.material.name) ?? []
       list.push(m)
       groups.set(m.material.name, list)
@@ -191,5 +187,9 @@ export function court(s: Shapes) {
       const merged = Mesh.MergeMeshes(list, true, true)
       if (merged) merged.parent = root
     }
-  return root
+  const strings = Mesh.MergeMeshes(mesh.getChildMeshes() as Mesh[], true, true)!
+  strings.parent = mesh
+  strings.position.y = -r.y
+  strings.position.x = -r.x
+  return { root, mesh }
 }

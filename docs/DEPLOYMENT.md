@@ -1,13 +1,17 @@
 # GitHub Pages für 3v3-street
 
+## Aktueller Betrieb
+
+GitHub Pages liefert v0.1.1 aus dem Wurzelverzeichnis von `gh-pages` aus. Der freigegebene Build liegt in [1d63572](https://github.com/Philippw4/3v3-street/commit/1d63572f1929afcf183c3ba15b7cdef712b89585). Bei der Bestandsaufnahme war dies der einzige Remote-Branch. Der Quellstand `82cde85` liegt in Codex Cloud. Der lokale Branch `feature/v0.1.1-gameplay-visual-update` baut darauf auf. Die folgenden Schritte beschreiben eine mögliche spätere Umstellung. Quellbasis, Zielbranch und Veröffentlichung müssen vorab freigegeben werden. Ein Push auf main würde den vorbereiteten Deploy-Workflow auslösen.
+
 ## Freigabe
 
 1. Im Repository [Philippw4/3v3-street](https://github.com/Philippw4/3v3-street) einen vorhandenen main als Basis verwenden. Ein ganz leeres Repository benötigt zuerst einen freigegebenen Initialcommit. Ohne Zielbranch kann GitHub keinen PR anzeigen. Den Feature-Branch nie als Ersatz für main veröffentlichen.
 2. In **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** wählen. Falls nötig die Umgebung **github-pages** für Deployments von main freigeben. Es werden keine eigenen Schlüssel oder bezahlten Dienste benötigt.
-3. Den PR von **feature/v0.1.0-foundation** nach **main** prüfen. Unter **Files changed** insbesondere Workflows, Lizenzen und Wurfregeln ansehen. Unter **Checks** auf erfolgreiche CI warten. Branchschutz für main und eine verpflichtende CI-Prüfung sind empfohlen.
+3. Sobald der Quellstand v0.1.0 als freigegebene Basis vorliegt, den PR von **feature/v0.1.1-gameplay-visual-update** gegen diese Basis prüfen. Keine Quellcode-PRs gegen den reinen Auslieferungsbranch gh-pages richten. Unter **Files changed** insbesondere Workflows, Lizenzen und Wurfregeln ansehen. Unter **Checks** auf erfolgreiche CI warten. Branchschutz für main und eine verpflichtende CI-Prüfung sind empfohlen.
 4. Nur der Product Owner oder ein autorisierter Maintainer gibt den Merge frei. Push auf main löst das Deployment aus. Bei aktivierten Pages gilt der Merge als Veröffentlichungsfreigabe. Unter **Actions → Deploy 3v3-street to GitHub Pages** die Jobs build und deploy und anschließend die Umgebungs-URL prüfen.
 
-Erwarteter Link nach erfolgreichem Deployment → https://philippw4.github.io/3v3-street/
+Öffentlicher Link → https://philippw4.github.io/3v3-street/
 
 ## Ablauf
 

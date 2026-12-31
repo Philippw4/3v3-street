@@ -1,7 +1,7 @@
-import { court as c, tuning as t, dt, clamp, type V } from '../../config/game'
+import { practiceDefaults, court as c, tuning as t, dt, clamp, type V } from '../../config/game'
 import type { Player } from '../characters/roster'
 import type { BallPhysics } from '../physics/ball'
-import { judge, trajectory, through } from '../rules/shots'
+import { judge, trajectory, BasketGate } from '../rules/shots'
 export interface Controls {
   x: number
   z: number
@@ -9,8 +9,19 @@ export interface Controls {
 }
 type Ball =
   | { state: 'held' }
-  | { state: 'charging'; time: number }
-  | { state: 'flight'; pos: V; age: number; value: number; scored: boolean; returnAt: number }
+  | { state: 'charging'; time: number; started?: number }
+  | {
+      state: 'flight'
+      pos: V
+      age: number
+      value: number
+      scored: boolean
+      returnAt: number
+      gate: BasketGate
+      start: V
+      plantX: number
+      plantZ: number
+    }
 function initial() {
   return {
     x: t.spawn,
@@ -21,12 +32,30 @@ function initial() {
     tired: false,
     motion: 'Idle',
     stride: 0,
+    bounce: 0,
+    yaw: -Math.PI / 2,
+    intensity: 0,
+    brake: 0,
+    netTime: 0,
+    rebound: 0,
+    returning: null as V | null,
     score: 0,
     feedback: '',
     success: false,
   }
 }
 export class Training {
+  readonly practice = { ...practiceDefaults }
+  get releaseTime() {
+    return this.player.release * this.practice.release
+  }
+  // Overholding settles into a set position. Releasing still launches a
+  // jumper and keeps the original timing judgement.
+  get preparation() {
+    if (this.ball.state !== 'charging') return 0
+    const ratio = this.ball.time / this.releaseTime
+    return Math.min(1, ratio / 0.89) - 0.43 * clamp((ratio - 1.11) / 0.34, 0, 1)
+  }
   state = initial()
   ball: Ball = { state: 'held' }
   constructor(
@@ -39,33 +68,56 @@ export class Training {
     this.state = initial()
     this.ball = { state: 'held' }
   }
-  press() {
+  press(started?: number) {
     if (this.ball.state === 'held') {
-      this.ball = { state: 'charging', time: 0 }
+      this.ball = { state: 'charging', time: 0, started }
       this.state.feedback = ''
       this.state.success = false
     }
   }
-  cancel() {
+  syncHold(now: number) {
+    const b = this.ball
+    if (b.state === 'charging' && b.started !== undefined)
+      b.time = Math.max(0, now - b.started) / 1000
+  }
+  cancelShot() {
     if (this.ball.state === 'charging') this.ball = { state: 'held' }
+  }
+  cancel() {
+    this.cancelShot()
+    this.state.intensity = 0
     this.state.vx = this.state.vz = 0
     this.state.motion = 'Idle'
   }
-  release() {
+  release(now?: number) {
     if (this.ball.state !== 'charging') return
-    const { timing, value, onTarget } = judge(this.player, this.state, this.ball.time, this.random)
+    if (now !== undefined) this.syncHold(now)
+    const { timing, feedback, value, onTarget } = judge(
+      this.player,
+      this.state,
+      this.ball.time,
+      this.random,
+      this.practice,
+    )
+    const gather = this.preparation
+    const windup = (1 - gather) * t.gather
     const { start, velocity, duration } = trajectory(
       this.state,
       this.player,
       onTarget,
       timing === 'Zu früh',
+      this.practice.arc,
     )
     this.physics.launch(start, velocity)
-    this.state.feedback = timing
+    this.state.feedback = feedback
     this.ball = {
       state: 'flight',
       pos: start,
-      age: 0,
+      age: -windup,
+      plantX: start.x - this.state.x,
+      plantZ: start.z - this.state.z,
+      start,
+      gate: new BasketGate(),
       value,
       scored: false,
       returnAt: duration + t.returnDelay,
@@ -74,29 +126,71 @@ export class Training {
   tick(input: Controls) {
     const s = this.state,
       p = this.player
+    const options = this.practice
     const n = Math.hypot(input.x, input.z)
     if (s.stamina <= 0) s.tired = true
     if (s.stamina >= t.restart) s.tired = false
-    const sprint = n > 0.01 && input.sprint && !s.tired
-    s.stamina = clamp(s.stamina + dt * (sprint ? -p.drain : t.regen), 0, t.stamina)
-    const speed = (((t.speed * p.stats[0]) / 100) * (sprint ? t.sprint : 1)) / Math.max(1, n)
-    const blend = 1 - Math.exp(-dt * t.response)
-    s.vx += (input.x * speed - s.vx) * blend
-    s.vz += (input.z * speed - s.vz) * blend
-    const limitX = c.length / 2 - t.margin,
-      limitZ = c.width / 2 - t.margin
-    s.x = clamp(s.x + s.vx * dt, -limitX, limitX)
-    s.z = clamp(s.z + s.vz * dt, -limitZ, limitZ)
-    s.motion = n < 0.01 ? 'Idle' : sprint ? 'Sprint' : 'Laufen'
-    if (n > 0.01) s.stride += (dt * (sprint ? 13 : 9) * p.stats[1]) / 90
+    const wantSprint =
+      input.sprint && !s.tired && n >= (s.motion === 'Sprint' ? t.sprintStop : t.sprintStart)
+    const speed = (options.speed * p.stats[0]) / 100
+    const scale = n < t.deadzone ? 0 : (speed * (wantSprint ? options.sprint : 1)) / Math.max(1, n)
+    const dx = input.x * scale,
+      dz = input.z * scale
+    const before = Math.hypot(s.vx, s.vz)
+    const reversing = dx * s.vx + dz * s.vz < 0
+    const braking = Math.hypot(dx, dz) < before
+    const response = reversing ? t.reverse : braking ? options.braking : options.response
+    const blend = 1 - Math.exp(-dt * response)
+    s.vx += (dx - s.vx) * blend
+    s.vz += (dz - s.vz) * blend
+    if (!scale && Math.hypot(s.vx, s.vz) < 0.025) s.vx = s.vz = 0
+    const x = s.x,
+      z = s.z
+    const lx = c.length / 2 - t.margin,
+      lz = c.width / 2 - t.margin
+    s.x = clamp(x + s.vx * dt, -lx, lx)
+    s.z = clamp(z + s.vz * dt, -lz, lz)
+    if (s.x * s.vx > 0 && Math.abs(s.x) === lx) s.vx = 0
+    if (s.z * s.vz > 0 && Math.abs(s.z) === lz) s.vz = 0
+    const moved = Math.hypot(s.x - x, s.z - z)
+    const moving = moved > 1e-6
+    const sprint = wantSprint && moving
+    s.stamina = clamp(
+      s.stamina + dt * (sprint ? -p.drain * options.drain : options.regen),
+      0,
+      t.stamina,
+    )
+    s.motion = !moving ? 'Idle' : sprint ? 'Sprint' : 'Laufen'
+    const ratio = moved / dt / speed
+    s.intensity += (Math.min(1, ratio / options.sprint) - s.intensity) * (1 - Math.exp(-dt * 22))
+    s.brake = Math.max(s.brake - dt * 5, braking || reversing ? Math.min(1, before / speed) : 0)
+    s.stride += moved * (2.85 - 0.54 * s.intensity)
+    const [stand, run, fast] = t.dribble
+    const hz =
+      stand +
+      (run - stand) * Math.min(1, ratio) +
+      (fast - run) * clamp((ratio - 1) / (options.sprint - 1), 0, 1)
+    s.bounce = (s.bounce + dt * hz * options.rhythm * (0.8 + p.stats[1] / 450)) % 1
+    s.netTime = Math.max(0, s.netTime - dt)
+    s.rebound = Math.max(0, s.rebound - dt)
+    if (!s.rebound) s.returning = null
+    const faceRun = moving && this.ball.state === 'held' && ratio > 0.2
+    if (faceRun || Math.hypot(s.x - c.rim.x, s.z) > 0.1) {
+      const target = faceRun ? Math.atan2(x - s.x, z - s.z) : Math.atan2(s.x - c.rim.x, s.z)
+      const error = Math.atan2(Math.sin(target - s.yaw), Math.cos(target - s.yaw))
+      const limit = ((options.turn * Math.PI) / 180) * dt
+      s.yaw += clamp(error, -limit, limit)
+    }
     const b = this.ball
-    if (b.state === 'charging') b.time += dt
+    if (b.state === 'charging' && b.started === undefined) b.time += dt
     if (b.state !== 'flight') return
     const prev = b.pos
     b.age += dt
+    if (b.age < -1e-8) return
     b.pos = this.physics.step()
-    if (!b.scored && through(prev, b.pos)) {
+    if (!b.scored && b.gate.cross(prev, b.pos)) {
       b.scored = true
+      s.netTime = 0.32
       s.score += b.value
       s.success = true
       s.feedback += '  +' + b.value
@@ -104,6 +198,8 @@ export class Training {
     if (b.age >= b.returnAt) {
       if (!b.scored) s.feedback += ' · Daneben'
       this.physics.clear()
+      s.rebound = t.recover
+      s.returning = b.pos
       this.ball = { state: 'held' }
     }
   }

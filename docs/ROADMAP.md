@@ -1,6 +1,8 @@
 # Entwicklungsstand und Ausblick
 
-**v0.1.0** umfasst kostenloses freies Training, fünf auswählbare Profile, einen prozeduralen Court, Wurfphysik, Ausdauer, Touch, Tastatur und den statischen Build. Die Freigabe und iPhone-Prüfung stehen aus.
+**v0.1.0** umfasst kostenloses freies Training, fünf auswählbare Profile, einen prozeduralen Court, Wurfphysik, Ausdauer, Touch, Tastatur und den statischen Build. Die Version wurde öffentlich getestet.
+
+**v0.1.1** liegt als öffentliche Testversion mit Seitenkamera A, Court am Abend, überarbeiteter Bewegung, Ballführung und Korberkennung sowie lokalen Einstellungen vor. Die Geräteabnahme steht aus.
 
 **Nächster empfohlener Schritt** ist eine Geräteabnahme mit Messungen für Ladezeit, Bildrate, Touch-Verzögerung, Wurftiming und Kamera an den Spielfeldgrenzen. Erst nach Freigabe einen eigenen Folgeauftrag definieren.
 

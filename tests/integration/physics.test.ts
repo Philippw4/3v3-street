@@ -6,7 +6,7 @@ import { HavokBall } from '../../src/game/physics/havok'
 import { Training } from '../../src/game/simulation/training'
 import { roster } from '../../src/game/characters/roster'
 import { dt, court } from '../../src/config/game'
-import { points } from '../../src/game/rules/shots'
+import { BasketGate, points } from '../../src/game/rules/shots'
 const engine = new NullEngine()
 let physics: HavokBall
 const idle = { x: 0, z: 0, sprint: false }
@@ -46,4 +46,59 @@ test('Boden, Brett und Ring lenken den Ball ab', () => {
   physics.launch({ ...court.rim, x: court.rim.x - court.rimRadius, y: 3.25 }, { x: 0, y: -3, z: 0 })
   for (let i = 0; i < 12; i++) physics.step()
   expect(physics.step().y).toBeGreaterThan(3.21)
+})
+test('Grüne Würfe an Brett, Grundlinie und Ecken bei beiden Bogen-Grenzen', () => {
+  for (const pl of roster)
+    for (const arc of [0.95, 1.05])
+      for (const x of [-5.19, 3.55, 3.925, 4.33, 5.19])
+        for (const z of [-7.19, -1.5, -0.75, 0, 0.75, 1.5, 7.19]) {
+          const g = new Training(pl, physics, () => 1)
+          g.practice.arc = arc
+          Object.assign(g.state, { x, z })
+          g.press(0)
+          g.release(pl.release * 1000 * (arc === 0.95 ? 0.915 : 1.085))
+          for (let i = 0; i < 4 / dt; i++) g.tick(idle)
+          expect(g.state.score, JSON.stringify({ name: pl.name, x, z, arc })).toBe(
+            x < 0 || Math.abs(z) > 6.6 ? 3 : 2,
+          )
+          expect(g.ball.state).toBe('held')
+        }
+}, 30000)
+test.each([
+  { name: 'Ring', x: 3.59, vx: 0.37, vy: 0.2 },
+  { name: 'Brett', x: 3.91, vx: 0.73, vy: 0.65 },
+])('Einzelwertung nach echtem Kontakt mit $name', ({ name, x, vx, vy }) => {
+  let prev = { x, y: 3.55, z: 0 }
+  physics.launch(prev, { x: vx, y: vy, z: 0 })
+  const gate = new BasketGate()
+  let hit = false,
+    points = 0
+  for (let i = 0; i < 170; i++) {
+    const next = physics.step()
+    if (
+      name === 'Ring'
+        ? next.y > prev.y && prev.y < 3.19 && prev.y > 3.05
+        : prev.x > 4.165 && next.x < prev.x
+    )
+      hit = true
+    if (gate.cross(prev, next)) {
+      expect(hit).toBe(true)
+      points++
+    }
+    prev = next
+  }
+  expect(points).toBe(1)
+})
+test('Echter Havok-Rückfall von unten bleibt ohne Punkt', () => {
+  let prev = { ...court.rim, y: 2.7 }
+  physics.launch(prev, { x: 0, y: 4, z: 0 })
+  const gate = new BasketGate()
+  let above = false
+  for (let i = 0; i < 120; i++) {
+    const next = physics.step()
+    if (next.y > court.rim.y) above = true
+    expect(gate.cross(prev, next)).toBe(false)
+    prev = next
+  }
+  expect(above).toBe(true)
 })

@@ -18,7 +18,17 @@ export const tuning = {
   restart: 14,
   speed: 4.65,
   sprint: 1.55,
-  response: 16,
+  response: 20,
+  braking: 30,
+  reverse: 26,
+  turnRate: (Math.PI * 10) / 3,
+  deadzone: 0.08,
+  sprintStart: 0.35,
+  sprintStop: 0.25,
+  dribble: [1.45, 2.05, 2.55],
+  slight: 0.18,
+  gather: 0.18,
+  recover: 0.32,
   margin: 0.31,
   green: 0.085,
   meterMax: 1.25,
@@ -28,3 +38,19 @@ export const tuning = {
 }
 export type V = { x: number; y: number; z: number }
 export const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
+
+// Local practice overrides are never written back to the roster.
+export const practiceDefaults = {
+  speed: tuning.speed,
+  response: tuning.response,
+  braking: tuning.braking,
+  turn: (tuning.turnRate * 180) / Math.PI,
+  sprint: tuning.sprint,
+  drain: 1,
+  regen: tuning.regen,
+  rhythm: 1,
+  bounce: 1,
+  release: 1,
+  green: tuning.green,
+  arc: 1,
+}

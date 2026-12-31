@@ -1,4 +1,6 @@
-import { Shapes, type TransformNode } from './shapes'
+import { Quaternion } from '@babylonjs/core/Maths/math.vector'
+import type { playerPose } from '../game/simulation/pose'
+import { Shapes, Vector3, type TransformNode } from './shapes'
 import type { Player } from '../game/characters/roster'
 import { tuning } from '../config/game'
 const black = '#12131a',
@@ -15,6 +17,7 @@ export function basketball(s: Shapes) {
     const seam = s.ring(ball, [0, 0, sign * 0.074], 0.189, 0.005, rubber)
     seam.rotation.x = Math.PI / 2
   }
+  s.batchJoint(ball)
   ball.rotation.set(0.37, 0.45, -0.58)
   return ball
 }
@@ -184,28 +187,89 @@ export function avatar(s: Shapes, p: Player) {
     const trim = s.ring(body, [i * 0.182, 1.378, 0], 0.265, 0.019, color)
     trim.rotation.z = Math.PI / 2 - i * 0.26
     trim.scaling.x = 1.12
-    return { i, hip, knee, arm, elbow }
+    return { i, hip, knee, arm, elbow, shoe }
   })
-  function pose(menu: boolean, walk: number, stride: number, raise: number, time: number) {
-    const breath = 0.005 * Math.sin(time * 2.3)
-    body.position.y = breath + walk * 0.04 * Math.abs(Math.sin(stride)) + 0.13 * raise
-    face.rotation.y = menu ? -0.29 : 0
-    face.rotation.x = menu ? -0.08 : 0.13 + raise * 0.21
-    for (const { i, hip, knee, arm, elbow } of limbs) {
-      const swing = walk * i * Math.sin(stride)
+  s.batchJoint(face)
+  s.batchJoint(body)
+  for (const { hip, knee, shoe, arm, elbow } of limbs) {
+    for (const joint of [hip, knee, shoe, arm, elbow]) s.batchJoint(joint)
+  }
+  function preview(time: number) {
+    body.position.y = 0.005 * Math.sin(time * 2.3)
+    face.rotation.set(-0.08, -0.29, 0)
+    for (const { i, hip, knee, shoe, arm, elbow } of limbs) {
+      shoe.rotation.x = 0
+      arm.rotationQuaternion = elbow.rotationQuaternion = null
+      hip.position.y = 0.946
       const holds = i === -p.hand
-      hip.rotation.z = i * (menu ? 0.135 : 0.09)
-      hip.rotation.x = (menu ? i * 0.105 + 0.055 : 0.14) + swing * 0.61
-      knee.rotation.x = -(menu ? 0.105 : 0.25) - Math.max(0, -swing) * 0.85
-      arm.rotation.z = i * (holds ? 0.28 : 0.18) * (1 - raise * 0.65)
-      arm.rotation.x =
-        (menu ? (holds ? -0.04 : -0.21) : -0.22 - swing * 0.52) * (1 - raise) + raise * 2.44
-      elbow.rotation.x =
-        (menu ? (holds ? 1.77 : 0.34) : holds ? 0.83 + 0.65 * Math.sin(stride) : 0.68) *
-          (1 - raise) +
-        raise * 0.59
-      elbow.rotation.z = i * (holds && menu ? 0.12 : -0.1)
+      hip.rotation.set(i * 0.105 + 0.055, 0, i * 0.135)
+      knee.rotation.x = -0.105
+      arm.rotation.set(holds ? -0.04 : -0.21, 0, i * (holds ? 0.28 : 0.18))
+      elbow.rotation.set(holds ? 1.77 : 0.34, 0, i * (holds ? 0.12 : -0.1))
     }
   }
-  return { root, pose }
+  // Solve the two bone chain in unscaled skeleton coordinates. Hands
+  // separate from the ball on the way down and catch it on the rise.
+  const down = new Vector3(0, -1, 0)
+  function animate(
+    frame: ReturnType<typeof playerPose>,
+    walk: number,
+    stride: number,
+    brake: number,
+    time: number,
+    flight: boolean,
+  ) {
+    const { jump, reach, bx, by, bz } = frame
+    const scale = p.height / 183
+    const sway = Math.sin(stride)
+    const crouch = (0.047 + 0.055 * walk + 0.035 * brake) * (1 - reach)
+    body.position.y = jump / scale - crouch + 0.006 * Math.sin(time * 2.7) * (1 - reach)
+    face.rotation.x = 0.1 + reach * 0.22
+    face.rotation.y = 0
+    for (const { i, hip, knee, shoe, arm, elbow } of limbs) {
+      const swing = i * sway * walk * (1 - reach)
+      // Reduce knee flexion as the foot reaches full extension.
+      const extension = 0.51 * swing
+      const flex = Math.acos(
+        Math.min(1, (0.946 - crouch - 0.115 * Math.max(0, -swing)) / (0.946 * Math.cos(extension))),
+      )
+      hip.rotation.z = i * 0.12 * (1 - reach)
+      hip.rotation.x = flex + extension
+      knee.rotation.x = -2 * flex
+      shoe.rotation.x = -hip.rotation.x - knee.rotation.x
+      const sole =
+        0.946 -
+        0.441 * Math.cos(hip.rotation.x) -
+        0.505 * Math.cos(hip.rotation.x + knee.rotation.x)
+      hip.position.y = 0.946 - sole + crouch + 0.115 * Math.max(0, -swing)
+      const dominant = i === -p.hand
+      const weight = dominant && !flight ? 1 : reach
+      const touch = dominant ? 1 : 0
+      const goalX = bx + i * 0.125 * (dominant ? 0 : 1) * reach
+      const goalY = Math.max(0.82, by + (0.145 * (1 - reach) - 0.12 * reach) * touch)
+      const free = new Vector3(i * 0.31, 0.91 + 0.15 * walk, -0.19 + 0.38 * swing)
+      const target = Vector3.Lerp(
+        free,
+        new Vector3(
+          goalX / (scale * width),
+          goalY / scale - body.position.y,
+          bz / scale + 0.05 * reach,
+        ),
+        weight,
+      )
+      const v = target.subtract(arm.position)
+      const length = Math.min(0.633, v.length())
+      v.normalize()
+      const pole = new Vector3(i * 0.4, -0.78, 1)
+      const bend = pole.subtract(v.scale(Vector3.Dot(pole, v))).normalize()
+      const half = v.scale(length * 0.5)
+      const axis = bend.scale(Math.sqrt(0.317 ** 2 - length ** 2 * 0.25))
+      const q = (arm.rotationQuaternion ??= Quaternion.Identity())
+      Quaternion.FromUnitVectorsToRef(down, half.add(axis).normalize(), q)
+      const lower = Quaternion.Identity()
+      Quaternion.FromUnitVectorsToRef(down, half.subtract(axis).normalize(), lower)
+      elbow.rotationQuaternion = q.conjugate().multiply(lower)
+    }
+  }
+  return { root, preview, animate }
 }

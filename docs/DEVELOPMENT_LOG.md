@@ -7,3 +7,17 @@
 - Prozedurale Modelle, Court, Seitkamera, Eingabe und HUD verbunden. Für WebKit fehlende Laufzeitbibliotheken im Cloud-Arbeitsbereich bereitgestellt. Auf Shader-Bereitschaft vor der Charakterauswahl warten. Bodenschrift mit normaler Pixelgröße zeichnen, damit Chromium sie lesbar darstellt.
 - E2E von parallelen Vite-Vorschauprozessen entkoppelt. Ein statischer Testserver erzwingt den Unterpfad. WASM direkt über die HTTP-Antwort prüfen, da die virtuelle Testuhr die Resource-Timing-Liste verändert. Beim Touch-Ende alle Kontakte freigeben.
 - CI, Pages und PR-Unterlagen vorbereitet. Die Browserläufe sind Cloud-Tests. iPhone, GitHub-Runner und Pages müssen gesondert bestätigt werden. Keine Folgephase begonnen.
+
+## Task 002 · v0.1.1 · Lokaler Teststand
+
+- Ausgangsstand 82cde85 in der Cloud. Die Bestandsprüfung bestätigte 23 Vitest-Fälle, neun Browserfälle und 280 grüne Würfe in v0.1.0. Öffentlich lag der statische Build auf gh-pages bei 95424b0. Der neue Feature-Branch bleibt lokal. Keine Änderung an main, an der Pages-Quelle oder an den Workflows.
+- Court, Licht, Kulisse, Seitkamera und Gelenkbewegungen überarbeitet. Bei blockierter Bewegung endet der Verbrauch. Gehaltene Bälle folgen der Pose und gehen am Abwurfpunkt in die freie Physik über. Wurfzeit, Wertung und Entwickleransicht haben eigene Regressionstests.
+- Statische Flächen und starre Teile pro Gelenk zu gemeinsamen Meshes zusammengefasst. Die Kulisse verwendet wiederverwendbare Texturen. Der Vergleich am Trainingsstart bei 844 × 390 Pixeln in Chromium mit SwiftShader ergab 120 → 36 Zeichenaufrufe je Frame, 60.898 → 20.310 aktive Dreiecke anhand der Mesh-Indizes, 64 → 29 Materialien und 43 → 7 Texturen.
+- Je 40 Bildintervalle nach drei Sekunden Wartezeit ergaben 2,55 → 5,17 FPS, einen Median von 380,35 → 188,20 ms und ein 95. Perzentil von 647,8 → 260,9 ms. Einzelne Cloud-Läufe mit Software-Rendering unter wechselnder Last. Die Texturanzahl allein sagt wenig über den Speicherverbrauch aus. Die Zielmarke 60 FPS und das Verhalten bei längerer Nutzung sind auf dem iPhone offen.
+- Ein zusätzlicher Rastertest nahe dem Brett ergab bei fünf Spielern mit je 975 Positionen 4.875 erkannte Durchgänge aus 4.875 gezielten Flugbahnen mit Standardbogen. Der Test beendet den jeweiligen Versuch bei der ersten Erkennung. Die separate Integrationsmatrix prüft bis zur Rückgabe und deckt die Einzelwertung ab.
+
+## Veröffentlichung v0.1.1
+
+Nach Freigabe durch den Product Owner wurde der geprüfte Build mit der vorhandenen .nojekyll-Datei auf gh-pages veröffentlicht. Commit `1d63572` folgt auf `95424b0`. Der [Pages-Lauf](https://github.com/Philippw4/3v3-street/actions/runs/52982897082) war erfolgreich. Alle 34 Dateien unter dem öffentlichen Unterpfad stimmten bytegenau mit dist überein. Das Quellprojekt bleibt auf dem lokalen Feature-Branch. Es gab keinen Merge, keine Änderung an main und keine Umstellung der Pages-Quelle.
+
+Chromium und WebKit luden über die öffentliche Adresse v0.1.1 und Havok mit HTTP 200. In beiden Browsern startete das Training per Touch und der zeitgesteuerte Wurf mit Philipp ergab drei Punkte. Die Prüfung auf einem echten iPhone steht aus.

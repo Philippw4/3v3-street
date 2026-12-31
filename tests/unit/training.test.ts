@@ -77,12 +77,19 @@ describe('Bewegung', () => {
     tick(g, 1, run)
     const v = g.state.vx
     expect(g.state.stamina).toBeCloseTo(t.stamina - g.player.drain)
-    tick(g, 4, run)
+    // Keep this speed comparison on open ground. At the boundary the
+    // normal component now correctly vanishes, tested separately.
+    for (let i = 0; i < 4; i++) {
+      g.state.x = t.spawn
+      tick(g, 1, run)
+    }
     expect(g.state.vx).toBeCloseTo(v)
   })
   it('regeneriert beim Gehen und im Stand bis zum Maximum', () => {
     const g = game()
-    tick(g, 2, run)
+    tick(g, 1, run)
+    g.state.x = t.spawn
+    tick(g, 1, run)
     const low = g.state.stamina
     tick(g, 1, right)
     expect(g.state.stamina).toBeCloseTo(low + t.regen)

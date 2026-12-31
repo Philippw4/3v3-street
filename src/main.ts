@@ -1,4 +1,5 @@
 import './ui/style.css'
+import { developer } from './ui/developer'
 import Havok from '@babylonjs/havok'
 import wasm from '@babylonjs/havok/lib/esm/HavokPhysics.wasm?url'
 import { Clock } from './core/clock'
@@ -39,11 +40,14 @@ async function boot() {
     if (playing && !document.hidden && innerWidth > innerHeight) {
       const input = control.read()
       clock.advance((now - last) / 1000, () => game.tick(input))
+      game.syncHold(now)
     }
     last = now
   }
-  const control = controls(game, advance, signal)
+  const control = controls(game, advance, signal, () => view.yaw())
+  const lab = developer(view, game, signal)
   function pause() {
+    lab.pause()
     control.cancel()
     clock.reset()
     last = frame = performance.now()
@@ -60,20 +64,26 @@ async function boot() {
     { signal },
   )
   document.addEventListener('contextmenu', (e) => e.preventDefault(), { signal })
-  document.addEventListener('touchmove', (e) => e.preventDefault(), { signal, passive: false })
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!(e.target instanceof Element && e.target.closest('#lab'))) e.preventDefault()
+    },
+    { signal, passive: false },
+  )
   const meter = el('meter'),
     green = meter.querySelector('span')!,
     bar = meter.querySelector('div')!
-  green.style.bottom = ((1 - t.green) / t.meterMax) * 100 + '%'
-  green.style.height = ((t.green * 2) / t.meterMax) * 100 + '%'
   const energy = el('energy'),
     fill = energy.querySelector('span')!
   const hud = el('hud'),
     score = el('score'),
+    points = el('points'),
     feedback = el('feedback'),
     fps = el('frames')
   function mode(start: boolean) {
     pause()
+    lab.mode()
     game.reset()
     control.enable(start)
     playing = start
@@ -103,20 +113,31 @@ async function boot() {
     if (playing) {
       const state = game.state,
         b = game.ball
-      hud.dataset.motion = state.motion
-      hud.dataset.ball = b.state
-      hud.dataset.x = state.x.toFixed(3)
-      hud.dataset.z = state.z.toFixed(3)
+      lab.frame(last)
+      points.classList.toggle('clear', view.clearScore())
+      if (hud.dataset.motion !== state.motion) hud.dataset.motion = state.motion
+      if (hud.dataset.ball !== b.state) hud.dataset.ball = b.state
+      for (const key of ['x', 'z'] as const) {
+        const position = state[key].toFixed(3)
+        if (hud.dataset[key] !== position) hud.dataset[key] = position
+      }
       if (score.textContent !== String(state.score)) score.textContent = String(state.score)
       if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback
       feedback.classList.toggle('good', state.success || state.feedback === 'Perfekt')
       fill.style.width = (state.stamina / t.stamina) * 100 + '%'
-      energy.setAttribute('aria-valuenow', String(Math.round(state.stamina)))
+      const value = String(Math.round(state.stamina))
+      if (energy.getAttribute('aria-valuenow') !== value)
+        energy.setAttribute('aria-valuenow', value)
       meter.hidden = !pos
       if (pos && b.state === 'charging') {
-        meter.style.left = clamp(pos.x + innerHeight * 0.068, 20, innerWidth - 28) + 'px'
+        const half = game.practice.green
+        green.style.bottom = ((1 - half) / t.meterMax) * 100 + '%'
+        green.style.height = (half * 200) / t.meterMax + '%'
+        const side = pos.x > innerWidth * 0.64 ? -1 : 1
+        meter.style.left =
+          clamp(pos.x + side * innerHeight * 0.112 - 10, 20, innerWidth - 40) + 'px'
         meter.style.top = clamp(pos.y, innerHeight * 0.22, innerHeight * 0.81) + 'px'
-        bar.style.height = Math.min(100, (b.time / game.player.release / t.meterMax) * 100) + '%'
+        bar.style.height = Math.min(100, (b.time / game.releaseTime / t.meterMax) * 100) + '%'
       }
     }
     if (!fps.hidden && last - shown > 360) {

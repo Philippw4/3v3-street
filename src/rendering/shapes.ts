@@ -28,6 +28,42 @@ export class Shapes {
     }
     return m
   }
+  // A joint can move independently. Its opaque, solid-colour children
+  // cannot, so bake those colours into a single joint-local vertex buffer.
+  batchJoint(joint: TransformNode) {
+    const parts = joint
+      .getChildMeshes(true)
+      .filter(
+        (part): part is Mesh =>
+          part instanceof Mesh &&
+          part.material instanceof StandardMaterial &&
+          !part.material.diffuseTexture &&
+          part.material.alpha === 1,
+      )
+    if (parts.length < 2) return
+    const paint = this.mat('#ffffff')
+    for (const part of parts) {
+      const color = (part.material as StandardMaterial).diffuseColor
+      const count = part.getTotalVertices()
+      const colors = new Float32Array(count * 4)
+      for (let i = 0; i < count; i++) {
+        colors[i * 4] = color.r
+        colors[i * 4 + 1] = color.g
+        colors[i * 4 + 2] = color.b
+        colors[i * 4 + 3] = 1
+      }
+      part.setVerticesData('color', colors)
+      if (!part.isVerticesDataPresent('uv')) part.setVerticesData('uv', new Float32Array(count * 2))
+      part.material = paint
+      part.parent = null
+      part.computeWorldMatrix(true)
+    }
+    const combined = Mesh.MergeMeshes(parts, true, true)
+    if (combined) {
+      combined.parent = joint
+      combined.isPickable = false
+    } else for (const part of parts) part.parent = joint
+  }
   ink(
     name: string,
     w: number,
@@ -92,7 +128,11 @@ export class Shapes {
   }
   ring(g: TransformNode, at: XYZ, diameter: number, thickness: number, p: Paint) {
     return this.add(
-      CreateTorus('ring', { diameter, thickness, tessellation: 48 }, this.scene),
+      CreateTorus(
+        'ring',
+        { diameter, thickness, tessellation: diameter > 0.4 ? 28 : 16 },
+        this.scene,
+      ),
       g,
       at,
       p,

@@ -1,4 +1,5 @@
-import { releasePoint } from '../game/rules/shots'
+import { playerPose } from '../game/simulation/pose'
+import { BroadcastCamera, broadcast } from './camera'
 import { Matrix } from '@babylonjs/core/Maths/math.vector'
 import { Engine } from '@babylonjs/core/Engines/engine'
 import { Scene } from '@babylonjs/core/scene'
@@ -9,7 +10,7 @@ import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import { Shapes, Vector3, type TransformNode } from './shapes'
 import { avatar, basketball } from './player'
 import { court } from './court'
-import { tuning, court as field } from '../config/game'
+import { clamp } from '../config/game'
 import type { Training } from '../game/simulation/training'
 import type { Player } from '../game/characters/roster'
 
@@ -33,7 +34,7 @@ export function createView(canvas: HTMLCanvasElement) {
   edge.diffuse = new Color3(1, 0.77, 0.39)
   edge.intensity = 1.26
   const s = new Shapes(scene)
-  let world: TransformNode | undefined
+  let world: ReturnType<typeof court> | undefined
   const ball = basketball(s)
   const shadowMat = s.ink('shadow', 128, 128, (ctx) => {
     const g = ctx.createRadialGradient(64, 64, 5, 64, 64, 64)
@@ -45,19 +46,31 @@ export function createView(canvas: HTMLCanvasElement) {
   const shadow = s.plane(s.group(), [0, 0.01, 0], 1.38, 0.88, shadowMat)
   shadow.rotation.x = Math.PI / 2
   const spot = s.ring(shadow.parent as TransformNode, [0, 0.012, 0], 0.95, 0.024, '#ffd12a')
+  const follow = new BroadcastCamera()
+  const settings = { ...broadcast }
+  const ballShadow = s.plane(shadow.parent as TransformNode, [0, 0.02, 0], 0.49, 0.37, shadowMat)
+  ballShadow.rotation.x = Math.PI / 2
+  ballShadow.setEnabled(false)
+  const target = new Vector3()
+  let budget = 1.5
+  let clearScore = false
   let rig: ReturnType<typeof avatar>
   let aspect = 1,
     now = 0,
     playing = false,
-    followX = 0,
-    followZ = 0
+    anticipation = 0
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
     aspect = w / h
     engine.setHardwareScalingLevel(
-      1 / Math.min(devicePixelRatio, 1.6, Math.sqrt(2100000 / (w * h))),
+      1 /
+        Math.min(
+          devicePixelRatio,
+          budget < 1 ? 1 : budget > 2.5 ? 2 : budget > 2 ? 1.6 : 1.4,
+          Math.sqrt((budget * 1e6) / (w * h)),
+        ),
     )
     engine.resize()
   }
@@ -70,17 +83,18 @@ export function createView(canvas: HTMLCanvasElement) {
   function mode(play: boolean) {
     playing = play
     if (play && !world) world = court(s)
-    world?.setEnabled(play)
+    world?.root.setEnabled(play)
     spot.setEnabled(play)
     scene.clearColor = play ? new Color4(0.97, 0.72, 0.57, 1) : new Color4(0, 0, 0, 0)
     scene.fogMode = play ? Scene.FOGMODE_LINEAR : Scene.FOGMODE_NONE
     scene.fogColor = new Color3(1, 0.72, 0.58)
-    scene.fogStart = 21
-    scene.fogEnd = 45
+    scene.fogStart = 19
+    scene.fogEnd = 52
     edge.intensity = play ? 0.58 : 1.26
     sun.intensity = play ? 0.71 : 1.04
-    followX = tuning.spawn
-    followZ = 0
+    follow.reset()
+    anticipation = 0
+    ballShadow.setEnabled(play)
     if (play) rig.root.rotation.y = -Math.PI / 2
   }
   function draw(game: Training, delta: number) {
@@ -88,7 +102,7 @@ export function createView(canvas: HTMLCanvasElement) {
     const state = game.state,
       b = game.ball,
       p = game.player
-    const { x, z, stride, motion } = state
+    const { stride } = state
     const root = rig.root
     if (!playing) {
       camera.fov = 0.41
@@ -96,7 +110,7 @@ export function createView(canvas: HTMLCanvasElement) {
       camera.setTarget(new Vector3(0, 0.965, 0))
       root.position.set(0, 0, 0)
       root.rotation.y = -0.23
-      rig.pose(true, 0, 0, 0, now)
+      rig.preview(now)
       ball.position.set(
         (-0.414 * p.hand * p.width * p.height) / 183 + 0.074,
         (1.173 * p.height) / 183 + 0.005 * Math.sin(now * 2.3),
@@ -105,50 +119,67 @@ export function createView(canvas: HTMLCanvasElement) {
       shadow.position.set(0, 0.006, 0)
       shadow.scaling.set(1.33, 1.4, 1)
     } else {
-      const smooth = 1 - Math.exp(-delta * 4.8)
-      followX += (x - followX) * smooth
-      followZ += (z - followZ) * smooth
-      const centerX = (followX + field.rim.x) * 0.5
-      const centerZ = followZ * 0.54
-      const span = Math.max(9.4, Math.abs(followX - field.rim.x) + 5.7)
-      const dist = Math.max(10.9 + Math.abs(followZ) * 0.76, span / Math.min(2.4, aspect) / 0.64)
-      camera.fov = 0.715
-      camera.position.set(centerX - 0.7, dist * 0.615 + 1.12, centerZ - dist * 0.79)
-      camera.setTarget(new Vector3(centerX, 1.28, centerZ))
-      root.position.set(x, 0, z)
-      const angle = Math.atan2(x - field.rim.x, z)
-      root.rotation.y +=
-        Math.atan2(Math.sin(angle - root.rotation.y), Math.cos(angle - root.rotation.y)) *
-        Math.min(1, delta * 15)
-      const lift =
+      const pose = playerPose(game)
+      const { x, z, ball: at } = pose
+      const airborne = b.state === 'flight' && b.age >= 0
+      const strength =
         b.state === 'charging'
-          ? Math.min(1, (b.time / p.release) * 1.38)
+          ? clamp((b.time / game.releaseTime) * 1.35, 0, 1)
           : b.state === 'flight'
-            ? Math.max(0, 1 - b.age * 3)
+            ? clamp((b.returnAt - b.age - 0.55) * 2, 0, 1)
             : 0
-      const moving = motion !== 'Idle'
-      rig.pose(false, moving ? (motion === 'Sprint' ? 1 : 0.72) : 0, stride, lift, now)
-      shadow.position.set(x, 0.011, z)
-      shadow.scaling.set(1, 1, 1)
-      spot.position.set(x, 0.02, z)
-      if (b.state === 'flight') {
-        ball.position.copyFromFloats(b.pos.x, b.pos.y, b.pos.z)
-        ball.rotation.z += delta * 7
-      } else {
-        const hand = -p.hand * 0.41 * (1 - lift)
-        const reach = 0.26 * (1 - lift)
-        const start = releasePoint(state, p)
-        const a = root.rotation.y
-        const y = moving ? 0.14 + 0.9 * Math.abs(Math.cos(stride)) : 0.84
-        ball.position.set(
-          x + (start.x - x) * lift + hand * Math.cos(a) - reach * Math.sin(a),
-          y * (1 - lift) + start.y * lift,
-          z + (start.z - z) * lift - hand * Math.sin(a) - reach * Math.cos(a),
-        )
+      anticipation += (strength - anticipation) * (1 - Math.exp(-delta * 5))
+      const shot = follow.frame(
+        {
+          player: { x, y: 0, z },
+          anticipation,
+          ball: airborne && !b.scored && b.age < b.returnAt - 0.8 && at.y > 2.7 ? at : undefined,
+        },
+        aspect,
+        settings,
+        delta,
+      )
+      camera.fov = shot.fov
+      camera.position.set(shot.x, shot.y, shot.z)
+      camera.setTarget(
+        target.set(
+          shot.x + Math.sin(shot.yaw),
+          shot.y - Math.tan(shot.pitch),
+          shot.z + Math.cos(shot.yaw),
+        ),
+      )
+      if (world) {
+        const stretch = state.netTime / 0.32
+        world.mesh.scaling.y = 1 + 0.38 * stretch * Math.sin(Math.PI * stretch)
+        world.mesh.scaling.x = world.mesh.scaling.z =
+          1 - 0.18 * stretch * Math.sin(Math.PI * stretch)
       }
+      root.position.set(x, 0, z)
+      root.rotation.y = state.yaw
+      rig.animate(pose, state.intensity, stride, state.brake, now, airborne)
+      shadow.position.set(x + 0.09, 0.011, z + 0.07)
+      shadow.scaling.set(1.3, 1, 1)
+      spot.position.set(x, 0.02, z)
+      ball.position.set(at.x, at.y, at.z)
+      ball.rotation.z += delta * (airborne ? 7 : 2)
+      ballShadow.position.set(at.x, 0.015, at.z)
+      ballShadow.visibility = clamp(1.1 - at.y * 0.3, 0.12, 0.95)
     }
     scene.render()
+    clearScore = false
+    if (playing && b.state === 'flight' && b.pos.y > 3.1) {
+      const screen = Vector3.Project(
+        ball.position,
+        Matrix.IdentityReadOnly,
+        scene.getTransformMatrix(),
+        camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight),
+      )
+      clearScore =
+        screen.y < Math.max(74, canvas.clientHeight * 0.16) &&
+        Math.abs(screen.x - canvas.clientWidth / 2) < Math.max(70, canvas.clientWidth * 0.09)
+    }
     if (playing && b.state === 'charging') {
+      const { x, z } = root.position
       const v = Vector3.Project(
         new Vector3(x, 1.38, z),
         Matrix.IdentityReadOnly,
@@ -159,5 +190,20 @@ export function createView(canvas: HTMLCanvasElement) {
     }
   }
   resize()
-  return { engine, select, mode, draw, resize, ready: () => scene.whenReadyAsync() }
+  return {
+    engine,
+    settings,
+    clearScore: () => clearScore,
+    yaw: () => (settings.yaw * Math.PI) / 180,
+    scene,
+    setBudget(mp: number) {
+      budget = mp
+      resize()
+    },
+    select,
+    mode,
+    draw,
+    resize,
+    ready: () => scene.whenReadyAsync(),
+  }
 }

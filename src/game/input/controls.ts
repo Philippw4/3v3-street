@@ -1,6 +1,12 @@
 import type { Training } from '../simulation/training'
+import { tuning } from '../../config/game'
 import { el } from '../../ui/menu'
-export function controls(game: Training, advance: () => void, signal: AbortSignal) {
+export function controls(
+  game: Training,
+  advance: () => void,
+  signal: AbortSignal,
+  yaw: () => number,
+) {
   const keys = new Set<string>()
   const directions = [
     'KeyW',
@@ -29,9 +35,12 @@ export function controls(game: Training, advance: () => void, signal: AbortSigna
   const active = () => enabled && !document.hidden && innerWidth > innerHeight
   function read() {
     const key = (a: string, b: string) => Number(keys.has(a) || keys.has(b))
+    const a = yaw(),
+      side = x + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft'),
+      forward = z + key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown')
     return {
-      x: x + key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft'),
-      z: z + key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown'),
+      x: side * Math.cos(a) + forward * Math.sin(a),
+      z: forward * Math.cos(a) - side * Math.sin(a),
       sprint: sprint !== -1 || !!key('ShiftLeft', 'ShiftRight'),
     }
   }
@@ -55,7 +64,7 @@ export function controls(game: Training, advance: () => void, signal: AbortSigna
       if (e.repeat) return
       advance()
       keys.add(e.code)
-      if (e.code === 'Space' && shoot === -1) game.press()
+      if (e.code === 'Space' && shoot === -1) game.press(performance.now())
     },
     { signal },
   )
@@ -65,7 +74,7 @@ export function controls(game: Training, advance: () => void, signal: AbortSigna
       if (!active() || !keys.has(e.code)) return
       advance()
       keys.delete(e.code)
-      if (e.code === 'Space' && shoot === -1) game.release()
+      if (e.code === 'Space' && shoot === -1) game.release(performance.now())
     },
     { signal },
   )
@@ -76,8 +85,13 @@ export function controls(game: Training, advance: () => void, signal: AbortSigna
     const dx = e.clientX - cx,
       dy = e.clientY - cy
     const size = Math.max(radius, Math.hypot(dx, dy), 1)
-    x = dx / size
-    z = -dy / size
+    const strength = Math.hypot(dx, dy) / size
+    const weight =
+      strength <= tuning.deadzone
+        ? 0
+        : (strength - tuning.deadzone) / (1 - tuning.deadzone) / strength
+    x = (dx / size) * weight
+    z = (-dy / size) * weight
     thumb.style.transform = 'translate(' + x * radius + 'px,' + -z * radius + 'px)'
   }
   zone.addEventListener('pointermove', drag, { signal })
@@ -98,7 +112,7 @@ export function controls(game: Training, advance: () => void, signal: AbortSigna
           stick.style.top = cy - rect.top + 'px'
         } else if (target.id === 'shoot' && shoot === -1) {
           shoot = id
-          game.press()
+          game.press(performance.now())
         } else if (target.id === 'sprint' && sprint === -1) sprint = id
         else return
         target.setPointerCapture(id)
@@ -116,8 +130,8 @@ export function controls(game: Training, advance: () => void, signal: AbortSigna
           if (id === sprint) sprint = -1
           if (id === shoot) {
             shoot = -1
-            if (event !== 'pointerup') game.cancel()
-            else if (!keys.has('Space')) game.release()
+            if (event !== 'pointerup') game.cancelShot()
+            else if (!keys.has('Space')) game.release(performance.now())
           }
         },
         { signal },
