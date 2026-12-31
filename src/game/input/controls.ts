@@ -1,3 +1,5 @@
+import { commands } from '../../config/dribbling'
+import { Stroke, type Gesture } from './gesture'
 import type { Training } from '../simulation/training'
 import { tuning } from '../../config/game'
 import { el } from '../../ui/menu'
@@ -7,6 +9,12 @@ export function controls(
   signal: AbortSignal,
   yaw: () => number,
 ) {
+  const stroke = new Stroke()
+  const dribble = el('dribble')
+  let pointer = -1
+  function command({ kind, dir }: Gesture) {
+    game.action({ kind, dir, axis: yaw() }, read())
+  }
   const keys = new Set<string>()
   const directions = [
     'KeyW',
@@ -52,6 +60,8 @@ export function controls(
   }
   function cancel() {
     keys.clear()
+    pointer = -1
+    stroke.cancel()
     neutral()
     sprint = shoot = -1
     game.cancel()
@@ -59,7 +69,20 @@ export function controls(
   window.addEventListener(
     'keydown',
     (e) => {
-      if (!active() || !directions.includes(e.code)) return
+      if (!active()) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const binding = e.key.toLowerCase() === 'z' ? 'KeyZ' : e.code
+      if (Object.hasOwn(commands, binding)) {
+        e.preventDefault()
+        if (!e.repeat && !keys.has(e.code)) {
+          advance()
+          keys.add(e.code)
+          const [kind, dir] = commands[binding as keyof typeof commands]
+          command({ kind, dir })
+        }
+        return
+      }
+      if (!directions.includes(e.code)) return
       e.preventDefault()
       if (e.repeat) return
       advance()
@@ -94,8 +117,17 @@ export function controls(
     z = (-dy / size) * weight
     thumb.style.transform = 'translate(' + x * radius + 'px,' + -z * radius + 'px)'
   }
+  dribble.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerId !== pointer) return
+      for (const point of e.getCoalescedEvents?.() ?? []) stroke.add(point.clientX, point.clientY)
+      stroke.add(e.clientX, e.clientY)
+    },
+    { signal },
+  )
   zone.addEventListener('pointermove', drag, { signal })
-  for (const target of [zone, el('sprint'), el('shoot')]) {
+  for (const target of [zone, el('sprint'), el('shoot'), dribble]) {
     target.addEventListener(
       'pointerdown',
       (e) => {
@@ -103,7 +135,10 @@ export function controls(
         e.preventDefault()
         advance()
         const id = e.pointerId
-        if (target === zone && move === -1) {
+        if (target === dribble && pointer === -1) {
+          pointer = id
+          stroke.begin(e.clientX, e.clientY, e.timeStamp, Math.min(innerHeight, innerWidth))
+        } else if (target === zone && move === -1) {
           move = id
           cx = e.clientX
           cy = e.clientY
@@ -124,6 +159,17 @@ export function controls(
         event,
         (e) => {
           const id = e.pointerId
+          if (id === pointer) {
+            pointer = -1
+            if (event !== 'pointerup' || !active()) {
+              stroke.cancel()
+              return
+            }
+            advance()
+            const gesture = stroke.end(e.clientX, e.clientY, e.timeStamp)
+            if (gesture) command(gesture)
+            return
+          }
           if (id !== move && id !== shoot && id !== sprint) return
           advance()
           if (id === move) neutral()

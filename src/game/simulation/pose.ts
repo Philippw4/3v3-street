@@ -1,12 +1,9 @@
-import { clamp, tuning as t, type V } from '../../config/game'
+import { tuning as t, type V } from '../../config/game'
 import { releasePoint } from '../rules/shots'
 import type { Training } from './training'
 
-const ease = (v: number) => {
-  const a = clamp(v, 0, 1)
-  return a * a * (3 - 2 * a)
-}
-const mix = (a: number, b: number, k: number) => a + (b - a) * k
+import { handling, mix } from './handling'
+import { smooth as ease } from './dribble'
 export function playerPose(game: Training) {
   const { state: s, player: p, ball: b } = game
   const flight = b.state === 'flight'
@@ -17,9 +14,14 @@ export function playerPose(game: Training) {
   const land = flight ? ease(age / 0.4) : 0
   const reach = gather * (1 - land)
   const lift = ease((progress - 0.58) / 0.42) * (1 - land)
-  const jump = 0.235 * lift - 0.085 * Math.sin(Math.PI * gather) - 0.035 * s.brake
+  const foot = handling(game)
+  const jump = 0.265 * lift
+  const flex =
+    0.115 * Math.sin(Math.PI * gather) +
+    (flight ? 0.087 * ease((age - 0.26) / 0.15) * (1 - ease((age - 0.41) / 0.25)) : 0)
+  const yaw = s.yaw + foot.open * -Math.sin(s.yaw)
   const start = flight ? b.start : releasePoint(s, p)
-  const a = s.yaw,
+  const a = yaw,
     cos = Math.cos(a),
     sin = Math.sin(a)
   const side = -p.hand
@@ -32,12 +34,9 @@ export function playerPose(game: Training) {
   const pivot = reach
   const x = s.x + offsetX * pivot
   const z = s.z + offsetZ * pivot
-  const apex = (0.99 - 0.16 * s.intensity) * game.practice.bounce * (p.height / 183)
-  const u = 2 * s.bounce - 1
-  const height = t.radius + (apex - t.radius) * (1 - u * u)
-  const bx = mix(side * (0.4 * p.width + 0.048), handX, gather)
-  const bz = mix(-0.27 - 0.18 * s.intensity, handZ, gather)
-  const by = mix(height, start.y - 0.43 * (1 - lift), gather)
+  const bx = mix(foot.x, handX, gather)
+  const bz = mix(foot.z, handZ, gather) - 0.115 * Math.sin(Math.PI * gather)
+  const by = mix(foot.y, start.y - 0.43 * (1 - lift), gather)
   let ball: V = { x: x + cos * bx + sin * bz, y: by, z: z - sin * bx + cos * bz }
   if (flight && age >= 0) ball = b.pos
   else if (s.returning) {
@@ -48,5 +47,5 @@ export function playerPose(game: Training) {
       z: mix(s.returning.z, ball.z, k),
     }
   }
-  return { x, z, ball, jump, reach, lift, bx, by, bz }
+  return { x, z, ball, jump, reach, lift, bx, by, bz, foot, flex, yaw }
 }

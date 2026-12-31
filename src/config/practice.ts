@@ -2,17 +2,29 @@ import { broadcast } from '../rendering/camera'
 import { clamp, practiceDefaults } from './game'
 
 export const presets = {
-  Seitenlinie: broadcast,
-  'Nah dran': {
+  Close: {
     ...broadcast,
-    height: 3.26,
-    distance: 7.65,
-    yaw: 14,
-    pitch: 10,
-    fov: 39,
-    offsetX: -0.3,
+    height: 2.4,
+    distance: 6,
+    yaw: 22,
+    pitch: 8,
+    fov: 44,
+    zoom: 1.12,
+    tracking: 14,
+    smoothing: 55,
+    offsetX: -1.25,
   },
-  Übersicht: { ...broadcast, height: 3.95, distance: 9.6, yaw: 8, pitch: 12, fov: 43 },
+  Balanced: broadcast,
+  Wide: {
+    ...broadcast,
+    height: 3.18,
+    distance: 8.7,
+    yaw: 12,
+    pitch: 10.5,
+    fov: 44,
+    smoothing: 95,
+    offsetX: -0.48,
+  },
 }
 export const quality = { Low: 0.85, Medium: 1.5, High: 2.1, Ultra: 3 }
 type Fields<T> = { [K in keyof T]: [string, number, number, number] }

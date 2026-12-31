@@ -799,3 +799,114 @@ kbd:not(:first-child) {
 #points.clear {
   opacity: 0.08;
 }
+#touch #dribble {
+  width: min(10.8vw, 20.5vh);
+  bottom: calc(var(--bottom) + 32vh);
+  right: calc(var(--right) + 1vw);
+  background: linear-gradient(160deg, #2c2d36e8, #101017ec);
+  border: 2px solid #ffd226;
+  box-shadow: 0 0 0 3px #100f164d;
+  font-size: min(2.15vw, 3.8vh);
+  color: #fff;
+  align-content: center;
+  gap: 0.14em;
+}
+#dribble svg {
+  width: 63%;
+  height: auto;
+  color: #ffd226;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#touch #dribble.low {
+  border-color: #ff725f;
+}
+#touch #dribble.buffered {
+  background: #226449;
+}
+#guide {
+  font: var(--display);
+  font-size: 23px;
+}
+#guide[aria-pressed='true'] {
+  color: #111;
+  background: #ffd226;
+}
+#help {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top) + clamp(48px, 6.5vh, 80px));
+  transform: translateX(-50%);
+  padding: 0.6em 0.85em;
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 0.26em 1em;
+  align-items: center;
+  background: #11131bea;
+  color: white;
+  border-top: 3px solid #ffcf21;
+  font:
+    600 clamp(11px, min(1.6vw, 3.2vh), 17px)/1.1 Barlow,
+    sans-serif;
+  pointer-events: none;
+  z-index: 1;
+}
+#help strong {
+  font-size: 1.3em;
+  color: #ffcf21;
+}
+#help kbd {
+  margin: 0;
+  text-align: center;
+  padding: 0.16em 0.36em;
+}
+#help span {
+  text-align: center;
+}
+#lastTrick {
+  border-top: 1px solid #fff3;
+  grid-column: 1/-1;
+  color: #ffcf21;
+  padding-top: 0.55em;
+  margin-top: 0.2em;
+}
+#meter {
+  height: clamp(115px, 34vh, 184px);
+  border-radius: 11px;
+}
+#meter span {
+  background: linear-gradient(#00ed87 42%, #deffeb 43% 57%, #00ed87 58%);
+}
+#meter div {
+  background: linear-gradient(to top, #ff8e31, #ffdd48aa);
+}
+#meter span {
+  z-index: 2;
+  opacity: 0.83;
+}
+#meter div::after {
+  z-index: 3;
+}
+.buttons button:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (min-aspect-ratio: 19/10) and (min-width: 740px) {
+  .buttons {
+    margin-right: min(19vw, calc(50vw - var(--right) - 205px));
+    gap: 0.35em;
+  }
+}
+@media (max-width: 620px) {
+  .buttons {
+    gap: 3px;
+  }
+  .buttons button {
+    width: 39px;
+  }
+  #identity {
+    width: 132px;
+  }
+}

@@ -17,6 +17,16 @@ export function developer(
     /* local only */
   }
   let profile = localProfile(raw)
+  if (!raw) {
+    // Migrate practice and rendering budgets, leaving the old camera profile intact.
+    try {
+      const legacy = localProfile(localStorage.getItem('3v3-street:training:1') ?? '')
+      profile.practice = legacy.practice
+      profile.quality = legacy.quality
+    } catch {
+      /* storage disabled */
+    }
+  }
   const panel = el('lab')
   const report = el('report')
   const fields = el('fields')
@@ -63,7 +73,7 @@ export function developer(
     const frame = series[(count + 599) % 600]
     const ms = (n?: number) => (n ? n.toFixed(1) + ' ms' : '–')
     return [
-      '3v3-street v0.1.1 · ' + game.player.name + ' · ' + profile.quality,
+      '3v3-street v0.1.2 · ' + game.player.name + ' · ' + profile.quality,
       (frame ? (1000 / frame).toFixed(1) : '–') +
         ' FPS · Ø ' +
         (total ? ((count * 1000) / total).toFixed(1) : '–') +
@@ -158,6 +168,12 @@ export function developer(
     }
   }
   for (const name of Object.keys(presets)) presetsList.add(new Option(name, name))
+  presetsList.value =
+    Object.entries(presets).find(([, preset]) =>
+      (Object.keys(preset) as (keyof typeof preset)[]).every(
+        (k) => preset[k] === profile.camera[k],
+      ),
+    )?.[0] ?? ''
   for (const name of Object.keys(quality)) qualityList.add(new Option(name, name))
   qualityList.value = profile.quality
   presetsList.onchange = () => {
@@ -180,7 +196,7 @@ export function developer(
       return
     }
     profile = localProfile('')
-    presetsList.value = 'Seitenlinie'
+    presetsList.value = 'Balanced'
     apply()
     selectBudget()
     render()

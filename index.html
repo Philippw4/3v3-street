@@ -14,7 +14,7 @@
       <header>
         <h1><img src="./src/ui/ball.svg" alt="" />Streetball <em>3v3</em></h1>
         <div class="tools">
-          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.1</small>
+          <button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.2</small>
         </div>
       </header>
       <section id="roster">
@@ -57,6 +57,15 @@
           <small>Punkte</small><strong id="score">0</strong>
         </button>
         <div class="buttons">
+          <button
+            id="guide"
+            title="Dribbling-Hilfe"
+            aria-label="Dribbling-Hilfe"
+            aria-pressed="false"
+            aria-controls="help"
+          >
+            ?
+          </button>
           <button id="reset" aria-label="Training zurücksetzen" title="Training zurücksetzen">
             <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7" /></svg>
           </button>
@@ -65,6 +74,14 @@
           </button>
         </div>
       </div>
+      <aside id="help" hidden>
+        <strong>Dribbling</strong><span>Geste</span><span>Taste</span> <b>Hesitation</b
+        ><span>Tippen</span><kbd>F</kbd> <b>Crossover</b><span>← / →</span><kbd>Q / E</kbd>
+        <b>Between the Legs</b><span>↑</span><kbd>R</kbd> <b>Behind the Back</b><span>Diagonal</span
+        ><kbd>Z / C</kbd> <b>Spin Move</b><span>↺ / ↻</span><kbd>V / B</kbd> <b>Stepback</b
+        ><span>↓</span><kbd>X</kbd>
+        <output id="lastTrick" aria-live="polite"></output>
+      </aside>
       <output id="feedback"></output>
       <div id="meter" hidden>
         <div></div>
@@ -78,6 +95,13 @@
         <div id="zone">
           <div id="stick"><div></div></div>
         </div>
+        <button id="dribble" aria-label="Dribbling">
+          <svg viewBox="0 0 60 26" aria-hidden="true">
+            <path d="M10 6 3 13l7 7m-6-7h10m36-7 7 7-7 7m6-7H46" />
+            <circle cx="30" cy="13" r="11" />
+            <path d="M20 17 40 9M26 3l8 20M20 9q9 0 8 14M32 3q0 11 8 14" /></svg
+          >Dribble
+        </button>
         <button id="sprint">Sprint</button><button id="shoot">Wurf</button>
       </div>
     </section>

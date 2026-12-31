@@ -1,3 +1,5 @@
+import { Dribbling, type DribbleCommand } from './dribble'
+import { combo } from '../../config/dribbling'
 import { practiceDefaults, court as c, tuning as t, dt, clamp, type V } from '../../config/game'
 import type { Player } from '../characters/roster'
 import type { BallPhysics } from '../physics/ball'
@@ -9,7 +11,7 @@ export interface Controls {
 }
 type Ball =
   | { state: 'held' }
-  | { state: 'charging'; time: number; started?: number }
+  | { state: 'charging'; time: number; started?: number; windup: number; released?: number }
   | {
       state: 'flight'
       pos: V
@@ -34,6 +36,7 @@ function initial() {
     stride: 0,
     bounce: 0,
     yaw: -Math.PI / 2,
+    plantTime: 0,
     intensity: 0,
     brake: 0,
     netTime: 0,
@@ -53,8 +56,28 @@ export class Training {
   // jumper and keeps the original timing judgement.
   get preparation() {
     if (this.ball.state !== 'charging') return 0
+    if (this.dribble.active) return 0
     const ratio = this.ball.time / this.releaseTime
-    return Math.min(1, ratio / 0.89) - 0.43 * clamp((ratio - 1.11) / 0.34, 0, 1)
+    const ramp = clamp(
+      (this.ball.time - this.ball.windup) /
+        Math.max(0.13, 0.89 * this.releaseTime - this.ball.windup),
+      0,
+      1,
+    )
+    return ramp - 0.43 * clamp((ratio - 1.11) / 0.34, 0, 1)
+  }
+  dribble: Dribbling
+  action(command: DribbleCommand, input: Controls) {
+    if (this.ball.state !== 'held' || this.state.returning) return false
+    const accepted = this.dribble.request(
+      command,
+      this.player,
+      this.state,
+      input,
+      this.practice.drain,
+    )
+    if (accepted) this.state.feedback = ''
+    return accepted
   }
   state = initial()
   ball: Ball = { state: 'held' }
@@ -62,22 +85,28 @@ export class Training {
     public player: Player,
     private physics: BallPhysics,
     private random = Math.random,
-  ) {}
+  ) {
+    this.dribble = new Dribbling(player.hand)
+  }
   reset() {
     this.physics.clear()
+    this.dribble = new Dribbling(this.player.hand)
     this.state = initial()
     this.ball = { state: 'held' }
   }
   press(started?: number) {
     if (this.ball.state === 'held') {
-      this.ball = { state: 'charging', time: 0, started }
+      this.state.plantTime = 0
+      this.dribble.queued = undefined
+      const a = this.dribble.active
+      this.ball = { state: 'charging', time: 0, started, windup: a ? a.duration - a.elapsed : 0 }
       this.state.feedback = ''
       this.state.success = false
     }
   }
   syncHold(now: number) {
     const b = this.ball
-    if (b.state === 'charging' && b.started !== undefined)
+    if (b.state === 'charging' && b.started !== undefined && b.released === undefined)
       b.time = Math.max(0, now - b.started) / 1000
   }
   cancelShot() {
@@ -85,6 +114,7 @@ export class Training {
   }
   cancel() {
     this.cancelShot()
+    this.dribble.queued = undefined
     this.state.intensity = 0
     this.state.vx = this.state.vz = 0
     this.state.motion = 'Idle'
@@ -92,6 +122,10 @@ export class Training {
   release(now?: number) {
     if (this.ball.state !== 'charging') return
     if (now !== undefined) this.syncHold(now)
+    if (this.dribble.active) {
+      this.ball.released = this.ball.time
+      return
+    }
     const { timing, feedback, value, onTarget } = judge(
       this.player,
       this.state,
@@ -130,16 +164,42 @@ export class Training {
     const n = Math.hypot(input.x, input.z)
     if (s.stamina <= 0) s.tired = true
     if (s.stamina >= t.restart) s.tired = false
+    const moves = this.dribble
+    moves.advance()
+    const move = moves.active
     const wantSprint =
-      input.sprint && !s.tired && n >= (s.motion === 'Sprint' ? t.sprintStop : t.sprintStart)
+      !move &&
+      input.sprint &&
+      !s.tired &&
+      n >= (s.motion === 'Sprint' ? t.sprintStop : t.sprintStart)
     const speed = (options.speed * p.stats[0]) / 100
     const scale = n < t.deadzone ? 0 : (speed * (wantSprint ? options.sprint : 1)) / Math.max(1, n)
-    const dx = input.x * scale,
-      dz = input.z * scale
+    const push =
+      wantSprint && moves.link > combo.link - combo.sprintExit
+        ? 1 + (0.13 * (moves.link - combo.link + combo.sprintExit)) / combo.sprintExit
+        : 1
+    const stick = move
+      ? move.kind === 'stepback'
+        ? 0
+        : move.kind === 'hesitation'
+          ? 0.12
+          : 0.23
+      : push
+    if (this.ball.state === 'charging' && !move) s.plantTime += dt
+    const plant =
+      this.ball.state === 'charging' && !move
+        ? Math.max(0, 1 - Math.max(0, s.plantTime - 0.18) * 5)
+        : 1
+    const dx = input.x * scale * stick * plant,
+      dz = input.z * scale * stick * plant
     const before = Math.hypot(s.vx, s.vz)
     const reversing = dx * s.vx + dz * s.vz < 0
     const braking = Math.hypot(dx, dz) < before
-    const response = reversing ? t.reverse : braking ? options.braking : options.response
+    const response = reversing
+      ? t.reverse
+      : braking
+        ? options.braking
+        : options.response * (wantSprint ? 1.32 : 1)
     const blend = 1 - Math.exp(-dt * response)
     s.vx += (dx - s.vx) * blend
     s.vz += (dz - s.vz) * blend
@@ -148,19 +208,19 @@ export class Training {
       z = s.z
     const lx = c.length / 2 - t.margin,
       lz = c.width / 2 - t.margin
-    s.x = clamp(x + s.vx * dt, -lx, lx)
-    s.z = clamp(z + s.vz * dt, -lz, lz)
+    s.x = clamp(x + (s.vx + moves.vx) * dt, -lx, lx)
+    s.z = clamp(z + (s.vz + moves.vz) * dt, -lz, lz)
     if (s.x * s.vx > 0 && Math.abs(s.x) === lx) s.vx = 0
     if (s.z * s.vz > 0 && Math.abs(s.z) === lz) s.vz = 0
     const moved = Math.hypot(s.x - x, s.z - z)
     const moving = moved > 1e-6
     const sprint = wantSprint && moving
     s.stamina = clamp(
-      s.stamina + dt * (sprint ? -p.drain * options.drain : options.regen),
+      s.stamina + dt * (move ? 0 : sprint ? -p.drain * options.drain : options.regen),
       0,
       t.stamina,
     )
-    s.motion = !moving ? 'Idle' : sprint ? 'Sprint' : 'Laufen'
+    s.motion = move ? move.kind : !moving ? 'Idle' : sprint ? 'Sprint' : 'Laufen'
     const ratio = moved / dt / speed
     s.intensity += (Math.min(1, ratio / options.sprint) - s.intensity) * (1 - Math.exp(-dt * 22))
     s.brake = Math.max(s.brake - dt * 5, braking || reversing ? Math.min(1, before / speed) : 0)
@@ -170,19 +230,24 @@ export class Training {
       stand +
       (run - stand) * Math.min(1, ratio) +
       (fast - run) * clamp((ratio - 1) / (options.sprint - 1), 0, 1)
-    s.bounce = (s.bounce + dt * hz * options.rhythm * (0.8 + p.stats[1] / 450)) % 1
+    if (!move) s.bounce = (s.bounce + dt * hz * options.rhythm * (0.8 + p.stats[1] / 450)) % 1
     s.netTime = Math.max(0, s.netTime - dt)
     s.rebound = Math.max(0, s.rebound - dt)
     if (!s.rebound) s.returning = null
-    const faceRun = moving && this.ball.state === 'held' && ratio > 0.2
-    if (faceRun || Math.hypot(s.x - c.rim.x, s.z) > 0.1) {
+    const faceRun = !move && moving && this.ball.state === 'held' && ratio > 0.2
+    if (move?.kind === 'spin') s.yaw += moves.spin
+    else if (faceRun || Math.hypot(s.x - c.rim.x, s.z) > 0.1) {
       const target = faceRun ? Math.atan2(x - s.x, z - s.z) : Math.atan2(s.x - c.rim.x, s.z)
       const error = Math.atan2(Math.sin(target - s.yaw), Math.cos(target - s.yaw))
       const limit = ((options.turn * Math.PI) / 180) * dt
       s.yaw += clamp(error, -limit, limit)
     }
+    moves.finish(p, s, input, options.drain)
     const b = this.ball
-    if (b.state === 'charging' && b.started === undefined) b.time += dt
+    if (b.state === 'charging') {
+      if (b.released !== undefined && !moves.active) this.release()
+      else if (b.started === undefined && b.released === undefined) b.time += dt
+    }
     if (b.state !== 'flight') return
     const prev = b.pos
     b.age += dt
@@ -198,6 +263,7 @@ export class Training {
     if (b.age >= b.returnAt) {
       if (!b.scored) s.feedback += ' · Daneben'
       this.physics.clear()
+      moves.hand = p.hand
       s.rebound = t.recover
       s.returning = b.pos
       this.ball = { state: 'held' }

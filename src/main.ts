@@ -1,3 +1,4 @@
+import { moves } from './config/dribbling'
 import './ui/style.css'
 import { developer } from './ui/developer'
 import Havok from '@babylonjs/havok'
@@ -81,8 +82,25 @@ async function boot() {
     points = el('points'),
     feedback = el('feedback'),
     fps = el('frames')
+  const help = el('help'),
+    guide = el('guide'),
+    lastTrick = el('lastTrick'),
+    dribble = el('dribble')
+  function showHelp(show: boolean) {
+    help.hidden = !show
+    guide.setAttribute('aria-pressed', String(show))
+  }
+  guide.onclick = () => showHelp(!!help.hidden)
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (playing && !e.repeat && e.code === 'KeyH') showHelp(!!help.hidden)
+    },
+    { signal },
+  )
   function mode(start: boolean) {
     pause()
+    showHelp(false)
     lab.mode()
     game.reset()
     control.enable(start)
@@ -114,6 +132,21 @@ async function boot() {
       const state = game.state,
         b = game.ball
       lab.frame(last)
+      const combo = game.dribble
+      const token = combo.active?.kind ?? ''
+      if (hud.dataset.move !== token) hud.dataset.move = token
+      dribble.classList.toggle('low', combo.reject > 0)
+      dribble.classList.toggle('buffered', !!combo.queued)
+      if (!help.hidden) {
+        const label = combo.last
+          ? 'Zuletzt · ' +
+            moves[combo.last.kind].name +
+            '  ×' +
+            combo.chain +
+            (combo.queued ? ' → ' + moves[combo.queued.kind].name : '')
+          : 'Auf Dribble tippen oder wischen'
+        if (lastTrick.textContent !== label) lastTrick.textContent = label
+      }
       points.classList.toggle('clear', view.clearScore())
       if (hud.dataset.motion !== state.motion) hud.dataset.motion = state.motion
       if (hud.dataset.ball !== b.state) hud.dataset.ball = b.state
@@ -122,8 +155,17 @@ async function boot() {
         if (hud.dataset[key] !== position) hud.dataset[key] = position
       }
       if (score.textContent !== String(state.score)) score.textContent = String(state.score)
-      if (feedback.textContent !== state.feedback) feedback.textContent = state.feedback
-      feedback.classList.toggle('good', state.success || state.feedback === 'Perfekt')
+      const message =
+        combo.reject > 0
+          ? 'Zu wenig Ausdauer'
+          : combo.active
+            ? moves[combo.active.kind].name + (combo.chain > 1 ? ' ×' + combo.chain : '')
+            : state.feedback
+      if (feedback.textContent !== message) feedback.textContent = message
+      feedback.classList.toggle(
+        'good',
+        !combo.active && combo.reject === 0 && (state.success || state.feedback === 'Perfekt'),
+      )
       fill.style.width = (state.stamina / t.stamina) * 100 + '%'
       const value = String(Math.round(state.stamina))
       if (energy.getAttribute('aria-valuenow') !== value)
@@ -135,7 +177,7 @@ async function boot() {
         green.style.height = (half * 200) / t.meterMax + '%'
         const side = pos.x > innerWidth * 0.64 ? -1 : 1
         meter.style.left =
-          clamp(pos.x + side * innerHeight * 0.112 - 10, 20, innerWidth - 40) + 'px'
+          clamp(pos.x + side * innerHeight * 0.142 - 10, 20, innerWidth - 40) + 'px'
         meter.style.top = clamp(pos.y, innerHeight * 0.22, innerHeight * 0.81) + 'px'
         bar.style.height = Math.min(100, (b.time / game.releaseTime / t.meterMax) * 100) + '%'
       }

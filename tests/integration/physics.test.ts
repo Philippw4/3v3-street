@@ -102,3 +102,31 @@ test('Echter Havok-Rückfall von unten bleibt ohne Punkt', () => {
   }
   expect(above).toBe(true)
 })
+test.each(roster)(
+  '$name trifft nach Sprint, Handwechsel und laufendem Stepback genau einmal',
+  (player) => {
+    for (const kind of ['sprint', 'cross', 'stepback'] as const) {
+      const g = new Training(player, physics, () => 1)
+      g.state.x = -1.85
+      if (kind === 'sprint') {
+        for (let i = 0; i < 40; i++) g.tick({ x: 1, z: 0, sprint: true })
+      } else {
+        g.action({ kind, axis: 0.27, dir: 1 }, idle)
+        while (g.dribble.phase < 0.63) g.tick(idle)
+      }
+      g.press(0)
+      for (let i = 1; i <= Math.round(player.release / dt); i++) {
+        g.tick(idle)
+        g.syncHold(i * dt * 1000)
+      }
+      const value = kind === 'stepback' ? 3 : 2
+      expect(points(g.state)).toBe(value)
+      g.release(player.release * 1000)
+      expect(g.state.feedback).toBe('Perfekt')
+      expect(g.ball.state).toBe('flight')
+      for (let i = 0; i < 480; i++) g.tick(idle)
+      expect(g.state.score).toBe(value)
+      expect(g.ball.state).toBe('held')
+    }
+  },
+)

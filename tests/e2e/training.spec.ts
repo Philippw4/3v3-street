@@ -140,14 +140,14 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await page.locator('#points').dblclick()
   await expect(panel).toBeVisible()
   await expect(panel.locator('input[type=range]')).toHaveCount(12)
-  await page.locator('#presets').selectOption('Nah dran')
-  await expect(panel.locator('[name=height]')).toHaveValue('3.26')
+  await page.locator('#presets').selectOption('Close')
+  await expect(panel.locator('[name=height]')).toHaveValue('2.4')
   await page.locator('#copy').click()
-  await expect(page.locator('#export')).toHaveValue(/"height": 3.26/)
+  await expect(page.locator('#export')).toHaveValue(/"height": 2.4/)
   await page.reload()
   await page.locator('#start').click()
   await page.keyboard.press('F8')
-  await expect(panel.locator('[name=height]')).toHaveValue('3.26')
+  await expect(panel.locator('[name=height]')).toHaveValue('2.4')
   await page.locator('#tabs').selectOption('perf')
   await page.locator('#quality').selectOption('Low')
   await page.locator('#showMetrics').check()
@@ -159,7 +159,100 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await page.locator('#defaults').click()
   await expect(page.locator('#quality')).toHaveValue('Medium')
   await page.locator('#tabs').selectOption('camera')
-  await expect(panel.locator('[name=height]')).toHaveValue('3.55')
+  await expect(panel.locator('[name=height]')).toHaveValue('2.76')
   await page.locator('#closeLab').click()
   await expect(panel).toBeHidden()
+})
+
+test('Dribbling-Hilfe, Combo über Tastatur, Stepback und Dreier', async ({ page }) => {
+  await page.locator('#start').click()
+  const hud = page.locator('#hud')
+  await expect(page.locator('#help')).toBeHidden()
+  await page.keyboard.press('h')
+  await expect(page.locator('#help')).toContainText('Between the Legs')
+  await pauseTime(page)
+  await page.keyboard.press('c')
+  await advance(page, 340)
+  await expect(hud).toHaveAttribute('data-move', 'behind')
+  await page.keyboard.press('x')
+  await advance(page, 360)
+  await expect(hud).toHaveAttribute('data-move', 'stepback')
+  await expect(page.locator('#lastTrick')).toContainText('Stepback  ×2')
+  await advance(page, 230)
+  await page.keyboard.down('Space')
+  await advance(page, 1000)
+  await page.keyboard.up('Space')
+  await advance(page, 80)
+  await expect(page.locator('#feedback')).toContainText('Perfekt')
+  await advance(page, 3300)
+  await expect(page.locator('#score')).toHaveText('3')
+  await expect(hud).toHaveAttribute('data-ball', 'held')
+})
+test.describe('Dribble auf Touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } })
+  test('Tippen, Rücksetzen und alle Kamera-Presets', async ({ page }) => {
+    await page.locator('#start').tap()
+    await page.locator('#guide').tap()
+    await page.locator('#dribble').tap()
+    await expect(page.locator('#lastTrick')).toContainText('Hesitation')
+    await page.locator('#reset').tap()
+    await expect(page.locator('#help')).toBeHidden()
+    await page.keyboard.press('F8')
+    const preset = page.locator('#presets')
+    await expect(preset).toHaveValue('Balanced')
+    for (const [name, value] of [
+      ['Wide', '3.18'],
+      ['Balanced', '2.76'],
+      ['Close', '2.4'],
+    ]) {
+      await preset.selectOption(name)
+      await expect(page.locator('[name=height]')).toHaveValue(value)
+    }
+  })
+  test(
+    'Parallele Eingaben, Wischen, Abbruch und Wiederaufnahme',
+    { tag: '@cdp' },
+    async ({ page }) => {
+      await page.locator('#start').tap()
+      const hud = page.locator('#hud')
+      await page.locator('#guide').tap()
+      const session = await page.context().newCDPSession(page)
+      let timestamp = Date.now() / 1000
+      const send = (
+        type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+        ...touchPoints: { x: number; y: number; id: number }[]
+      ) =>
+        session.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints,
+          timestamp: (timestamp += 0.04),
+        })
+      const stick = { x: 100, y: 265, id: 1 },
+        move = { ...stick, x: 167 },
+        sprint = { x: 658, y: 265, id: 2 },
+        button = { x: 765, y: 211, id: 3 },
+        end = { ...button, x: 700 }
+      await send('touchStart', button)
+      await send('touchMove', end)
+      await send('touchCancel')
+      await expect(page.locator('#lastTrick')).toContainText('tippen')
+      await pauseTime(page)
+      await send('touchStart', stick)
+      await send('touchMove', move)
+      await send('touchStart', move, sprint)
+      await advance(page, 100)
+      await expect(hud).toHaveAttribute('data-motion', 'Sprint')
+      await send('touchStart', move, sprint, button)
+      await send('touchMove', move, sprint, end)
+      await send('touchEnd', end)
+      await advance(page, 150)
+      await expect(hud).toHaveAttribute('data-move', 'cross')
+      await expect(page.locator('#lastTrick')).toContainText('Crossover')
+      await advance(page, 600)
+      await expect(hud).toHaveAttribute('data-motion', 'Sprint')
+      await send('touchCancel')
+      await advance(page, 300)
+      await expect(hud).toHaveAttribute('data-motion', 'Idle')
+    },
+  )
 })

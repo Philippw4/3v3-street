@@ -51,7 +51,8 @@ export function district(s: Shapes, root: TransformNode, random: () => number) {
   dusk.disableLighting = true
   dusk.emissiveColor = Color3.White()
   dusk.fogEnabled = false
-  s.plane(root, [0, 8, 35], 100, 25, dusk)
+  // Extra sky above long jump shots and along the wide side of the broadcast.
+  s.plane(root, [14, 11.6, 35], 168, 42, dusk).rotation.y = 0.31
   const bricks = s.ink(
     'brick',
     1024,

@@ -155,7 +155,7 @@ export function createView(canvas: HTMLCanvasElement) {
           1 - 0.18 * stretch * Math.sin(Math.PI * stretch)
       }
       root.position.set(x, 0, z)
-      root.rotation.y = state.yaw
+      root.rotation.y = pose.yaw
       rig.animate(pose, state.intensity, stride, state.brake, now, airborne)
       shadow.position.set(x + 0.09, 0.011, z + 0.07)
       shadow.scaling.set(1.3, 1, 1)
