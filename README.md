@@ -1,8 +1,8 @@
-# Streetball 3v3 · v0.1.2 · Entwicklungsstand
+# Streetball 3v3 · v0.1.2
 
 **Freies Training auf Urban Street** mit sechs Dribbling-Moves, frei verkettbaren Aktionen und drei niedrigen Seitenkameras. Kader und Spielregeln bleiben erhalten.
 
-Öffentliche Testversion v0.1.1 unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
+Öffentliche Testversion v0.1.2 unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
 
 ## Erste Runde
 
