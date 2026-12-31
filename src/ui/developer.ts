@@ -25,7 +25,7 @@ export function developer(
           localStorage.getItem('3v3-street:training:1') ??
           '',
       )
-      profile.practice = { ...legacy.practice, release: profile.practice.release }
+      profile.practice = { ...legacy.practice, shotSpeed: profile.practice.shotSpeed }
       profile.quality = legacy.quality
     } catch {
       /* storage disabled */
@@ -77,7 +77,7 @@ export function developer(
     const frame = series[(count + 599) % 600]
     const ms = (n?: number) => (n ? n.toFixed(1) + ' ms' : '–')
     return [
-      '3v3-street v0.1.2 · ' + game.player.name + ' · ' + profile.quality,
+      '3v3-street v0.1.3 · ' + game.player.name + ' · ' + profile.quality,
       (frame ? (1000 / frame).toFixed(1) : '–') +
         ' FPS · Ø ' +
         (total ? ((count * 1000) / total).toFixed(1) : '–') +
@@ -147,6 +147,9 @@ export function developer(
       const display = () => {
         slider.value = String(values[key])
         value.textContent = String(+values[key].toFixed(3))
+        if (key === 'shotSpeed')
+          value.textContent +=
+            ' · ' + Math.round((1000 * game.player.release) / values[key]) + ' ms'
       }
       display()
       slider.oninput = () => {

@@ -75,7 +75,7 @@ test('Tastatur, Fokusverlust, perfekter Dreier und Reset', async ({ page }) => {
   await advance(page, 100)
   await expect(hud).toHaveAttribute('data-ball', 'held')
   await page.keyboard.down('Space')
-  await advance(page, 1000)
+  await advance(page, 700)
   await page.keyboard.up('Space')
   await advance(page, 100)
   await expect(hud).toHaveAttribute('data-ball', 'flight')
@@ -180,7 +180,7 @@ test('Dribbling-Hilfe, Combo über Tastatur, Stepback und Dreier', async ({ page
   await expect(page.locator('#lastTrick')).toContainText('Stepback  ×2')
   await advance(page, 230)
   await page.keyboard.down('Space')
-  await advance(page, 1000)
+  await advance(page, 700)
   await page.keyboard.up('Space')
   await advance(page, 80)
   await expect(page.locator('#feedback')).toContainText('Perfekt')
@@ -255,4 +255,47 @@ test.describe('Dribble auf Touch', () => {
       await expect(hud).toHaveAttribute('data-motion', 'Idle')
     },
   )
+})
+test('Wurftempo, lokale Migration, JSON und erster Wurf nach Reload', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.removeItem('3v3-street:training:3')
+    localStorage.setItem(
+      '3v3-street:training:1',
+      JSON.stringify({
+        camera: { height: 3.18 },
+        quality: 'Low',
+        practice: { release: 1.1, regen: 17 },
+      }),
+    )
+  })
+  await page.reload()
+  await page.locator('#start').click()
+  await page.keyboard.press('F8')
+  await expect(page.locator('#presets')).toHaveValue('Balanced')
+  await page.locator('#tabs').selectOption('play')
+  const speed = page.locator('[name=shotSpeed]')
+  await expect(speed).toHaveValue('1')
+  await speed.fill('1.25')
+  await page.locator('#copy').click()
+  expect(JSON.parse(await page.locator('#export').inputValue())).toMatchObject({
+    practice: { shotSpeed: 1.25, regen: 17 },
+    quality: 'Low',
+  })
+  await page.reload()
+  await page.locator('#start').click()
+  await page.keyboard.press('F8')
+  await page.locator('#tabs').selectOption('play')
+  await expect(speed).toHaveValue('1.25')
+  await page.locator('#closeLab').click()
+  await pauseTime(page)
+  await page.keyboard.down('Space')
+  await advance(page, 560)
+  await page.keyboard.up('Space')
+  await advance(page, 80)
+  await expect(page.locator('#feedback')).toContainText('Perfekt')
+  await advance(page, 3300)
+  await page.clock.resume()
+  await page.keyboard.press('F8')
+  await page.locator('#defaults').click()
+  await expect(speed).toHaveValue('1')
 })

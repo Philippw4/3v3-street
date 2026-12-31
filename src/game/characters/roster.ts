@@ -56,7 +56,7 @@ export const roster = (
       hair: '#301e1a',
       number: '01',
       stats: [90, 95, 90, 90, 80, 100, 60, 80, 75, 70],
-      release: 1,
+      release: 0.7,
       drain: 18,
       active: [
         skill('Quick First Step', 5),
@@ -82,7 +82,7 @@ export const roster = (
       hair: '#191425',
       number: '02',
       stats: [100, 100, 95, 85, 95, 95, 85, 80, 95, 90],
-      release: 0.95,
+      release: 0.665,
       drain: 21,
       active: [
         skill('Lightning Crossover', 5),
@@ -108,7 +108,7 @@ export const roster = (
       hair: '#99532b',
       number: '03',
       stats: [90, 90, 85, 95, 85, 90, 70, 70, 70, 70],
-      release: 0.8,
+      release: 0.56,
       drain: 17,
       trait: 'Sehr schnelle Wurfbewegung',
       active: [
@@ -135,7 +135,7 @@ export const roster = (
       hair: '#19161a',
       number: '04',
       stats: [90, 70, 70, 60, 50, 85, 100, 90, 100, 100],
-      release: 1.1,
+      release: 0.77,
       drain: 19,
       trait: 'Außergewöhnliche Sprungkraft',
       active: [
@@ -162,7 +162,7 @@ export const roster = (
       hair: '#201a19',
       number: '05',
       stats: [75, 70, 75, 80, 70, 95, 95, 75, 95, 95],
-      release: 1.15,
+      release: 0.805,
       drain: 23,
       trait: 'Turnaround Fadeaway und physische Dominanz',
       active: [

@@ -10,15 +10,16 @@ export function playerPose(game: Training) {
   const age = flight ? b.age : 0
   const progress =
     b.state === 'charging' ? game.preparation : flight ? 1 + Math.min(0, age) / t.gather : 0
-  const gather = ease(progress / 0.77)
-  const land = flight ? ease(age / 0.4) : 0
+  const gather = ease(progress / 0.72)
+  const land = flight ? ease(age / 0.36) : 0
   const reach = gather * (1 - land)
-  const lift = ease((progress - 0.58) / 0.42) * (1 - land)
+  const lift = ease((progress - 0.52) / 0.48) * (1 - land)
   const foot = handling(game)
   const jump = 0.265 * lift
   const flex =
-    0.115 * Math.sin(Math.PI * gather) +
-    (flight ? 0.087 * ease((age - 0.26) / 0.15) * (1 - ease((age - 0.41) / 0.25)) : 0)
+    0.135 * Math.sin(Math.PI * gather) +
+    (b.state === 'charging' && b.windup > 0 ? 0.045 * ease(b.time / 0.08) * (1 - gather) : 0) +
+    (flight ? 0.087 * ease((age - 0.22) / 0.15) * (1 - ease((age - 0.37) / 0.25)) : 0)
   const yaw = s.yaw + foot.open * -Math.sin(s.yaw)
   const start = flight ? b.start : releasePoint(s, p)
   const a = yaw,
@@ -35,7 +36,7 @@ export function playerPose(game: Training) {
   const x = s.x + offsetX * pivot
   const z = s.z + offsetZ * pivot
   const bx = mix(foot.x, handX, gather)
-  const bz = mix(foot.z, handZ, gather) - 0.115 * Math.sin(Math.PI * gather)
+  const bz = mix(foot.z, handZ, gather) - 0.15 * Math.sin(Math.PI * gather)
   const by = mix(foot.y, start.y - 0.43 * (1 - lift), gather)
   let ball: V = { x: x + cos * bx + sin * bz, y: by, z: z - sin * bx + cos * bz }
   if (flight && age >= 0) ball = b.pos

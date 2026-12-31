@@ -50,7 +50,7 @@ export const practiceDefaults = {
   regen: tuning.regen,
   rhythm: 1,
   bounce: 1,
-  release: 1,
+  shotSpeed: 1,
   green: tuning.green,
   arc: 1,
 }

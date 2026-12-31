@@ -59,7 +59,7 @@ test('Haltedauer über zwei lange Frames, Abbruch lässt anderen Finger aktiv', 
   g.tick(run)
   g.press(200)
   for (let i = 0; i < 60; i++) g.tick(idle)
-  g.release(1200)
+  g.release(900)
   expect(g.state.feedback).toBe('Perfekt')
   g.reset()
   g.tick(run)
@@ -154,4 +154,37 @@ test('Langes Halten landet ohne Zwangsabwurf, danach wird noch geworfen', () => 
   g.release(2500)
   expect(g.state.feedback).toBe('Zu spät')
   expect(g.ball.state).toBe('flight')
+})
+test('Wurf aus dem Move bleibt bei 30 bis 144 Hz am Green-Fenster synchron', () => {
+  for (let i = 0; i < 5; i++)
+    for (const fps of [30, 60, 144])
+      for (const speed of [0.7, 1, 1.3])
+        for (const kind of ['cross', 'spin', 'stepback', 'legs', 'behind', 'hesitation'] as const) {
+          const g = game(i)
+          g.practice.shotSpeed = speed
+          expect(g.releaseTime).toBeCloseTo(g.player.release / speed, 8)
+          g.action({ kind, axis: 0, dir: 1 }, idle)
+          g.press(0)
+          const target = g.releaseTime * 0.915
+          let ticks = 0
+          for (let frame = 1; ticks < Math.floor(target / dt); frame++) {
+            const time = Math.min(frame / fps, target)
+            while (ticks < Math.floor(time / dt)) {
+              g.tick(idle)
+              ticks++
+            }
+            g.syncHold(time * 1000)
+          }
+          g.syncHold(target * 1000)
+          const f = playerPose(g)
+          expect(g.dribble.active).toBeUndefined()
+          expect(f.lift).toBe(1)
+          g.release(target * 1000)
+          expect(g.state.feedback).toBe('Perfekt')
+          expect(g.ball).toMatchObject({ state: 'flight', age: -0 })
+          if (g.ball.state === 'flight') {
+            for (const k of ['x', 'y', 'z'] as const)
+              expect(g.ball.pos[k]).toBeCloseTo(f.ball[k], 8)
+          }
+        }
 })

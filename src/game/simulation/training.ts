@@ -3,7 +3,7 @@ import { combo, styles } from '../../config/dribbling'
 import { practiceDefaults, court as c, tuning as t, dt, clamp, type V } from '../../config/game'
 import type { Player } from '../characters/roster'
 import type { BallPhysics } from '../physics/ball'
-import { judge, trajectory, BasketGate } from '../rules/shots'
+import { judge, shotTime, trajectory, BasketGate } from '../rules/shots'
 export interface Controls {
   x: number
   z: number
@@ -11,7 +11,14 @@ export interface Controls {
 }
 type Ball =
   | { state: 'held' }
-  | { state: 'charging'; time: number; started?: number; windup: number; released?: number }
+  | {
+      state: 'charging'
+      time: number
+      started?: number
+      windup: number
+      finishRate: number
+      released?: number
+    }
   | {
       state: 'flight'
       pos: V
@@ -52,7 +59,7 @@ function initial() {
 export class Training {
   readonly practice = { ...practiceDefaults }
   get releaseTime() {
-    return this.player.release * this.practice.release
+    return shotTime(this.player, this.practice)
   }
   // Overholding settles into a set position. Releasing still launches a
   // jumper and keeps the original timing judgement.
@@ -62,11 +69,11 @@ export class Training {
     const ratio = this.ball.time / this.releaseTime
     const ramp = clamp(
       (this.ball.time - this.ball.windup) /
-        Math.max(0.13, 0.89 * this.releaseTime - this.ball.windup),
+        Math.max(0.13, 0.91 * this.releaseTime - this.ball.windup),
       0,
       1,
     )
-    return ramp - 0.43 * clamp((ratio - 1.11) / 0.34, 0, 1)
+    return ramp - 0.5 * clamp((ratio - 1.11) / 0.34, 0, 1)
   }
   dribble: Dribbling
   action(command: DribbleCommand, input: Controls) {
@@ -101,7 +108,19 @@ export class Training {
       this.state.plantTime = 0
       this.dribble.queued = undefined
       const a = this.dribble.active
-      this.ball = { state: 'charging', time: 0, started, windup: a ? a.duration - a.elapsed : 0 }
+      // Finish the handoff on its authored path. Reserve time to gather
+      // before the leading edge of the green window, even on a long spin.
+      const remaining = a ? a.duration - a.elapsed : 0
+      const finishRate = a
+        ? Math.max(a.kind === 'stepback' ? 1.26 : 1.12, remaining / (0.57 * this.releaseTime))
+        : 1
+      this.ball = {
+        state: 'charging',
+        time: 0,
+        started,
+        windup: remaining / finishRate,
+        finishRate,
+      }
       this.state.feedback = ''
       this.state.success = false
     }
@@ -168,7 +187,7 @@ export class Training {
     if (s.stamina >= t.restart) s.tired = false
     const style = styles[p.position]
     const moves = this.dribble
-    moves.advance()
+    moves.advance(this.ball.state === 'charging' ? this.ball.finishRate : 1)
     const move = moves.active
     const wantSprint =
       !move &&
@@ -191,7 +210,7 @@ export class Training {
     if (this.ball.state === 'charging' && !move) s.plantTime += dt
     const plant =
       this.ball.state === 'charging' && !move
-        ? Math.max(0, 1 - Math.max(0, s.plantTime - 0.18) * 5)
+        ? Math.max(0, 1 - Math.max(0, s.plantTime - 0.085) * 7.5)
         : 1
     const dx = input.x * scale * stick * plant,
       dz = input.z * scale * stick * plant
@@ -233,7 +252,7 @@ export class Training {
       stand +
       (run - stand) * Math.min(1, ratio) +
       (fast - run) * clamp((ratio - 1) / (options.sprint - 1), 0, 1)
-    if (!move) {
+    if (!move && this.ball.state === 'held') {
       s.pulse += dt * (2.45 + 1.6 * s.intensity) * style.pace
       const rhythm = style.pace * (1 + 0.085 * Math.sin(s.pulse) + 0.045 * Math.sin(s.pulse * 1.63))
       s.bounce = (s.bounce + dt * hz * options.rhythm * rhythm * (0.8 + p.stats[1] / 450)) % 1

@@ -5,6 +5,9 @@ const distance = (p: Point) => Math.hypot(p.x - c.rim.x, p.z)
 export function points(p: Point) {
   return (p.x < c.rim.x && distance(p) > c.arc) || Math.abs(p.z) > c.corner ? 3 : 2
 }
+export function shotTime(p: Player, options = practiceDefaults) {
+  return p.release / options.shotSpeed
+}
 export function judge(
   p: Player,
   origin: Point,
@@ -12,7 +15,7 @@ export function judge(
   random: () => number,
   options = practiceDefaults,
 ) {
-  const error = time / (p.release * options.release) - 1
+  const error = time / shotTime(p, options) - 1
   const green = Math.abs(error) <= options.green + 1e-9
   const timing = green ? 'Perfekt' : error < 0 ? 'Zu früh' : 'Zu spät'
   const value = points(origin)

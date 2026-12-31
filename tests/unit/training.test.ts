@@ -32,7 +32,7 @@ describe('Kader', () => {
     }
   })
   it('verwendet individuelle Wurfzeiten', () => {
-    expect(roster.map((p) => p.release)).toEqual([1, 0.95, 0.8, 1.1, 1.15])
+    expect(roster.map((p) => p.release)).toEqual([0.7, 0.665, 0.56, 0.77, 0.805])
     for (const p of roster) expect(judge(p, idle, p.release, () => 1).timing).toBe('Perfekt')
   })
 })
@@ -108,7 +108,7 @@ describe('Bewegung', () => {
 })
 describe('Würfe', () => {
   it('unterscheidet beide Grenzen des Green-Fensters und zu früh/spät', () => {
-    const shot = (time: number) => judge(roster[0], idle, time, () => 1)
+    const shot = (time: number) => judge(roster[0], idle, time * roster[0].release, () => 1)
     expect(shot(1 - t.green - 0.001).timing).toBe('Zu früh')
     expect(shot(1 + t.green + 0.001).timing).toBe('Zu spät')
     expect(shot(1 + t.green).onTarget).toBe(true)
@@ -138,7 +138,7 @@ describe('Würfe', () => {
   it('sperrt einen zweiten Wurf und speichert die Abwurfposition', () => {
     const g = game()
     g.press()
-    tick(g, 1)
+    tick(g, g.releaseTime)
     g.release()
     const ball = g.ball
     g.press()

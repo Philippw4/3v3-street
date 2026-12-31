@@ -130,3 +130,27 @@ test.each(roster)(
     }
   },
 )
+test.each(roster)(
+  '$name trifft nach Behind, Stepback und sofortigem Wurf bei beiden Tempogrenzen',
+  (player) => {
+    for (const speed of [0.7, 1.3]) {
+      const g = new Training(player, physics, () => 1)
+      g.practice.shotSpeed = speed
+      g.action({ kind: 'behind', axis: 0.2, dir: -1 }, idle)
+      while (g.dribble.phase < 0.27) g.tick(idle)
+      expect(g.action({ kind: 'stepback', axis: 0.2, dir: 1 }, idle)).toBe(true)
+      while (g.dribble.active?.kind === 'behind') g.tick(idle)
+      expect(g.dribble.active?.kind).toBe('stepback')
+      g.press(0)
+      for (let i = 1; i <= Math.floor(g.releaseTime / dt); i++) {
+        g.tick(idle)
+        g.syncHold(i * dt * 1000)
+      }
+      g.release(g.releaseTime * 1000)
+      expect(g.state.feedback).toBe('Perfekt')
+      for (let i = 0; i < 480; i++) g.tick(idle)
+      expect(g.state.score).toBe(3)
+      expect(g.ball.state).toBe('held')
+    }
+  },
+)

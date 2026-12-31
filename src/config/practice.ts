@@ -43,6 +43,7 @@ export const cameraFields: Fields<typeof broadcast> = {
   offsetY: ['Ziel Y · m', -0.6, 1.6, 0.01],
 }
 export const playFields: Fields<typeof practiceDefaults> = {
+  shotSpeed: ['Wurftempo ×', 0.7, 1.3, 0.01],
   speed: ['Tempo · m/s', 4.2, 5, 0.05],
   response: ['Beschleunigung', 12, 32, 1],
   braking: ['Bremsen', 18, 40, 1],
@@ -52,7 +53,6 @@ export const playFields: Fields<typeof practiceDefaults> = {
   regen: ['Erholung / s', 10, 22, 1],
   rhythm: ['Dribbeltempo ×', 0.85, 1.15, 0.01],
   bounce: ['Dribbelhöhe ×', 0.9, 1.1, 0.01],
-  release: ['Wurfzeit ×', 0.9, 1.1, 0.01],
   green: ['Grün ± Anteil', 0.06, 0.11, 0.005],
   arc: ['Bogen ×', 0.95, 1.05, 0.01],
 }

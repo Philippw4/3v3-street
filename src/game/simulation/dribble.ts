@@ -116,7 +116,7 @@ export class Dribbling {
   }
   // Authored displacements are differentiated at the simulation tick. The
   // training controller resolves their final velocity against the court.
-  advance() {
+  advance(finishRate = 1) {
     this.reject = Math.max(0, this.reject - dt)
     this.link = Math.max(0, this.link - dt)
     this.vx = this.vz = this.spin = 0
@@ -125,7 +125,7 @@ export class Dribbling {
     const prev = this.phase
     a.elapsed = Math.min(
       a.duration,
-      a.elapsed + dt * (this.queued && prev >= combo.recovery ? combo.exitRate : 1),
+      a.elapsed + dt * (this.queued && prev >= combo.recovery ? combo.exitRate : finishRate),
     )
     const t = this.phase
     const delay = moves[a.kind].load
