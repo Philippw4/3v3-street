@@ -91,3 +91,10 @@ test('Tracking und Glättung steuern den Nachlauf getrennt', () => {
   expect(delta(20, 50)).toBeGreaterThan(delta(4, 50))
   expect(delta(20, 50)).toBeGreaterThan(delta(20, 150))
 })
+test('An der Grundlinie bleibt der Blick vor dem Korbständer', () => {
+  for (const p of Object.values(presets))
+    for (const z of [-7, -2, 0, 2, 3.2, 4, 7]) {
+      const f = framing({ player: { x: 5.19, y: 0, z }, anticipation: 0 }, 844 / 390, p)
+      expect(f.x).toBeLessThan(5.9)
+    }
+})

@@ -43,28 +43,7 @@ export function handling(game: Training) {
   const wave = Math.sin(q * Math.PI)
   const span = kind === 'cross' ? style.transfer : 0.56
   const change = swap ? smooth(0.5 + (q - 0.5) / span) : 0
-  const height =
-    kind === 'hesitation'
-      ? 1.16
-      : kind === 'cross'
-        ? 0.74
-        : kind === 'spin'
-          ? 0.96
-          : kind === 'stepback'
-            ? 0.97
-            : kind === 'legs'
-              ? 0.675
-              : 0.83
-  const impact =
-    kind === 'hesitation'
-      ? 0.6
-      : kind === 'stepback'
-        ? 0.42
-        : kind === 'legs'
-          ? 0.465
-          : kind === 'cross'
-            ? 0.47
-            : 0.5
+  const { height, impact } = moves[kind]
   const hit =
     q < impact
       ? 1 - clamp((q - 0.195) / (impact - 0.195), 0, 1)
@@ -86,7 +65,7 @@ export function handling(game: Training) {
   switch (kind) {
     case 'cross':
       out.z -= 0.25 * window
-      out.sink += 0.1 * window
+      out.sink += 0.065 * window
       out.shift = start * window * (0.19 - 0.38 * change)
       out.open = window * 0.72
       out.split = Math.sin(q * 2 * Math.PI) * 0.225 * start

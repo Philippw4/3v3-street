@@ -32,8 +32,15 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
   const h = width * aspect
   const base = p.distance / clamp(p.zoom, p.minZoom, p.maxZoom)
   const tilt = p.pitch * rad - Math.atan2(offsetY, base)
+  // Keep the lens on the playable side of the basket post and fences.
+  // Change the framing along the right axis only, preserving depth and yaw.
+  const safeOffset = clamp(
+    offsetX,
+    (-7.3 - player.x + s * base) / c,
+    (5.86 - player.x + s * base) / c,
+  )
   let d = base,
-    center = offsetX,
+    center = safeOffset,
     pitch = tilt
 
   // Stay on the handler until the gather. Only then fit both subjects
@@ -43,8 +50,8 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
     const rim = court.rim
     const u = (rim.x - player.x) * c + player.z * s
     const v = (rim.x - player.x) * s - player.z * c
-    const left = 0.47 * h,
-      right = 0.72 * h
+    const left = 0.49 * h,
+      right = 0.64 * h
     let fit = Math.max(base, 3.8, 4.15 - v, (Math.abs(u) - right * v) / (left + right))
     const feet = Math.atan(0.755 * width),
       top = Math.atan(0.54 * width)
@@ -74,7 +81,7 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
       const depth = (ball.x - player.x) * s + (ball.z - player.z) * c
       angle = Math.min(
         angle,
-        Math.atan2(height - ball.y - 0.15, fit + depth) + Math.atan(0.63 * width),
+        Math.atan2(height - ball.y - 0.15, fit + depth) + Math.atan(0.68 * width),
       )
     }
     center += (aim - center) * blend

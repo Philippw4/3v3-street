@@ -228,3 +228,16 @@ test('Rhythmus und Höhe variieren im Stand ohne Positionsänderung', () => {
     expect(g.ball.state).toBe('held')
   }
 })
+test('Einzelzeiten im Training entsprechen den dokumentierten 120-Hz-Schritten', () => {
+  const steps = all.map((kind) => {
+    const g = game()
+    g.action(cmd(kind), idle)
+    let ticks = 0
+    while (g.dribble.active && ticks < 150) {
+      g.tick(idle)
+      ticks++
+    }
+    return ticks
+  })
+  expect(steps).toEqual([45, 42, 54, 54, 49, 68])
+})

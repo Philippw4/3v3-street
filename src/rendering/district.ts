@@ -1,3 +1,4 @@
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import type { Shapes, TransformNode } from './shapes'
 
@@ -51,8 +52,36 @@ export function district(s: Shapes, root: TransformNode, random: () => number) {
   dusk.disableLighting = true
   dusk.emissiveColor = Color3.White()
   dusk.fogEnabled = false
-  // Extra sky above long jump shots and along the wide side of the broadcast.
-  s.plane(root, [14, 11.6, 35], 168, 42, dusk).rotation.y = 0.31
+  // Wrap the existing artwork around long baseline shots. Continue the
+  // top sky colour over the apex without stretching the sunset or skyline.
+  const backdrop = s.plane(root, [0, 0, 0], 1, 1, dusk)
+  const data = new VertexData()
+  const positions: number[] = [],
+    uvs: number[] = [],
+    indices: number[] = [],
+    normals: number[] = []
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40,
+      angle = u * 4 - 1.74
+    const x = Math.sin(angle),
+      z = Math.cos(angle)
+    for (const [y, v] of [
+      [-9.4, 0.001],
+      [32.6, 0.994],
+      [110, 0.994],
+    ]) {
+      positions.push(x * 42, y, z * 42)
+      normals.push(-x, 0, -z)
+      uvs.push(u, v)
+    }
+    if (i > 0)
+      for (let k = i * 3 - 3; k < i * 3 - 1; k++) indices.push(k, k + 3, k + 4, k, k + 4, k + 1)
+  }
+  data.positions = positions
+  data.normals = normals
+  data.uvs = uvs
+  data.indices = indices
+  data.applyToMesh(backdrop)
   const bricks = s.ink(
     'brick',
     1024,

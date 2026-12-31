@@ -1,5 +1,7 @@
 export const moves = {
   hesitation: {
+    height: 1.16,
+    impact: 0.6,
     name: 'Hesitation',
     cost: 3,
     duration: 0.38,
@@ -7,8 +9,19 @@ export const moves = {
     distance: 0.84,
     swap: false,
   },
-  cross: { name: 'Crossover', cost: 4, duration: 0.35, load: 0.18, distance: 1.34, swap: true },
+  cross: {
+    height: 0.74,
+    impact: 0.47,
+    name: 'Crossover',
+    cost: 4,
+    duration: 0.35,
+    load: 0.18,
+    distance: 1.34,
+    swap: true,
+  },
   legs: {
+    height: 0.675,
+    impact: 0.465,
     name: 'Between the Legs',
     cost: 4,
     duration: 0.45,
@@ -17,6 +30,8 @@ export const moves = {
     swap: true,
   },
   behind: {
+    height: 0.83,
+    impact: 0.5,
     name: 'Behind the Back',
     cost: 5,
     duration: 0.45,
@@ -24,8 +39,26 @@ export const moves = {
     distance: 1.29,
     swap: true,
   },
-  stepback: { name: 'Stepback', cost: 5, duration: 0.41, load: 0.16, distance: 1.65, swap: false },
-  spin: { name: 'Spin Move', cost: 7, duration: 0.57, load: 0.15, distance: 1.68, swap: false },
+  stepback: {
+    height: 0.97,
+    impact: 0.42,
+    name: 'Stepback',
+    cost: 5,
+    duration: 0.41,
+    load: 0.16,
+    distance: 1.65,
+    swap: false,
+  },
+  spin: {
+    height: 0.96,
+    impact: 0.5,
+    name: 'Spin Move',
+    cost: 7,
+    duration: 0.57,
+    load: 0.15,
+    distance: 1.68,
+    swap: false,
+  },
 } as const
 export type Trick = keyof typeof moves
 export const gestureLimits = {
