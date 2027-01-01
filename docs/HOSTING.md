@@ -12,7 +12,7 @@ Ein einzelner [Render Free Web Service](https://render.com/docs/free) in [Frankf
 
 ## Grenzen
 
-Bei etwa 17,5 kB/s reiner Nutzlast je Client ergeben zwei Gäste etwa 126 MB pro Stunde vor Transport-Overhead. Bei 5 GB wären rechnerisch knapp 40 Stunden zu zweit möglich, wenn kein anderer Verbrauch anfällt. Dies ist eine Obergrenze für den gemessenen Verkehr und kein Tarifversprechen. Sechs gleichzeitige Räume auf der Cloud-Testmaschine erlauben keine Aussage über geteilte Gratis-CPUs. Zunächst einen Raum mit zwei Geräten testen. Keiner der beiden Tarife ist als dauerhaft latenzstabiler Betrieb belegt. Keine horizontale Skalierung mit In-Memory-Räumen.
+Bei etwa 18,9 kB/s reiner Nutzlast je Client ergeben zwei Gäste etwa 136 MB pro Stunde vor Transport-Overhead. Bei 5 GB wären rechnerisch knapp 37 Stunden zu zweit möglich, wenn kein anderer Verbrauch anfällt. Dies ist eine Obergrenze für den gemessenen Verkehr und kein Tarifversprechen. Sechs gleichzeitige Räume auf der Cloud-Testmaschine erlauben keine Aussage über geteilte Gratis-CPUs. Zunächst einen Raum mit zwei Geräten testen. Keiner der beiden Tarife ist als dauerhaft latenzstabiler Betrieb belegt. Keine horizontale Skalierung mit In-Memory-Räumen.
 
 ## Bereitstellung
 

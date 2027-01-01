@@ -20,7 +20,7 @@ Die zusätzlichen Unit-Tests in `tests/unit/update.test.ts` prüfen Drift, Sprin
 
 Der mehrsekündige Sprinttest positioniert die Figur zwischen Teilstrecken wieder auf freier Bahn. Damit wird über die gesamte Zeit gelaufen. Der separate Grenztest verlangt bei blockierter Bewegung Stillstand und Erholung.
 
-Playwright startet den lokalen statischen Testserver auf Port 4174. Er akzeptiert ausschließlich Dateien aus dist unter /3v3-street/ und antwortet für fehlende Dateien mit 404. Es gibt keinen HTML-Fallback. Der Test prüft Netzwerkfehler, WASM-MIME-Typ, Reload, alle fünf Profile, FPS, Rotation, Training, Tastatur, Abbruch, Wurf, Punkte, Reset und Touch. Beide Browser prüfen außerdem das versteckte Testmenü, geänderte Werte, Neuladen, Export und Rücksetzen. Für das reproduzierbare Wurftiming steuert die Playwright-Uhr die Zeit. Es gibt keinen Zugang zum Verändern von Spielerposition oder Punktestand. Für die Fehleranzeige entzieht ein eigener Test WebGL.
+Playwright startet den lokalen statischen Testserver auf Port 4175. Er akzeptiert ausschließlich Dateien aus dist unter /3v3-street/ und antwortet für fehlende Dateien mit 404. Es gibt keinen HTML-Fallback. Der Test prüft Netzwerkfehler, WASM-MIME-Typ, Reload, alle fünf Profile, FPS, Rotation, Training, Tastatur, Abbruch, Wurf, Punkte, Reset und Touch. Beide Browser prüfen außerdem das versteckte Testmenü, geänderte Werte, Neuladen, Export und Rücksetzen. Für das reproduzierbare Wurftiming steuert die Playwright-Uhr die Zeit. Es gibt keinen Zugang zum Verändern von Spielerposition oder Punktestand. Für die Fehleranzeige entzieht ein eigener Test WebGL.
 
 Chromium und WebKit emulieren einzelne Touch-Eingaben. Mehrere echte Browser-Touchpunkte mit Abbruch laufen über das Chromium-spezifische DevTools-Protokoll. WebKit hat keine CDP-Sitzung. Auf einem Cloud-Rechner mit benutzerlokalen WebKit-Bibliotheken kann WEBKIT_EXECUTABLE_PATH auf den passenden Playwright-Starter zeigen. Im CI-Runner übernimmt das Playwright selbst.
 
@@ -82,14 +82,76 @@ Separater Vergleich mit Node und Babylon NullEngine ohne Bildausgabe. Median der
 | Wischgeste               |  0,40 |  0,27 |
 | Havok mit Flugstart      |  9,23 | 12,31 |
 
-## iPhone-Abnahme nach Freigabe
+## iPhone-Training nach Freigabe
 
-1. Die freigegebene Test-URL in Safari öffnen, in der Auswahl die Versionsnummer v0.1.3 prüfen und ohne Vollbild ins Querformat drehen. Beide Ausrichtungen und Safe Areas prüfen. Im Hochformat muss der Drehhinweis erscheinen.
+1. Die freigegebene Test-URL in Safari öffnen, in der Auswahl die Versionsnummer v0.2.0 prüfen und ohne Vollbild ins Querformat drehen. Beide Ausrichtungen und Safe Areas prüfen. Im Hochformat muss der Drehhinweis erscheinen.
 2. Alle fünf Profile wechseln und Größen, Farben, OVR und Werte vergleichen. FPS einschalten. Das freie Training mit Philipp beginnen.
 3. Links ziehen und rechts sprinten. An allen Rändern Kamera, Korb, Joystick und Spielfeldgrenze beobachten. Bis zur Erschöpfung sprinten, weitergehen und Erholung prüfen.
 4. Wurf halten, mit Philipp nach ungefähr 700 ms im grünen Bereich loslassen. Am Start drei Punkte, innerhalb des Bogens zwei erwarten. Zu frühes und spätes Loslassen probieren. Rückgabe und Einzelwertung beobachten. Paul und Tim vergleichen. Unter Training Wurftempo 0,70×, 1,00× und 1,25× wählen und jeweils den nächsten Wurf, die JSON-Kopie und das Neuladen prüfen.
 5. Mit mehreren Fingern gleichzeitig bewegen, sprinten und werfen. Während des Haltens Safari verlassen und zurückkehren. Es darf kein Eingabestatus hängen bleiben. Während des Fluges zurücksetzen. Auswahl öffnen und neu laden.
-6. Über **?** die Dribbling-Hilfe öffnen. Alle sechs Aktionen zunächst einzeln und dann aus dem Sprint testen. Links und rechts wischen, Kreise in beiden Richtungen ziehen. Behind the Back mit Stepback kombinieren und noch während des Schritts den Wurf halten. Auf Handwechsel, mögliche Überschneidungen und Rutschen der Füße achten. Bei leerer Ausdauer normal weiterlaufen.
+6. Über **?** die Dribbling-Hilfe öffnen. Die zwölf kontextabhängigen Moves durch Antippen aus verschiedenen Situationen und die sechs direkten Trainingsaktionen zunächst einzeln und dann aus dem Sprint testen. Links und rechts wischen, Kreise in beiden Richtungen ziehen. Behind the Back mit Stepback kombinieren und noch während des Schritts den Wurf halten. Auf Handwechsel, mögliche Überschneidungen und Rutschen der Füße achten. Bei leerer Ausdauer normal weiterlaufen.
 7. Zweimal auf Punkte tippen, die Kamera-Voreinstellungen vergleichen und den Bildausschnitt an beiden Grundlinienenden prüfen. Auf Ausholschritt am Brett, Übergang zur Landung, Ballkontakt und Lesbarkeit des Wurfbalkens achten.
 8. Unter Performance pro Auflösung eine neue Messung starten und das Menü schließen. Dieselbe Strecke mit Stand, Sprint, Richtungswechsel und Würfen wiederholen. Messwerte kopieren, alle Testeinstellungen zurücksetzen, dann neu laden und die Ausgangswerte prüfen.
 9. Gerät, iOS-Version, Ladezeit, Bildrate nach fünf Minuten und Auffälligkeiten mit den Schritten zum Nachstellen melden. Browser-Emulation kann Temperatur, reale GPU, Safari-Gesten und Fingerergonomie nicht verifizieren.
+
+## Task 005 · Online-Alpha
+
+npm test baut den Node-Server vor Vitest. Playwright startet danach den Produktionsserver mit Test-Seed auf Loopback-Port 8787 und das statische dist unter 4175/3v3-street/. Die Verwendung eines Seeds betrifft nur die Zufallsreihe. Zeitablauf, CPU-Gegner, Siegbedingung, Netzwerk und Havok bleiben aktiv. End-to-End zusätzlich einzeln mit `npx playwright test online.spec.ts --project chromium`. CAPTURE=1 zeichnet die Partie des ersten Browsers auf. Ordner test-results bei Bedarf sichern, bevor ein weiterer Playwright-Lauf ihn leert.
+
+Die erste vollständige 3v3-Partie auf Schwer mit zwei getrennten Chromium-Kontexten endete 22 zu 11 nach 180,72 Spielsekunden. 3158 Zustandspaare mit identischem Zeitstempel stimmten im Ergebnis überein. Verbindungsabbruch über Schließen eines echten WebSockets, Umschalten des zweiten Slots auf KI und zurück, Bewegungen, automatische Partie mit Tasteneingaben, gemeinsame Ergebnisanzeige und Neustart bei 0 zu 0 geprüft. Die vier KI-Figuren steuerten insgesamt 15 Punkte bei. Browser liefen auf derselben Maschine. Kein iPhone- oder Internetnachweis.
+
+### Parallele Lobbys im ersten Messlauf
+
+Linux-Test mit `node tests/load.mjs` nach dem Serverbuild. Sechs 3v3-Räume mit zwei Skriptclients und vier Bots je Raum gleichzeitig für 30 Sekunden. Anwendungsseitige Verzögerung in beide Richtungen. Letztes Profil mit 15–115 ms variabler Verzögerung je Richtung und 81 ausgelassenen Empfangsbildern. Die Transportverzögerungen sind künstlich. Keine Aussage über Funkqualität oder TCP-Paketverluste. Eingabe bis Empfang einer Bestätigung einschließlich nächstem Serverbild. Kleine Stichprobe mit 13–19 Bestätigungen je Profil.
+
+| RTT-Vorgabe ms | Bestätigung Median ms | P95 ms | P95 Abstand ms | verglichene Zustandspaare |
+| -------------- | --------------------: | -----: | -------------: | ------------------------: |
+| lokal          |                    56 |    157 |            109 |                       535 |
+| 50             |                   120 |    166 |            110 |                       534 |
+| 100            |                   152 |    235 |            113 |                       533 |
+| 150            |                   213 |    437 |            113 |                       533 |
+| 250            |                   352 |    569 |            135 |                       530 |
+| variabel       |                   184 |    483 |            155 |                       449 |
+
+Kein abweichender Punktestand in diesen Paaren. Jedes Profil enthielt Zustände mit Move, Passziel, erfolgreichem Timing und Punkten. Unter Parallelbelastung etwa 17,6 Bilder/s und 17,3–17,6 kB/s JSON pro Client, ohne Protokoll-Overhead. Serverprozess am Ende 106,49 MiB RSS, etwa 21,3 Prozent eines logischen CPU-Kerns im Messfenster. Messung mit /proc bei 100 Ticks/s und 4096 Byte pro Seite. Danach null Räume per Health-Endpunkt. Die Grenze belastbarer Messungen liegt bei sechs parallelen Räumen. Kein Nachweis der maximalen Kapazität. Mehrere hundert Millisekunden bis zur Bestätigung beeinträchtigen Steals, Pässe und Blocks. Zeitkompensation beim Wurf ist bewusst begrenzt.
+
+### Abschlussprüfung der Ballübergabe und aller Spielgrößen
+
+- Simulationsschritte im Abstand von 1/120 s prüfen für einen direkten Doppelpass einen freien Ball während des Flugs, anschließend genau den jeweiligen Empfänger, Ballkontakt am Fangpunkt, eine Wegstrecke unter 32 cm pro Schritt und je genau einen zusätzlichen Pass ohne falsche Steals, Assists, Punkte oder Ballverluste. Separat werden abgebrochene und vorgemerkte Pässe geprüft.
+- Zwei mobile Chromium-Kontexte im zweiten Online-Test. Erster Fang durch Spieler 2 bei 17,77 s und Rückgabe an Spieler 1 bei 19,48 s. Beide Seiten sahen beide Annahmen. Alle 87 zeitgleichen Live-Zustände stimmten im Besitz überein. Auf den beiden Flugbahnen stimmten auch Ball, quantisierte Posen inklusive Fußarbeit und Passzähler überein. Verglichen wurden dekodierte Netzwerknachrichten. Interpolierte Bildschirmbilder hängen von der jeweiligen Bildrate ab.
+- Die erneute vollständige 3v3-Partie auf Schwer mit Philipp, Wolfgang und Tim gegen drei Bots endete 22 zu 8 nach 180,69 Spielsekunden. Alle 3358 zeitgleichen Zustandspaare zeigten identische Punkte. KI-Übernahme, Rückkehr und Revanche bei 0 zu 0 erfolgreich. Die Browser-Eingaben sind automatisiert. Bei Echtzeit-Eingaben kann trotz festem Seed ein anderer Verlauf entstehen.
+- Mit `node tests/duels.mjs` liefen zwei zusätzliche Räume ohne KI auf Loopback. Das 1v1 und das 2v2 endeten jeweils 21 zu 0. Alle zwei bzw. vier Clients meldeten je Spiel denselben Endzeitpunkt und Punktestand. Die Skripte schießen ohne aktive Verteidigung. Sie prüfen den vollständigen Spielablauf und die Synchronität.
+- 39 statische Produktionsdateien unter /3v3-street/ bytegenau per HTTP verglichen, einschließlich MIME-Typ für WASM und Manifest. Vier erwartete 404-Antworten. Ein separater Build mit der reservierten Beispieldomain wss://example.invalid/ enthielt diese URL und verwendete denselben Unterpfad. Die Workflow-Prüfung akzeptierte zwei gültige Root-Schreibweisen und wies vier falsche Eingaben ab. Die echte WSS-Verbindung steht aus.
+
+### Dribbling und Grafik
+
+Der Kontexttest deckt die zwölf Moves ab. Die Geometrieprüfung untersucht pro Profil zwölf Moves, beide Ausgangshände und drei Anläufe, also 360 Kombinationen. Geprüft werden Ballmitte, Radius und transformierte Mesh-Dreiecke für Beine und Rumpf mit einem Zeitabstand von 1/120 s. Bei Überlagerung in der Kameraprojektion kann eine Figur trotzdem die Sicht auf den Ball verdecken. Eine Beurteilung der Fußarbeit und des Spielflusses durch Menschen bleibt erforderlich.
+
+Beim 3v3 auf 740 × 360 waren Korb, eigener Charakter und Bodenring sichtbar. Einzelne Figuren können einander verdecken. Am rechten Flügel liegen Tasten teilweise über dem Spielgeschehen. Die Bedienfelder lassen sich vor der Partie verschieben und skalieren. Unter iOS beide Ausrichtungen und die Bedienelemente außerhalb der Sensorinsel prüfen.
+
+### Abschlussmessung
+
+Chromium mit SwiftShader, lokales 3v3 mit sechs Figuren, 844 × 390, Medium. Die Starttaste war nach 3,40 s bereit, Havok benötigte 256,1 ms. Bei 41 vollständigen Bildintervallen 1,52 FPS, Bildzeit im Median 603,9 ms, p95 1077,2 ms. Median 117 Draw Calls und 0,2 ms Animationszeit je Bild (p95 2,0 ms). JavaScript-Heap im Menü 24,38 MB, im Spiel 24,56 MB, nach Verlassen und erzwungener Speicherbereinigung 17,66 MB. Der Heap erfasst nicht den gesamten Grafik- und WASM-Speicher. In der 24-Spiele-Serie entfielen 1717 ms auf 98.656 Havok-Schritte und 909 ms auf KI-Aufrufe über 3208,8 simulierte Sekunden. Zeitmessung auf dem Cloud-Rechner. Für 60 FPS auf einem iPhone fehlt ein Gerätenachweis.
+
+Sechs gleichzeitige Räume, zwölf Clients, 30 Sekunden. 3223 verglichene Zustandspaare ohne abweichende Punktestände bei 84 absichtlich ausgelassenen Empfangsbildern. Die Serverrate lag bei 18,3 bis 18,4 Bildern/s und die Nutzlast bei 18,7 bis 18,9 kB/s je Client. Serverprozess mit 100,57 MiB RSS und 41,9 % eines CPU-Kerns. Danach null Räume. Keine Messung am Gratis-Host.
+
+| RTT-Vorgabe ms | Bestätigung Median ms | P95 ms | P95 Bildabstand ms | Zustandspaare |
+| -------------- | --------------------: | -----: | -----------------: | ------------: |
+| lokal          |                    52 |     95 |                 70 |           553 |
+| 50             |                    98 |    560 |                 76 |           552 |
+| 100            |                   147 |    841 |                 73 |           551 |
+| 150            |                   195 |    929 |                 77 |           551 |
+| 250            |                   298 |    753 |                 81 |           550 |
+| variabel       |                   196 |    441 |                128 |           466 |
+
+Nur 9 bis 14 gemessene Eingabebestätigungen je Profil, p95 kann daher einem einzelnen Ausreißer entsprechen. Bei 150 ms simulierter RTT kamen einzelne Bestätigungen erst nach 929 ms. In den Profilen mit 50 und 150 ms wurde in diesem kurzen Lauf kein grünes Timing registriert. Die längeren Vollspiele und die Tests des Wurfsystems separat bewerten. Kein belastbarer Kapazitätsnachweis für den Gratis-Tarif.
+
+### Isolierter Deployment-Test
+
+Git-Archiv e8eacb9 in einem neuen Verzeichnis. Serveraufbau und Start direkt mit den Befehlen und Umgebungswerten aus render.yaml, Paketcache für die Installation, PORT und HOST auf Loopback. Über einen lokalen TLS-Proxy mit kurzlebigem Testzertifikat und aktivierter Zertifikatsprüfung lieferte /health per HTTPS ok und alpha-2. Der Server wies eine inkompatible Version ab. Zwei WSS-Clients mit dem konfigurierten Pages-Origin eröffneten ein Spiel mit vier Bots und erhielten denselben ersten Zustand. Nach explizitem Verlassen null Räume. Separater Vite-Build mit wss://example.invalid/ erfolgreich. Dies prüft die technische Konfiguration vor dem echten Test in Frankfurt. Keine öffentliche Verbindung oder Buchung.
+
+### Wiederholung nach Anpassung des sicheren Bereichs
+
+Auf e8eacb9 endete das 3v3 auf Schwer 18 zu 21 nach 164,25 simulierten Sekunden. Alle 3069 Vergleiche der Spielstände stimmten überein. Tim erzielte sechs Punkte für A und die gegnerische KI gewann. KI-Übernahme, Rückkehr und Revanche bei 0 zu 0 liefen erneut durch. Im separaten Doppelpass bestätigten beide Browser die Annahmen bei 12,46 und 14,63 s. 66 gemeinsame Live-Zustände ohne abweichenden Ballbesitz, Posen und Ballkoordinaten während der Pässe identisch. 39 Dateien erneut mit dem ausgelieferten Testbuild verglichen.
+
+Der vollständige Lauf nach dem letzten Eingriff ins Menü bestand mit Node 24.22.3 und sauberer Installation aus dem npm-Cache. ESLint, Prettier, TypeScript, 143 Vitest-Fälle in elf Dateien, Server- und Clientbuild sowie 24 Playwright-Fälle in 12,2 Minuten erfolgreich. 14 in Chromium einschließlich beider Online-Tests und zweier zusätzlicher Mehrfingerfälle, 10 in WebKit. Keine Hardwareabnahme. Die Warnung über die Größe des JavaScript-Einstiegs bleibt bestehen (337,34 kB gzip).
