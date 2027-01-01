@@ -64,3 +64,7 @@ Alle elf neuen Havok-Matchfälle sowie TypeScript und ESLint bestanden. Der isol
 ### v0.1.6 · Lokale Spiele und Team-KI
 
 Gesicherte Basis 890736c. Lokales Menü, sechs animierte Akteure, Match-HUD, Tasteneditor, Ergebnis und neue Runde integriert. Auf die perspektivisch korrekte Achse im Touch-Test umgestellt. Zweimal 24 vollständige KI-Partien. Zweiter Lauf mit elf Regeltests zusammen 35/35 bestanden. Siehe AI_DESIGN.md. Nächster Schritt ist der autoritative Server mit privaten Räumen. Kein produktiver Host eingerichtet.
+
+### v0.1.7 · Autoritativer Server
+
+Gesicherte Basis d886baf. Node und Havok laufen gemeinsam, WebSocket-Client mit Lobby und Wiederaufnahme integriert. Vier Serverfälle mit echten Sockets bestanden. Separater 30-s-Test mit sechs gleichzeitigen Räumen und zwölf Clients, kein abweichender Punktestand in zeitgleichen Zustandspaaren. Danach null Räume. Kostenlose Tarife geprüft. Nächster Schritt ist der volle Zwei-Browser-Test bis zur Revanche und die abschließende Prüfung. Externe Freigabe und iPhones stehen aus.

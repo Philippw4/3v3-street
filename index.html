@@ -29,10 +29,11 @@
       <header>
         <h1><img src="./src/ui/ball.svg" alt="" />Streetball <em>3v3</em></h1>
         <div class="tools">
-          <button id="solo" class="playmode">Gegen KI</button>
+          <button id="online" class="playmode">Online spielen</button
+          ><button id="solo" class="playmode">Gegen KI</button>
           <button id="layout">Layout</button>
           <button id="full">Vollbild</button
-          ><button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.6</small>
+          ><button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.7</small>
         </div>
       </header>
       <section id="roster">
@@ -86,6 +87,48 @@
       </div>
     </section>
     <dialog id="panel" class="scroll">
+      <div id="network">
+        <h2>Privater Court <span id="code"></span></h2>
+        <div id="connect">
+          <div class="form">
+            <label
+              >Gastname <input id="guest" maxlength="16" placeholder="Dein Name" autocomplete="off"
+            /></label>
+            <label
+              >Lobbycode
+              <input id="invite" maxlength="8" placeholder="8 Zeichen" autocapitalize="characters"
+            /></label>
+          </div>
+          <button class="primary" id="create">Lobby erstellen</button
+          ><button id="join">Beitreten</button>
+        </div>
+        <div id="room" hidden>
+          <div class="form" id="settings">
+            <label>Modus<select id="format"></select></label
+            ><label>KI<select id="difficulty"></select></label>
+            <label>Menschen bis<select id="limit"></select></label>
+            <label
+              >Freie Plätze<select id="fill">
+                <option>Mit KI füllen</option>
+                <option>Nur Menschen</option>
+              </select></label
+            >
+          </div>
+          <div id="members"></div>
+          <div class="form">
+            <label
+              >Team<select id="team">
+                <option>A</option>
+                <option>B</option>
+              </select></label
+            ><label>Dein Spieler<select id="character"></select></label>
+          </div>
+          <button id="ready">Bereit</button
+          ><button id="launch" class="primary">Spiel starten</button
+          ><button id="share">Link kopieren</button>
+        </div>
+        <div id="status" aria-live="polite"></div>
+      </div>
       <div id="local">
         <h2>Gegen KI spielen</h2>
         <div class="form">

@@ -250,3 +250,63 @@
     font-size: 11px;
   }
 }
+#online {
+  background: #ffcf29;
+}
+#solo {
+  background: #35353a;
+  color: white;
+}
+#status {
+  color: #ffd226;
+  max-width: 60vw;
+  overflow-wrap: anywhere;
+}
+#members {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+  font-size: clamp(12px, 3.8vh, 19px);
+}
+#members > div {
+  background: #101216;
+  border-left: 3px solid #35d9ff;
+  padding: 0.35em;
+}
+#members > div + div {
+  border-color: #ff5257;
+}
+#members button {
+  font: 600 0.94em Barlow;
+  text-transform: none;
+  padding: 0.3em 0.6em;
+}
+#members button:disabled {
+  opacity: 1;
+  background: none;
+}
+#network select {
+  min-width: 6em;
+  padding: 0.22em;
+}
+#network .form {
+  margin: 0.5em 0;
+  gap: 0.6em;
+}
+#network .form label {
+  font-size: clamp(12px, 3vh, 17px);
+}
+#notice {
+  left: max(1.7vw, env(safe-area-inset-left));
+  transform: none;
+  max-width: 38vw;
+}
+@media (max-height: 500px) {
+  #panel {
+    padding: 2vh 2vw;
+    max-height: 96dvh;
+  }
+  #panel h2 {
+    margin-bottom: 0.22em;
+  }
+}

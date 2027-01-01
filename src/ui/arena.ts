@@ -1,3 +1,4 @@
+import { Client } from '../network/client'
 import './arena.css'
 import { Clock } from '../core/clock'
 import { clamp, tuning } from '../config/game'
@@ -34,6 +35,135 @@ export function arena(
     edit = false,
     finished = false
   let id = 0
+
+  let online = false
+  const status = (s: string) => {
+    el('status').textContent = el('net').textContent = s
+  }
+  const guest = el('guest') as HTMLInputElement,
+    invite = el('invite') as HTMLInputElement
+  const net = new Client(status, (room, uid) => {
+    const me = room.members.find((p) => p.uid === uid)!
+    const host = room.host === uid
+    status('')
+    if (room.running) {
+      id = me.id
+      if (!online) {
+        online = true
+        begin()
+        status('Spiel wird geladen …')
+      }
+      return
+    }
+    online = false
+    finished = false
+    keys.hidden = area.hidden = true
+    view.mode(false)
+    tags.replaceChildren()
+    show('network')
+    el('connect').hidden = true
+    el('room').hidden = false
+    el('code').textContent = room.code
+    options('format', modes, room.size - 1)
+    options('difficulty', difficulties, room.level)
+    options(
+      'limit',
+      Array.from({ length: room.size * 2 }, (_, i) => String(i + 1)),
+      room.limit - 1,
+    )
+    field('fill').selectedIndex = room.fill ? 0 : 1
+    for (const field of el('settings').querySelectorAll('select')) field.disabled = !host
+    field('limit').disabled = !host || !room.fill
+    options('character', names, me.index)
+    field('team').selectedIndex = me.team
+    el('members').replaceChildren()
+    for (const t of [0, 1]) {
+      const team = document.createElement('div')
+      team.textContent = 'Team ' + (t ? 'B' : 'A')
+      const members = room.members.filter((p) => p.team === t)
+      for (const p of members) {
+        const item = document.createElement('button')
+        item.textContent = [
+          p.uid === room.host ? '★' : '',
+          p.name,
+          '·',
+          names[p.index],
+          !p.online ? '○' : p.ready ? '✓' : '…',
+          host && p !== me ? '⇄' : '',
+        ].join(' ')
+        item.disabled = !host || p === me
+        item.onclick = () => net.send({ type: 'choose', uid: p.uid, team: 1 - t, index: p.index })
+        team.append(item)
+      }
+      const free = room.size - members.length
+      if (free) team.append(' ' + free + ' × ' + (room.fill ? 'KI' : 'frei'))
+      el('members').append(team)
+    }
+    el('ready').textContent = me.ready ? 'Bereit ✓' : 'Bereit'
+    el('ready').onclick = () => net.send({ type: 'ready', ready: !me.ready })
+    el('launch').hidden = !host
+    ;(el('launch') as HTMLButtonElement).disabled =
+      !room.members.every((p) => p.online && p.ready) ||
+      (!room.fill && room.members.length < 2 * room.size)
+    const choose = () =>
+      net.send({
+        type: 'choose',
+        uid,
+        team: field('team').selectedIndex,
+        index: field('character').selectedIndex,
+      })
+    field('team').onchange = field('character').onchange = choose
+    el('settings').onchange = () => {
+      const size = field('format').selectedIndex + 1,
+        fill = field('fill').selectedIndex === 0
+      net.send({
+        type: 'settings',
+        size,
+        level: field('difficulty').selectedIndex,
+        fill,
+        limit: !fill || size !== room.size ? size * 2 : field('limit').selectedIndex + 1,
+      })
+    }
+    el('share').onclick = async () => {
+      const url = new URL(import.meta.env.BASE_URL, location.origin)
+      url.searchParams.set('room', room.code)
+      try {
+        await navigator.clipboard.writeText(url.href)
+        status('Einladungslink kopiert')
+      } catch {
+        status(url.href)
+      }
+    }
+  })
+  function connect() {
+    el('connect').hidden = false
+    el('room').hidden = true
+    el('code').textContent = ''
+    show('network')
+  }
+  el('online').onclick = () => {
+    status('')
+    connect()
+  }
+  for (const type of ['create', 'join'])
+    el(type).onclick = () => {
+      if (!guest.value.trim()) {
+        status('Bitte Gastnamen eingeben.')
+        return
+      }
+      net.connect({ type, name: guest.value.trim(), code: invite.value.trim().toUpperCase() })
+    }
+  el('launch').onclick = () => net.send({ type: 'start' })
+  const code = new URLSearchParams(location.search).get('room')
+  if (code && /^[A-F0-9]{8}$/i.test(code)) invite.value = code
+  if (net.resume() || invite.value) connect()
+  window.addEventListener(
+    'pageshow',
+    (e) => {
+      if (e.persisted && online) net.resume()
+    },
+    { signal },
+  )
   function advance() {
     const now = performance.now()
     if (match && !document.hidden && innerWidth > innerHeight)
@@ -41,6 +171,10 @@ export function arena(
     last = now
   }
   const controller = pad(signal, (input, key, to) => {
+    if (online) {
+      net.control(input, key, to)
+      return
+    }
     if (!match) return
     advance()
     match.actors[id].input = input
@@ -50,6 +184,9 @@ export function arena(
   options('level', difficulties, 1)
   options('pick', names, 0)
   function leave() {
+    net.close()
+    online = false
+    status('')
     match = undefined
     edit = finished = false
     id = 0
@@ -104,8 +241,12 @@ export function arena(
     match = coach(new Match(physics, n, teams, field('level').selectedIndex))
   }
   el('go').onclick = start
-  el('again').onclick = start
+  el('again').onclick = () => (online ? net.send({ type: 'rematch' }) : start())
   el('reselect').onclick = () => {
+    if (online) {
+      net.send({ type: 'rematch' })
+      return
+    }
     leave()
     show('local')
   }
@@ -154,6 +295,8 @@ export function arena(
         s.fouls,
       ])
     }
+    el('reselect').hidden = online
+    el('again').textContent = online ? 'Revanche · Zur Lobby' : 'Erneut spielen'
     show('result')
   }
   function render(f: Frame, dt: number) {
@@ -221,6 +364,14 @@ export function arena(
   }
   return (dt: number) => {
     if (edit) return true
+    if (online) {
+      const f = net.view(id)
+      if (f && !finished) {
+        if (el('net').textContent === 'Spiel wird geladen …') status('')
+        render(f, dt)
+      }
+      return true
+    }
     if (!match) return false
     advance()
     if (!finished) render(match.snapshot(), dt)

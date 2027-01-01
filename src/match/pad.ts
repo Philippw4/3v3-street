@@ -202,7 +202,10 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
       for (let i = 0; i < 2; i++)
         if (edit || peers[i]) buttons.push(['Pass ' + (i + 1), 'pass', peers[i]?.id])
     nodes.forEach((node, i) => {
-      node.hidden = !buttons[i]
+      node.hidden =
+        !buttons[i] ||
+        (!!f && f.phase !== 'Live' && !(has && i === 0 && f.phase === 'Shoot for Ball')) ||
+        (!!f && has && i === 1 && peers.length === 0)
       const label = buttons[i]?.[0] ?? ''
       if (node.textContent !== label) node.textContent = label
     })
