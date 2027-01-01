@@ -606,7 +606,7 @@ kbd:not(:first-child) {
   }
   #profile {
     width: 28vw;
-    top: 56%;
+    top: calc(56% - env(safe-area-inset-bottom, 0px) / 2);
   }
   #headline {
     padding-bottom: 1.3vh;
