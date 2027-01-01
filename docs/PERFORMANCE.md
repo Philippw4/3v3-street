@@ -29,3 +29,47 @@ Render-Messfenster 01.01.2027, 18:12–23:30 UTC laut Cloud-Uhr, 60-s-Aggregate 
 Kurze öffentliche WSS-Probe eines 3v3, 234 Frames in 11,67 s, 11,66 s Simulationszeit (rund 120 feste Schritte/s), 19,97 Snapshots/s, 19,46 kB/s Nutzdaten abwärts. 24 RTT-Proben einschließlich Abfrageintervall bis 40 ms ergaben Median 140 ms, Standardabweichung 16 ms. Snapshotabstände Median 49 ms, Standardabweichung 12 ms, Maximum 156 ms. Pro Tick benötigte Rechenzeit war in alpha-2 von außen nicht messbar. Kein Beleg für dauerhafte Serverüberlastung. Kaltstart betrifft vor allem den Einstieg.
 
 70 ms Interpolationspuffer reichen bei solchen Lücken nicht durchgehend. Bildabhängige Vorhersagekorrektur, getrennte lokale Figur und Ball sowie das Abschneiden lokaler Zeitschritte oberhalb 250 ms können Ruckeln und Zeitverlust verstärken. 20 Hz alleine erklären die niedrigen FPS nicht. Wiederholte DOM-Updates, Zustandskopien und Serialisierung pro Empfänger sind vermeidbare Arbeit.
+
+## E · Nachmessung
+
+Jede Zelle liest sich von v0.2.0 nach v0.2.1. Dasselbe Skript, dieselbe Umgebung, je eine Messreihe. Die letzten beiden Spalten beziehen sich nur auf das neue System.
+
+| Modus      |         FPS |     Median ms |        p95 ms | Draw Calls |      Dreiecke | JS ms neu | Heap MB neu |
+| ---------- | ----------: | ------------: | ------------: | ---------: | ------------: | --------: | ----------: |
+| Training   | 3,29 → 5,38 | 302,2 → 179,8 | 438,1 → 238,9 |    36 → 36 | 20564 → 11976 |      4,38 |       18,95 |
+| Lokal 1v1  | 2,42 → 6,11 | 367,4 → 145,0 | 657,1 → 310,1 |    53 → 51 | 32916 → 17986 |      5,01 |       32,96 |
+| Lokal 2v2  | 2,95 → 4,15 | 300,1 → 208,6 | 534,6 → 485,7 |    85 → 81 | 53212 → 28962 |     11,03 |       43,18 |
+| Lokal 3v3  | 2,07 → 3,16 | 458,0 → 235,8 | 668,3 → 721,6 |  117 → 111 | 74416 → 40846 |     18,30 |       20,72 |
+| Online 1v1 | 3,78 → 6,61 | 247,6 → 135,8 | 382,7 → 255,5 |    53 → 51 | 32916 → 17986 |      4,78 |       36,70 |
+| Online 2v2 | 2,58 → 4,88 | 384,1 → 185,3 | 568,4 → 312,3 |    85 → 81 | 53212 → 28962 |      7,46 |       38,37 |
+| Online 3v3 | 2,10 → 3,98 | 423,3 → 208,5 | 743,1 → 498,4 |  117 → 111 | 74416 → 40846 |     10,73 |       49,68 |
+
+| Loopback |   Snapshots/s |  kB/s abwärts |
+| -------- | ------------: | ------------: |
+| 1v1      | 18,32 → 20,83 | 10,11 → 10,18 |
+| 2v2      | 19,62 → 19,84 | 15,32 → 14,29 |
+| 3v3      | 18,32 → 18,00 | 18,48 → 17,02 |
+
+Die Kontrolle ohne WebGL-Draws kam auf 57,50 FPS im Training und 61,24 FPS im lokalen 3v3. Die Grafiklast ist gesunken. Bei sechs Figuren lokal bleiben 111 Draw Calls und erhebliche Ausreißer. Die Skriptzeit pro Bild steigt dort trotz weniger Geometrie. Vorher verlor der Client bei Bildern über 250 ms Simulationszeit, jetzt holt er im Vordergrund bis zu zwei Sekunden nach. Die kurzen Läufe erlauben keine isolierte Zuschreibung des JS-Anstiegs. Es gibt keinen Beleg für 60 FPS mit Grafik, insbesondere keine Messung auf einem iPhone.
+
+## Änderungen und Einordnung
+
+- Weniger Segmente an kleinen Rundungen, gemeinsame Team- und Schattenflächen, keine dynamischen Schattentexturen, nur zwei Lichter im Spiel, kein MSAA. Kanten können bei niedriger Auflösung stärker stufig wirken. Wiederverwendete Positions- und Projektionsvektoren, weniger UI-Neuaufbau. Kein Auslassen von Physikschritten je nach Grafikstufe. Havok arbeitet weiter nur bei freiem Ball, die Regelprüfung bleibt bei 120 Hz.
+- Interpolation mit adaptivem Puffer, Winkel über den kurzen Weg, Fuß- und Ballbewegung auf derselben Zeitachse. Besitzwechsel übernehmen den aktuellen Stand. Begrenzte lokale Prognose, zeitbasierte Korrektur und Nachsenden der letzten Stickrichtung. Die Prognose ist eine Annäherung, insbesondere bei Körperkontakt. Keine clientseitige Entscheidung über Treffer oder Besitz.
+- Pro Raum ein serialisierter Snapshot für alle Empfänger, gerundete Werte, individuelle Bestätigungen, Messung pro Raum und keine wiederholte Neutralisierung bereits ruhender Eingaben. Die Snapshot-Zielrate bleibt 20 Hz. Der kompaktere Zustand senkt die Menge pro Frame. Die tatsächliche Rate und der Spielverlauf beeinflussen den Durchsatz.
+- F8 oder Doppeltipp auf den Spielstand öffnet den Entwicklermodus. Performance zeigt aktuelle und mittlere FPS, Framezeit, p95, RTT, Jitter, Server-Hz, mittlere Rechenzeit pro Tick, Snapshots/s, aktive Figuren, Grafikstufe und Netzprobleme. Anzeige einschalten und schließen, zum Export erneut öffnen und Kopieren verwenden. n/v bedeutet nicht verfügbar. Die Physik-Schrittweite ist keine CPU-Messung.
+
+## Lasttest des neuen Servers
+
+Mit `node tests/load.mjs` nach dem Serverbuild. Sechs lokale 3v3-Räume mit jeweils zwei Skriptclients und vier Bots für rund 30 s. Zusätzliche Verzögerung in beide Richtungen. Letzte Zeile mit zufälliger Verzögerung von 15–115 ms pro Richtung und jedem 13. Frame clientseitig verworfen. Bestätigungszeiten umfassen den Weg bis zum nächsten Snapshot.
+
+| Zusatz-RTT ms | Tick/s | ms/Tick | Snap/s | kB/s je Client | ACK p50/p95 ms | Abstand p95 ms | Paare | Abweichungen |
+| ------------- | -----: | ------: | -----: | -------------: | -------------: | -------------: | ----: | -----------: |
+| 0             | 119,98 |  0,3670 |  19,14 |          18,38 |          49/67 |             59 |   578 |            0 |
+| 50            | 119,98 |  0,1206 |  19,17 |          18,40 |         94/156 |             60 |   578 |            0 |
+| 100           | 119,99 |  0,1036 |  19,19 |          18,49 |        149/154 |             60 |   577 |            0 |
+| 150           | 119,99 |  0,1097 |  19,18 |          18,52 |        195/312 |             69 |   576 |            0 |
+| 250           | 119,98 |  0,1406 |  19,22 |          18,43 |        295/352 |             72 |   575 |            0 |
+| variabel      | 119,99 |  0,0838 |  19,14 |          18,34 |        162/229 |            125 |   488 |            0 |
+
+3.372 zeitgleiche Punktestände stimmten überein, auch bei 88 absichtlich verworfenen Zuständen im letzten Raum. 29 Telemetrieproben pro Raum. Prozesslast im Mittel 25,66 % eines CPU-Kerns, am Ende 99,91 MiB RSS, anschließend null Räume. Beim früheren Vergleichslauf mit v0.2.0 waren es 41,9 % und 100,57 MiB. Diese Werte betreffen den lokalen Node-Prozess. Die Spielverläufe und die Standardschwierigkeit unterscheiden sich. Keine Kapazitätszusage für Render Free.

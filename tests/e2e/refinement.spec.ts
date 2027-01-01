@@ -57,7 +57,7 @@ test('Menü und fünf Profile bleiben getrennt, auch bei reduzierter Browserhöh
   await page.screenshot({ path: info.outputPath('Auswahl.png') })
 })
 for (const mode of ['Angriff', 'Verteidigung', 'Kurzpass']) {
-  test(mode + ' im lokalen 3v3 mit sechs Markierungen', async ({ page }, info) => {
+  test(mode + ' im lokalen 3v3 mit sechs Markierungen', async ({ page, browserName }, info) => {
     await page.clock.install()
     await page.goto('./')
     await expect(page.locator('#start')).toBeEnabled({ timeout: 90000 })
@@ -101,17 +101,27 @@ for (const mode of ['Angriff', 'Verteidigung', 'Kurzpass']) {
     await expect(pass).toBeVisible()
     const box = (await pass.boundingBox())!
     await page.screenshot({ path: info.outputPath(mode + '.png') })
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
+    const touch = browserName === 'chromium' ? await page.context().newCDPSession(page) : null
+    const point = { x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }
+    if (touch)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    else {
+      await page.mouse.move(point.x, point.y)
+      await page.mouse.down()
+    }
     if (mode === 'Angriff') {
       await advance(230)
       const pick = page.locator('#pad button').nth(7)
       await expect(pick).toBeVisible()
       const target = (await pick.boundingBox())!
-      await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2)
+      const end = { x: target.x + target.width / 2, y: target.y + target.height / 2, id: 1 }
+      if (touch)
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [end] })
+      else await page.mouse.move(end.x, end.y)
       await page.screenshot({ path: info.outputPath('Passwahl.png') })
     }
-    await page.mouse.up()
+    if (touch) await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    else await page.mouse.up()
     await advance(25)
     await expect(area).toHaveAttribute('data-target', mode === 'Angriff' ? '2' : /^[12]$/)
     await expect(page.locator('#pad button').nth(7)).toBeHidden()

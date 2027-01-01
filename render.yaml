@@ -4,7 +4,7 @@ services:
     name: street-3v3-alpha
     runtime: node
     repo: https://github.com/Philippw4/3v3-street
-    branch: feature/v0.2.0-online-alpha
+    branch: feature/v0.2.1-gameplay-performance
     region: frankfurt
     plan: free
     autoDeployTrigger: 'off'

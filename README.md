@@ -34,7 +34,7 @@ Zum Ausprobieren zuerst tippen, dann nach dem ersten Viertel der Finte nach rech
 
 ## Lokale Testeinstellungen
 
-Zur [Installation auf dem Homescreen](docs/PWA.md). Im Training zweimal schnell auf **Punkte** tippen oder F8 drücken. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
+Zur [Installation auf dem Homescreen](docs/PWA.md). Im Training zweimal schnell auf **Punkte** oder im Match auf den Spielstand tippen. F8 öffnet den Bereich ebenfalls. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
 
 - **Korbkamera** bietet die Presets Close, Balanced und Wide. Die zwölf Parameter wirken auf die Kameraführung. Beim Dribbeln folgt die Kamera der Figur. Während des Wurfs öffnet sie den Bildausschnitt für den Korb. An den Rändern schützt ein seitlicher Grenzwert vor dem Korbständer und den Zäunen. „Kopieren“ exportiert die gewählte Konfiguration als JSON.
 - **Training** verändert nur die lokalen Versuchsparameter. „Wurftempo ×“ zwischen zwei Würfen einstellen. 1,00 entspricht bei Philipp 700 ms, 1,25 ergibt 560 ms. Die fünf Profile bleiben unverändert. „Kopieren“ liefert das gesamte lokale Profil.

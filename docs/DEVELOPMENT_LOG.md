@@ -104,3 +104,7 @@ Zeitfenster, Tempo, manuelle Defense und Kontakt siehe AI_DESIGN und GAME_DESIGN
 ## 006 D · Menü, HUD, Touch und Kamera
 
 Raster für Auswahl und Aktionen, PWA-Erkennung, kompakter Teamstand, adaptive Beschriftung, Passwahl und Brettgrenzen umgesetzt. Close auf 1,86 m abgestimmt. Fehlende UV-Daten der Ringgeometrie beim Court-Batching und Menüüberläufe korrigiert. 23 Kamera- und Update-Tests, vier neue Chromium-Tests, Typprüfung und Lint grün. WebSocket-Duelle mit zwei, vier und sechs Clients beendet. Weiter mit E.
+
+## 006 E · Regression und Freigabevorbereitung
+
+Sieben Vergleichsläufe, Lasttest, WebSocket-Duelle, neue Telemetrie- und Touchprüfungen. Nach npm ci bestanden beide Builds, Lint, Typprüfung und 151 Tests. Lokaler Chromium- und WebKit-Gesamtlauf gestartet. Endstatus in PR und Prüfbericht abgleichen. Messwerte in PERFORMANCE, Tests in TESTING, Rückkehr zu v0.2.0 in DEPLOYMENT. alpha-3 gemeinsam ausrollen, erst nach Freigabe. Kein Merge oder Deployment.
