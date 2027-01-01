@@ -15,7 +15,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +31,18 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      - if: inputs.pages && github.ref == 'refs/heads/main'
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+        run: |
+          node --input-type=module <<'JS'
+          const endpoint = URL.parse(process.env.VITE_SERVER_URL)
+          if (endpoint?.protocol !== 'wss:' || endpoint.username || endpoint.password ||
+              endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
+            throw Error('VITE_SERVER_URL muss eine öffentliche WSS-Root-Adresse sein.')
+          }
+          JS
+          npm run build
       - if: inputs.pages && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
