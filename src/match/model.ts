@@ -13,8 +13,8 @@ export const rules = {
   openingLimit: 12,
   close: 2.35,
   ankle: { distance: 1.55, duration: 0.32, chance: 0.42, speed: 0.7, window: 0.24 },
-  stealDelay: 1.25,
-  jumpDelay: 0.89,
+  stealDelay: 1.12,
+  jumpDelay: 0.84,
 }
 export const difficulties = ['Einfach', 'Normal', 'Schwer', 'Profi']
 export const actions = [
@@ -97,6 +97,7 @@ export class Actor {
   call = 0
   catchPoint?: V
   catchTime = 0
+  swipe = 0
   passTime = 0
   follow = 0
   tip = 0
@@ -138,7 +139,8 @@ export class Actor {
     this.g.dribble.active = this.g.dribble.last = undefined
     this.g.dribble.hand = this.p.hand
     this.input = neutral()
-    this.jump =
+    this.swipe =
+      this.jump =
       this.steal =
       this.stun =
       this.call =
@@ -159,10 +161,10 @@ export class Actor {
       f.foot.split += 0.17
     }
     if (this.input.stance) {
-      f.foot.sink += 0.075
+      f.foot.sink += 0.11
       f.foot.spread += 0.09
     }
-    if (this.jump > 0.24 || this.wind > 0 || this.follow > 0) {
+    if (this.jump > rules.jumpDelay - 0.64 || this.wind > 0 || this.follow > 0) {
       const dunk = this.finish === 'Dunk'
       const k = this.wind
         ? 1 - this.wind / 0.28
@@ -172,16 +174,22 @@ export class Actor {
       f.reach = f.lift = k
       f.jump = this.wind || this.follow ? k * (dunk ? 1.02 : this.finish ? 0.54 : 0.27) : this.rise
       f.bx = -this.p.hand * (dunk ? 0.09 : 0.16)
-      f.bz = dunk ? -0.45 : -0.3
-      f.by = this.p.height / 100 + f.jump + (this.jump > 0.24 ? 0.22 : 0)
+      f.bz = dunk ? -0.45 : this.jump ? -0.3 - 0.1 * k : -0.3
+      f.by = this.p.height / 100 + f.jump + (this.jump > rules.jumpDelay - 0.64 ? 0.22 : 0)
       if (held) f.ball = this.hand(f)
     } else if (!held) {
       f.foot.hand = 0
-      if (this.passTime || this.catchTime || this.steal > 0.95 || this.input.stance || this.call) {
+      if (
+        this.passTime ||
+        this.catchTime ||
+        this.steal > rules.stealDelay - 0.28 ||
+        this.input.stance ||
+        this.call
+      ) {
         f.reach = 0.8
-        f.by = this.call ? 1.94 : this.steal > 0.95 ? 1.03 : 1.32
+        f.by = this.call ? 1.94 : this.steal > rules.stealDelay - 0.28 ? 1.03 : 1.32
         f.bx = 0
-        f.bz = this.passTime || this.steal > 0.95 ? -0.64 : -0.37
+        f.bz = this.passTime || this.steal > rules.stealDelay - 0.28 ? -0.64 : -0.37
       }
     }
     // Keep the ball at the physical contact point, then guide it into the hand.

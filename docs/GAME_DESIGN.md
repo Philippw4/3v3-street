@@ -4,7 +4,7 @@
 
 Ein Spieler trainiert allein auf einem 15 m breiten, 11 m langen Halbfeld. Der Ring liegt auf 3,05 m. Der Spieler startet gegenüber dem Korb außerhalb des Bogens. Die niedrige Seitenkamera A folgt beim Dribbeln dem Spieler und nimmt beim Aufladen den Ring ins Bild. Beim Wurf schwenkt sie vor dem Scheitelpunkt sanft nach oben. Der Ball bleibt im Stand und beim Laufen kontrolliert. Füße und Ball folgen dem tatsächlich zurückgelegten Weg und der Dribbelphase. Außerhalb der Linie gibt es drei Punkte, auf oder innerhalb der Linie zwei. Maßgeblich ist der Mittelpunkt des Spielers bei der Wurfabgabe.
 
-Die Richtung folgt den horizontalen Kameraachsen mit leichter Trägheit. Der Stick hat 8 % Totzone. Der Sprint beginnt ab 35 % Auslenkung und endet unter 25 %. Die Grundwerte betragen 20/s für Beschleunigung, 30/s für Bremsen und 26/s für die Umkehr. Das Profil skaliert Antritt und Umkehr. Die Länge einer diagonalen Eingabe ist auf eins begrenzt. Die Attributwerte für Geschwindigkeit und Dribbling bestimmen Lauftempo und Dribbelrhythmus. Die Ausdauer reicht von 0 bis 100. Sprint verbraucht nur in Bewegung Energie. Wer gegen die Grenze drückt, erholt sich im Stand. Gehen und Stillstand regenerieren gleich schnell. Bei null endet der Sprint. Nach 14 regenerierten Einheiten ist er wieder möglich, auch wenn die Taste gehalten wird.
+Die Richtung folgt den horizontalen Kameraachsen mit leichter Trägheit. Der Stick hat 8 % Totzone. Der Sprint beginnt ab 35 % Auslenkung und endet unter 25 %. Die Grundwerte betragen 16/s für Beschleunigung, 26/s für Bremsen und 19/s für die Umkehr. Das Profil skaliert Antritt und Umkehr. Die Länge einer diagonalen Eingabe ist auf eins begrenzt. Die Attributwerte für Geschwindigkeit und Dribbling bestimmen Lauftempo und Dribbelrhythmus. Die Ausdauer reicht von 0 bis 100. Sprint verbraucht nur in Bewegung Energie. Wer gegen die Grenze drückt, erholt sich im Stand. Gehen und Stillstand regenerieren gleich schnell. Bei null endet der Sprint. Nach 14 regenerierten Einheiten ist er wieder möglich, auch wenn die Taste gehalten wird.
 
 Der vertikale Balken läuft einmal von unten nach oben. Der weiße Rand markiert den Füllstand. Grün umfasst vorläufig ±8,5 % der persönlichen Wurfzeit. Wer länger hält, wirft zu spät. Es gibt keinen automatischen Abwurf. Im Nahbereich unter 2,2 m fließt der Korblegerwert ein, sonst Mitteldistanz oder Dreier. Es bleibt ein normaler Wurf mit Anzeige. Die Zielchance außerhalb von Grün beträgt `(Attribut / 100) × max(0, 1 − 1,75 × relativer Zeitfehler)`. Die anschließende physische Flugbahn entscheidet über den Korb. Das Feedback unterscheidet zu früh, leicht zu früh, perfekt, leicht zu spät und zu spät. Die beiden Zwischenstufen reichen bis 18 % Abweichung. Nach dem Durchgang erscheinen die Punkte. Wird während eines Moves bereits losgelassen, bleibt das Timing gespeichert. Die Wurfabgabe folgt unmittelbar auf die Bewegung. Eine zusätzliche sichtbare Ausholbewegung am Brett gehört zur Pose und verschiebt diese Regelposition nicht. Während des Fluges ist ein neuer Wurf gesperrt. Die Rückgabe erfolgt 1,05 Sekunden nach der berechneten Ankunft am Ring.
 
@@ -12,14 +12,14 @@ Der vertikale Balken läuft einmal von unten nach oben. Der weiße Rand markiert
 
 Die Einzelzeiten sind Basiswerte vor den unveränderten Profilfaktoren. Die letzte Spalte zeigt die gemessene Zahl der Takte bis zum Ende eines einzelnen Moves mit Philipp, in Millisekunden gerundet. Ein Takt dauert 1/120 s.
 
-| Move             | Kosten | v0.1.2 ms | v0.1.3 ms | Basisweg m | Ballhand | Philipp ms |
-| ---------------- | -----: | --------: | --------: | ---------: | -------- | ---------: |
-| Hesitation       |      3 |       480 |       380 |       0,84 | bleibt   |        375 |
-| Crossover        |      4 |       440 |       350 |       1,34 | wechselt |        350 |
-| Between the Legs |      4 |       540 |       450 |       0,82 | wechselt |        450 |
-| Behind the Back  |      5 |       560 |       450 |       1,29 | wechselt |        450 |
-| Stepback         |      5 |       520 |       410 |       1,65 | bleibt   |        408 |
-| Spin Move        |      7 |       730 |       570 |       1,68 | bleibt   |        567 |
+| Move             | Kosten | v0.1.2 ms | v0.1.3 ms | Basisweg m | Ballhand | Philipp v0.2.0 ms |
+| ---------------- | -----: | --------: | --------: | ---------: | -------- | ----------------: |
+| Hesitation       |      3 |       480 |       380 |       0,84 | bleibt   |               375 |
+| Crossover        |      4 |       440 |       350 |       1,34 | wechselt |               350 |
+| Between the Legs |      4 |       540 |       450 |       0,82 | wechselt |               450 |
+| Behind the Back  |      5 |       560 |       450 |       1,29 | wechselt |               450 |
+| Stepback         |      5 |       520 |       410 |       1,65 | bleibt   |               408 |
+| Spin Move        |      7 |       730 |       570 |       1,68 | bleibt   |               567 |
 
 Die Kosten entsprechen Basiswert × individuellem Sprintverbrauch / 18 × lokalem Verbrauchsfaktor, gerundet auf Hundertstel. Die Simulation bucht genau einmal beim Start ab. Reicht die Energie nicht, verfällt der Befehl mit Hinweis. Genau ausreichende Energie erlaubt den vollständigen Move. Währenddessen pausieren Sprintkosten und Regeneration. Normale Bewegung und gewöhnliches Dribbling bleiben kostenfrei.
 
@@ -69,3 +69,9 @@ Vorläufige Entscheidungen in model.ts und game.ts
 - MVP vorläufig nach Punkten plus doppelte Assists, Steals und Blocks plus Rebounds abzüglich doppelter Turnovers, Fouls und halber Fehlwürfe. Assist binnen vier Sekunden.
 
 Vorläufige Entscheidungen bis zur Bestätigung durch den Product Owner stehen zusammen in `rules` in [src/match/model.ts](../src/match/model.ts). `target = 21` und `margin = 1` genügen für den Sieg. `boardClear = false` schließt die Clear-Pflicht bei ausschließlichem Brettkontakt aus. Server und lokales Spiel verwenden dieselben Werte.
+
+## v0.2.1
+
+Die Basis beträgt 3,72 m/s bei Attribut 100 und 6,126375 m/s im Sprint. Alle Move-Dauern inklusive der oben dokumentierten Basiswerte und Passzeiten werden vor dem Runden durch 0,85 geteilt. Für Philipp dauern die ersten sechs Einzelaktionen jetzt 53, 49, 63, 63, 57 und 79 Takte. Wurftempo und Shotclock bleiben unverändert.
+
+Defense erlaubt 94 % des normalen Tempos und multipliziert die Reaktion auf Eingaben mit 1,42. Nächster Angreifer oder naher Ballführer beim Ausrichten. Unter 1,38 m korrigiert die Haltung bei aktiver Eingabe die Seitwärtsrichtung um höchstens 13 % der Auslenkung und dämpft das Hineinlaufen. Ohne Eingabe keine Verfolgung. Beim direkten Drive gegen eine stehende, korbseitige Defense wird die einwärts gerichtete Geschwindigkeitskomponente um 84 % reduziert. Seitwärtsbewegung bleibt erhalten. Steal mit maximal 125 ms Kontaktfenster, einer Chance und 1,12 s Sperre. Block mit 30 cm Kontaktabstand zur Hand und 0,84 s Sprungsperre. Kein Eingriff in Attribute oder Green-Regel.

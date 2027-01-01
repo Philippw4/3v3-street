@@ -105,7 +105,7 @@ try {
     assert.equal(server.exitCode, null)
     await wait(100)
   }
-  await Promise.all([game(1), game(2)])
+  await Promise.all([game(1), game(2), game(3)])
 } finally {
   server.kill()
 }

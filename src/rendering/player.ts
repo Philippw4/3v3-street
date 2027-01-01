@@ -238,7 +238,10 @@ export function avatar(s: Shapes, p: Player) {
     const { jump, reach, bx, by, bz, foot, flex, lift } = frame
     const scale = p.height / 183
     const sway = Math.sin(stride)
-    const strideWeight = walk * (1 - reach) * (1 - Math.min(1, Math.abs(foot.split) * 2.1))
+    const strideWeight =
+      walk *
+      (1 - reach * (flight && !jump ? 0.5 : 1)) *
+      (1 - Math.min(1, Math.abs(foot.split) * 2.1))
     const stance = Math.max(
       0.018,
       (0.067 + 0.052 * walk + 0.044 * brake + foot.sink) * (1 - reach) +
@@ -260,9 +263,10 @@ export function avatar(s: Shapes, p: Player) {
       // and shin lengths. Split the stance before the ball crosses the legs.
       const swing = i * sway * strideWeight
       const stepLift =
-        Math.max(0, -i * Math.cos(stride)) * 0.19 * strideWeight + Math.max(0, i * foot.pivot) * 0.1
+        Math.max(0, -i * Math.cos(stride)) ** 1.5 * 0.16 * strideWeight +
+        Math.max(0, i * foot.pivot) * 0.1
       const spread = i * (0.1 + foot.spread) * (1 - reach) - shift * 0.45
-      const toe = -0.42 * swing + i * foot.split + 0.046 * i * (1 - reach)
+      const toe = -0.39 * swing + i * foot.split + 0.046 * i * (1 - reach)
       const legHeight = 0.946 - stance - stepLift
       const length = Math.min(0.9459, Math.hypot(toe, legHeight, spread))
       const thigh = 0.441,

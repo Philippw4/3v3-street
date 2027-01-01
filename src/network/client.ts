@@ -1,4 +1,4 @@
-import { clamp, tuning } from '../config/game'
+import { clamp, tuning, defense } from '../config/game'
 import { roster } from '../game/characters/roster'
 import type { Frame } from '../match/game'
 import { neutral, type Action, type Input } from '../match/model'
@@ -318,7 +318,15 @@ export class Client {
               clamp((cmds[j + 1]?.stamp ?? now) - Math.max(stamp, now - 120), 0, 120) / 1000
             const v =
               ((dt * tuning.speed * roster[actor.index].stats[0]) / 100) *
-              (input.stance ? 0.5 : input.sprint && actor.energy > 0 ? tuning.sprint : 1)
+              (input.stance
+                ? actor.team !== frame.offense
+                  ? defense.speed
+                  : id === frame.owner
+                    ? 0.42
+                    : 0.65
+                : input.sprint && actor.energy > 0
+                  ? tuning.sprint
+                  : 1)
             x += input.x * v
             z += input.z * v
           }

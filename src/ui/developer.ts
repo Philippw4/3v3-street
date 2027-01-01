@@ -18,6 +18,23 @@ export function developer(
     /* local only */
   }
   let profile = localProfile(raw)
+  if (raw) {
+    // Migrate unchanged v0.2.0 defaults once, retaining custom sliders.
+    try {
+      if (!JSON.parse(raw).tempoVersion) {
+        const defaults = localProfile('').practice
+        for (const [key, value] of [
+          ['speed', 4.65],
+          ['sprint', 1.55],
+          ['response', 20],
+          ['braking', 30],
+        ] as const)
+          if (profile.practice[key] === value) profile.practice[key] = defaults[key]
+      }
+    } catch {
+      /* invalid profiles already use defaults */
+    }
+  }
   if (!raw) {
     // Migrate practice and rendering budgets, leaving the old camera profile intact.
     try {
@@ -62,7 +79,7 @@ export function developer(
       output.hidden = true
       status.textContent = ''
       try {
-        localStorage.setItem(storageKey, JSON.stringify(profile))
+        localStorage.setItem(storageKey, JSON.stringify({ ...profile, tempoVersion: 1 }))
       } catch {
         status.textContent = 'Nur für diese Sitzung'
       }

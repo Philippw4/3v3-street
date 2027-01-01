@@ -1,5 +1,5 @@
 import { combo, moves, styles, type Trick } from '../../config/dribbling'
-import { clamp, court, dt } from '../../config/game'
+import { clamp, court, dt, tempo } from '../../config/game'
 import type { Player } from '../characters/roster'
 import type { Controls } from './training'
 
@@ -65,7 +65,7 @@ export class Dribbling {
     const skill = (p.stats[1] - 70) / 30
     const chained = this.link > 0
     const duration =
-      spec.duration *
+      (spec.duration / tempo.move) *
       (1.24 - 0.31 * skill) *
       (chained ? 1 - 0.085 * skill : 1) *
       (p.position === 'SF' && kind === 'stepback' ? 0.9 : p.position === 'C' ? 1.06 : 1)

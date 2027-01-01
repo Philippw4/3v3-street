@@ -105,7 +105,7 @@ test('Nur ein Folgekommando nach Öffnung, kein Aktionsverlust bei Sprint', () =
   expect(g.state.stamina).toBe(93)
   tick(g, 65, sprint)
   expect(g.state.motion).toBe('Sprint')
-  expect(g.state.vx).toBeGreaterThan(6)
+  expect(g.state.vx).toBeCloseTo(5.66944, 4)
   g.reset()
   expect(g.dribble.last).toBeUndefined()
 })
@@ -239,5 +239,5 @@ test('Einzelzeiten im Training entsprechen den dokumentierten 120-Hz-Schritten',
     }
     return ticks
   })
-  expect(steps).toEqual([45, 42, 54, 54, 49, 68, 81, 57, 48, 56, 52, 46])
+  expect(steps).toEqual([53, 49, 63, 63, 57, 79, 95, 67, 56, 66, 61, 55])
 })

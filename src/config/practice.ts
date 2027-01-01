@@ -44,7 +44,7 @@ export const cameraFields: Fields<typeof broadcast> = {
 }
 export const playFields: Fields<typeof practiceDefaults> = {
   shotSpeed: ['Wurftempo ×', 0.7, 1.3, 0.01],
-  speed: ['Tempo · m/s', 4.2, 5, 0.05],
+  speed: ['Tempo · m/s', 3.2, 5, 0.01],
   response: ['Beschleunigung', 12, 32, 1],
   braking: ['Bremsen', 18, 40, 1],
   turn: ['Drehung · °/s', 360, 900, 20],

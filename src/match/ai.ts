@@ -11,20 +11,22 @@ export function seed(n: number) {
 }
 const rim = court.rim
 export const brains = [
-  { reaction: 0.39, error: 0.49, team: 0.4, risk: 0.09 },
-  { reaction: 0.25, error: 0.32, team: 0.68, risk: 0.14 },
-  { reaction: 0.165, error: 0.225, team: 0.86, risk: 0.19 },
-  { reaction: 0.11, error: 0.16, team: 0.96, risk: 0.22 },
+  { min: 0.7, max: 1.1, error: 0.66, team: 0.32, risk: 0.06, mistake: 0.36 },
+  { min: 0.45, max: 0.75, error: 0.43, team: 0.58, risk: 0.11, mistake: 0.21 },
+  { min: 0.25, max: 0.5, error: 0.29, team: 0.8, risk: 0.16, mistake: 0.12 },
+  { min: 0.15, max: 0.35, error: 0.21, team: 0.91, risk: 0.2, mistake: 0.065 },
 ]
-function steer(a: Actor, target: Point, run = false, stance = false) {
+export function reaction(level: number, random: number, urgent = false) {
+  const { min, max } = brains[level]
+  return min + (max - min) * random * (urgent ? 0.72 : 1)
+}
+function follow(a: Actor, target: Point, run = false, stance = false) {
   const d = dist(a.s, target)
   const k = d < 0.16 ? 0 : 1 / Math.max(0.63, d)
-  a.input = {
-    x: (target.x - a.s.x) * k,
-    z: (target.z - a.s.z) * k,
-    sprint: run && d > 1.35 && a.s.stamina > 16,
-    stance,
-  }
+  a.input.x = (target.x - a.s.x) * k
+  a.input.z = (target.z - a.s.z) * k
+  a.input.sprint = run && d > 1.35 && a.s.stamina > 16
+  a.input.stance = stance
 }
 function assignment(m: Match, a: Actor) {
   const guards = m.team(a.team),
@@ -63,7 +65,10 @@ function assignment(m: Match, a: Actor) {
 export function coach(m: Match) {
   const brain = brains[m.level]
   const memory = m.actors.map((a) => ({
-    when: 0,
+    when: reaction(m.level, m.random()),
+    goal: undefined as Point | undefined,
+    run: false,
+    stance: false,
     release: 0,
     nextMove: 0,
     side: a.id % 2 ? 1 : -1,
@@ -75,23 +80,34 @@ export function coach(m: Match) {
     const state = memory[a.id],
       now = game.time
     const { s, p, id } = a
+    if (a.wind || a.stun) return
+    if (a.charge >= 0) {
+      if (a.charge >= (state.release || p.release)) game.action(id, 'release')
+      return
+    }
+    if (state.when > now) {
+      if (state.goal) follow(a, state.goal, state.run, state.stance)
+      return
+    }
+    state.goal = undefined
+    const steer = (actor: Actor, target: Point, run = false, stance = false) => {
+      state.goal = { x: target.x, z: target.z }
+      state.run = run
+      state.stance = stance
+      follow(actor, target, run, stance)
+    }
     const act = (cmd: Parameters<Match['action']>[1], to?: number) => game.action(id, cmd, to)
     const gather = () => {
       a.input = neutral()
       state.release = p.release * (1 + (random() * 2 - 1) * brain.error)
       act('shoot')
     }
-    if (a.charge >= 0) {
-      if (a.charge >= (state.release || p.release)) act('release')
-      return
-    }
-    if (state.when > now || a.wind || a.stun) return
-    state.when = now + brain.reaction * (0.82 + 0.36 * random())
+    state.when = now + reaction(m.level, random(), game.clock < 3 || game.free)
     const b = game.carrier,
       d = dist(s),
       own = a.team === game.offense
     if (game.opening) {
-      if (game.elapsed > 0.58 + brain.reaction) gather()
+      if (game.elapsed > 0.58 + brain.min) gather()
       return
     }
     const mates = game.team(a.team).filter((c) => c !== a)
@@ -100,7 +116,7 @@ export function coach(m: Match) {
         if (game.pass.to === a) {
           steer(a, game.pass.end)
           if (game.pass.kind === 'Alley-Oop' && game.pass.duration - game.age < 0.33) act('tip')
-        } else if (!own) steer(a, game.pass.end, true)
+        } else if (!own && random() < brain.team) steer(a, game.ball, true)
         return
       }
       const ball = game.ball,
@@ -129,19 +145,23 @@ export function coach(m: Match) {
       const on = mark === b
       const gap = dist(s, mark.s),
         r = Math.max(0.2, dist(mark.s))
-      const lead = on ? 0.78 : Math.min(1.65, r * 0.45),
+      const misread = on && random() < brain.mistake
+      const lead = on ? (misread ? 1.32 : 0.8) : Math.min(1.65, r * 0.45),
         bias = on ? 0 : 0.16
       steer(
         a,
         {
           x: mark.s.x + ((rim.x - mark.s.x) * lead) / r + (b.s.x - mark.s.x) * bias,
-          z: mark.s.z * (1 - lead / r) + (b.s.z - mark.s.z) * bias,
+          z:
+            (misread ? state.side * (mark.g.dribble.active ? 1.15 : 0.58) : 0) +
+            mark.s.z * (1 - lead / r) +
+            (b.s.z - mark.s.z) * bias,
         },
         gap > 2.65,
         gap < 1.68,
       )
-      if (on && gap < 1.55) {
-        if ((b.charge > b.p.release * 0.45 || b.wind > 0) && random() < brain.team) act('jump')
+      if (on && !misread && gap < 1.55) {
+        if ((b.charge > b.p.release * 0.29 || b.wind > 0) && random() < brain.team) act('jump')
         else if (
           !a.steal &&
           dist(s, game.ball) < 0.98 &&
@@ -227,7 +247,7 @@ export function coach(m: Match) {
     if (
       remaining < 1.28 ||
       (remaining < 6 && random() < 0.26) ||
-      (game.possessionTime > 0.46 && d < 8.5 && shoot > 0.98)
+      (game.possessionTime > 0.72 && d < 8.5 && shoot > 0.98 && random() > brain.mistake)
     ) {
       gather()
       return
@@ -235,7 +255,7 @@ export function coach(m: Match) {
     if (now > state.until) {
       state.until = now + 0.78
       state.side = mark.s.z > s.z ? -1 : 1
-      if (random() < 0.18) state.side *= -1
+      if (random() < brain.mistake) state.side *= -1
     }
     const post = p.name === 'Tim' && d < 4 && mismatch
     const lane = mates.find((c) => c.input.stance)

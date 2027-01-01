@@ -96,3 +96,7 @@ Stabilen Stand gesichert, öffentlichen Test abgeschlossen, sieben Browserfälle
 ## 006 B · Client und Server
 
 Schlankere Geometrie, gemeinsame Markierungs- und Schattenebene, zwei Spielfeldlichter, wiederverwendete Projektionen, weniger DOM-Arbeit. Vordergrundsimulation holt bis zwei Sekunden nach. alpha-3 überträgt gerundete Positionen und echte Tickmessungen. Ein serialisierter Frame je Raum, individuelle Bestätigung, adaptive Interpolation, zeitabhängige Korrektur. Diagnose per F8 oder Doppeltipp auf den Spielstand, Performance und Kopieren. 143 bestehende Tests sowie drei neue Zeit- und Samplingtests grün, Typprüfung korrigiert und Build erfolgreich. Weiter mit C.
+
+## 006 C · Tempo und Verteidigung
+
+Zeitfenster, Tempo, manuelle Defense und Kontakt siehe AI_DESIGN und GAME_DESIGN. 24 vollständige Spiele. Zwei Erwartungen für alte Sprint- und Move-Zeiten an die neuen Werte angepasst und mit den vier neuen Balancingtests erneut geprüft (28/28). Weiter mit D.

@@ -334,7 +334,7 @@ wss.on('connection', (ws, req) => {
         room = {
           code,
           members: [],
-          settings: { size: 3, limit: 6, fill: true, level: 2 },
+          settings: { size: 3, limit: 6, fill: true, level: 1 },
           host: '',
           round: 0,
           touched: now,
