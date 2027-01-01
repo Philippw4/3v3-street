@@ -160,13 +160,19 @@ export function court(s: Shapes) {
       }
   })
   for (let j = 0; j < 3; j++) {
-    const fence = s.group(root, j === 0 ? [0, 0, 8.35] : [j === 1 ? -7.7 : 7.7, 0, 0])
-    fence.rotation.y = j === 0 ? 0 : j === 1 ? -Math.PI / 2 : Math.PI / 2
+    const fence = s.group(
+      root,
+      j === 0 ? [0, 0, 8.35] : [j === 1 ? 0 : 7.7, 0, j === 1 ? -8.35 : 0],
+    )
+    fence.rotation.y = j === 0 ? 0 : j === 1 ? Math.PI : Math.PI / 2
     s.plane(fence, [0, 1.8, 0], 17, 3.6, wire)
     for (let i = -8; i <= 8; i += 2) s.box(fence, [i, 1.8, 0], [0.062, 3.65, 0.062], steel)
     for (const y of [0.12, 2.25, 3.6]) s.box(fence, [0, y, 0], [17, 0.055, 0.062], steel)
   }
-  district(s, root, rnd)
+  const surroundings = s.group(root)
+  surroundings.rotation.y = Math.PI / 2
+  district(s, surroundings, rnd)
+  surroundings.computeWorldMatrix(true)
   for (const z of [-0.61, 0.61]) {
     s.bar(root, [5.6, 3.54, 0], [4.4, 3.09, z], 0.05, steel)
     s.box(root, [4.38, 3.35, z], [0.06, 1, 0.04], steel)

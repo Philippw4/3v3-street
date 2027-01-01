@@ -44,3 +44,13 @@ Nach Freigabe durch den Product Owner hat der [Pages-Lauf](https://github.com/Ph
 ## Veröffentlichung v0.1.3
 
 Nach gesonderter Freigabe durch den Product Owner hat der [Pages-Lauf](https://github.com/Philippw4/3v3-street/actions/runs/53052192952) den Build aus a96e020 mit Commit f0bb058 veröffentlicht. Alle 34 Dateien auf der öffentlichen Seite stimmen bytegenau mit dem geprüften Paket überein. Chromium und WebKit luden v0.1.3 und Havok. Nach dem Trainingsstart per Touch folgten Behind the Back, Stepback und ein Wurf nach 700 ms mit Philipp. Beide Browser zeigten einen perfekten Dreier und die Ballrückgabe ohne erfasste Lade- oder Seitenfehler. Der Praxistest auf dem iPhone bleibt offen. Kein Merge und keine Änderung an main.
+
+## Task 005 · Road to Online Alpha
+
+Ausgangsstand a6c1b27 mit vollständigen Quellen und gesondertem Pages-Build f0bb058. Kein offener PR. main fehlt weiterhin. Die Feature-Historie enthält die vollständige Ausgangsbasis. Keine Veröffentlichung oder Änderung an main.
+
+### v0.1.4 · Kamera, PWA und Dribbling
+
+Blick hinter dem Angriff, fest auf +X orientiert. Dynamische Tiefenbegrenzung für das Halbfeld und weitere Akteure. Drei Presets, lokales Kameraprofil unter training:4, installierbare App mit Vollbildalternative. Zwölf Moves aus Bewegung, Spielertyp, Hand, Raum und Energie. G oder Antippen wählt automatisch. Direkte Gesten und Tasten ergänzen das Training. Eine Vormerkung bleibt das Maximum. Erste Sichtkontrolle bei 844 × 390 ergab eine Überlagerung mit dem Brett. Daher wandert die Punktzahl nach links.
+
+Stand vor Sicherung ab a6c1b27. 97 Tests und anschließend die ergänzten Kamera- und Kontextfälle erfolgreich. Produktionsvorschau mit Touch und Reload in Chromium und WebKit geprüft. Nächster Schritt ist der gemeinsame regelbasierte Spielkern. Offen bleiben Team-KI, Netz und Geräteabnahme.

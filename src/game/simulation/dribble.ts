@@ -89,7 +89,16 @@ export class Dribbling {
       tz = Math.sin(rimAngle)
     const ix = n > 0.08 ? input.x / n : tx,
       iz = n > 0.08 ? input.z / n : tz
-    if (kind === 'stepback') {
+    if (kind === 'retreat') {
+      dx = -tx + 0.6 * ix
+      dz = -tz + 0.6 * iz
+    } else if (kind === 'sizeUp') {
+      dx *= 0.97
+      dz *= 0.97
+    } else if (kind === 'runningCross' || kind === 'inOut') {
+      dx = 0.78 * ix + 0.22 * dx
+      dz = 0.78 * iz + 0.22 * dz
+    } else if (kind === 'stepback') {
       dx = -tx - 0.22 * Math.sin(s.yaw) + 0.29 * ix
       dz = -tz - 0.22 * Math.cos(s.yaw) + 0.29 * iz
     } else if (kind === 'legs' || kind === 'hesitation') {
@@ -131,6 +140,9 @@ export class Dribbling {
     const delay = moves[a.kind].load
     const speed = (travel(t, delay) - travel(prev, delay)) / dt
     let arc = 0
+    if (a.kind === 'doubleCross')
+      arc = ((Math.sin(t * 2 * Math.PI) - Math.sin(prev * 2 * Math.PI)) * 0.25) / dt
+    if (a.kind === 'sizeUp') arc = ((Math.sin(t * Math.PI) - Math.sin(prev * Math.PI)) * 0.35) / dt
     if (a.kind === 'spin') {
       const delta = (smooth(t) - smooth(prev)) * 0.82 + 0.18 * (t - prev)
       this.spin = a.dir * 2 * Math.PI * delta
@@ -138,6 +150,8 @@ export class Dribbling {
     }
     this.vx = a.dx * speed - a.dz * arc
     this.vz = a.dz * speed + a.dx * arc
+    if (a.kind === 'doubleCross')
+      this.hand = t >= 0.25 && t < 0.75 ? (a.from === 1 ? -1 : 1) : a.from
     if (t >= 0.5 && moves[a.kind].swap) this.hand = a.from === 1 ? -1 : 1
   }
   finish(p: Player, s: Position, input: Controls, drain: number) {

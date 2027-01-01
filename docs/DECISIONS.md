@@ -60,3 +60,7 @@ Die bisherigen drei Profile erzwangen auch weit vom Korb eine gemeinsame Ansicht
 - Die Wischschwelle beträgt 5,7 % der kurzen Seite, mindestens 19 und höchstens 38 CSS-Pixel. Auf 390 Pixeln sind das 22,23 statt 25,35 Pixel. Zeitgrenzen, Abbruch, Einzelkommando, Kreis- und Richtungsprüfung bleiben erhalten.
 - Die Folge Hesitation, Crossover, Between the Legs, Behind the Back, Spin und Stepback kostet ohne Regenerationspause je nach Profil etwa 26,4 bis 35,8 von 100. Der Preis pro Move bleibt vorerst bestehen. Erst bei verfrühter Erschöpfung im Gerätetest einen niedrigeren lokalen Verbrauchsfaktor vergleichen. Die Spielbarkeit des zeitlich kürzeren Green-Fensters ist auf dem Gerät separat zu prüfen.
 - Keine neuen Bibliotheken oder Fremdassets. Die veränderte Himmelsgeometrie verwendet dieselbe eigene Textur. Die Wettkampfregeln und übrigen Spielmodi bleiben außerhalb dieses Auftrags.
+
+## Task 005 · Kamera und Eingabe
+
+Die Korbrichtung löst die seitliche Kamera ab. Welt +X ist vorwärts und −Z rechts. Auf dem Smartphone liegt der Korb oberhalb der Figur. Wettkämpfe berücksichtigen alle aktiven Spieler. Die drei Trainingsprofile sind frei anpassbar. Die bisherige Eingabe bleibt als zusätzliche Direktwahl im Training nutzbar. Vorgabe ist die einzelne Dribble-Taste mit Richtung über den Stick. Alle Gewichtungen in context.ts sind vorläufig. Der Shot Meter und die bestätigten Attribute aus v0.1.3 bleiben erhalten.

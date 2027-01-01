@@ -914,3 +914,44 @@ kbd:not(:first-child) {
     width: 132px;
   }
 }
+body {
+  height: 100dvh;
+}
+#full,
+#install button {
+  border: 1px solid #ffffff50;
+  padding: 0.5em 0.8em;
+  border-radius: 4px;
+  font-size: clamp(12px, 1.7vw, 16px);
+}
+#install {
+  width: min(420px, 85vw);
+  background: #151721;
+  color: white;
+  border: 1px solid #444;
+  border-top: 4px solid #ffd226;
+}
+#install::backdrop {
+  background: #000b;
+}
+#install button {
+  background: #ffd226;
+  color: #111;
+}
+.top .score {
+  left: clamp(147px, 21vw, 290px);
+  transform: none;
+  padding: 0.35em 0.8em;
+}
+.top .buttons {
+  margin-right: 0;
+}
+@media (max-width: 760px) {
+  .top .score {
+    left: 161px;
+    padding: 0.3em 0.55em;
+  }
+  .score small {
+    display: none;
+  }
+}

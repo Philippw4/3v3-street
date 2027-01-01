@@ -1,3 +1,4 @@
+import { chooseMove } from '../simulation/context'
 import { commands } from '../../config/dribbling'
 import { Stroke, type Gesture } from './gesture'
 import type { Training } from '../simulation/training'
@@ -71,6 +72,14 @@ export function controls(
     (e) => {
       if (!active()) return
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.code === 'KeyG') {
+        if (!e.repeat) {
+          advance()
+          const move = chooseMove(game, read(), yaw(), Math.random)
+          if (move) game.action(move, read())
+        }
+        return
+      }
       const binding = e.key.toLowerCase() === 'z' ? 'KeyZ' : e.code
       if (Object.hasOwn(commands, binding)) {
         e.preventDefault()
@@ -167,7 +176,11 @@ export function controls(
             }
             advance()
             const gesture = stroke.end(e.clientX, e.clientY, e.timeStamp)
-            if (gesture) command(gesture)
+            if (gesture?.kind === 'hesitation') {
+              const move = chooseMove(game, read(), yaw(), Math.random)
+              if (move) game.action(move, read())
+              else game.dribble.reject = 0.46
+            } else if (gesture) command(gesture)
             return
           }
           if (id !== move && id !== shoot && id !== sprint) return

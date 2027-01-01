@@ -4,6 +4,8 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 const types = {
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',

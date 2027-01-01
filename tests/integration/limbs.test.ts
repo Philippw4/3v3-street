@@ -38,6 +38,12 @@ test('Abstand der Ballmitte zu Bein- und Rumpf-Meshes während der Übergabe', (
             'spin',
             'hesitation',
             'stepback',
+            'doubleCross',
+            'sizeUp',
+            'inOut',
+            'sideHop',
+            'retreat',
+            'runningCross',
           ] as const) {
             g.reset()
             if (input.sprint) for (let i = 0; i < (input.x > 0 ? 36 : 55); i++) g.tick(input)
@@ -90,4 +96,4 @@ test('Abstand der Ballmitte zu Bein- und Rumpf-Meshes während der Übergabe', (
   } finally {
     engine.dispose()
   }
-}, 30000)
+}, 120000)

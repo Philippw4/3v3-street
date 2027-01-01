@@ -40,7 +40,7 @@ test('Nahmodus vergrößert die Figur auf dem Smartphone', () => {
   expect(heights[1]).toBeGreaterThan(heights[2] + 42)
   expect(heights[0]).toBeGreaterThan(240)
 })
-test.each(Object.values(presets))('Dribbling und Wurf bleiben seitlich bei $distance m', (p) => {
+test.each(Object.values(presets))('Dribbling und Wurf blicken zum Korb bei $distance m', (p) => {
   for (const aspect of [4 / 3, 16 / 9, 844 / 390, 2.4])
     for (const x of [-5.19, -3.35, 0, 3.925, 5.19])
       for (const z of [-7.19, 0, 7.19]) {
@@ -49,7 +49,8 @@ test.each(Object.values(presets))('Dribbling und Wurf bleiben seitlich bei $dist
           const f = framing({ player, anticipation }, aspect, p)
           expect(Object.values(f).every(Number.isFinite)).toBe(true)
           expect(f.yaw).toBeCloseTo((p.yaw * Math.PI) / 180)
-          expect(Math.abs(f.x)).toBeLessThan(7.7)
+          expect(f.x).toBeLessThan(x - 2)
+          expect(Math.abs(f.z)).toBeLessThan(8.35)
           for (const y of [0, 2.1]) {
             const [u, v] = project(x, y, z, f, aspect)
             expect(Math.max(Math.abs(u), Math.abs(v))).toBeLessThan(0.91)

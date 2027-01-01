@@ -1,3 +1,4 @@
+import { display } from './ui/display'
 import { moves } from './config/dribbling'
 import './ui/style.css'
 import { developer } from './ui/developer'
@@ -25,6 +26,7 @@ async function boot() {
   const { engine } = view
   const signalOwner = new AbortController(),
     { signal } = signalOwner
+  display(signal)
   const [hk] = await Promise.all([
     Havok({ locateFile: () => wasm }),
     document.fonts.load('italic 900 78px "Barlow Condensed"'),

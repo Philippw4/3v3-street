@@ -239,5 +239,5 @@ test('Einzelzeiten im Training entsprechen den dokumentierten 120-Hz-Schritten',
     }
     return ticks
   })
-  expect(steps).toEqual([45, 42, 54, 54, 49, 68])
+  expect(steps).toEqual([45, 42, 54, 54, 49, 68, 81, 57, 48, 56, 52, 46])
 })
