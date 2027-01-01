@@ -1,4 +1,5 @@
 import { cameraFields, playFields, localProfile, presets, quality } from '../config/practice'
+import type { Client } from '../network/client'
 import { dt } from '../config/game'
 import type { Training } from '../game/simulation/training'
 import type { createView } from '../rendering/view'
@@ -35,7 +36,7 @@ export function developer(
   const panel = el('lab')
   const report = el('report')
   const fields = el('fields')
-  const status = el('notice')
+  const status = el('labStatus')
   const output = el('export') as HTMLTextAreaElement
   const presetsList = el('presets') as HTMLSelectElement
   const qualityList = el('quality') as HTMLSelectElement
@@ -73,18 +74,33 @@ export function developer(
     reset()
   }
   selectBudget()
+  let network: Client | undefined,
+    characters = 1,
+    name = ''
   function text() {
+    const data = network?.diagnostics(performance.now())
+    const value = (n?: number, dec = 1) => (n === undefined ? 'n/v' : n.toFixed(dec))
     const sorted = [...series].sort((a, b) => a - b)
     const frame = series[(count + 599) % 600]
     const ms = (n?: number) => (n ? n.toFixed(1) + ' ms' : '–')
     return [
-      '3v3-street v0.2.0 · ' + game.player.name + ' · ' + profile.quality,
+      'v0.2.1 · ' +
+        (name || game.player.name) +
+        ' · ' +
+        profile.quality +
+        ' · ' +
+        characters +
+        ' aktiv',
       (frame ? (1000 / frame).toFixed(1) : '–') +
         ' FPS · Ø ' +
         (total ? ((count * 1000) / total).toFixed(1) : '–') +
         ' FPS',
       'Frame ' + ms(frame) + ' · p95 ' + ms(sorted[Math.ceil(0.95 * sorted.length) - 1]),
       draws + ' Draw Calls · ' + scene.getActiveMeshes().length + ' aktive Meshes',
+      'RTT ' + value(data?.rtt) + ' · Jitter ' + value(data?.jitter) + ' ms',
+      'Server ' + value(data?.hz) + ' Hz · ' + value(data?.ms, 3) + ' ms/Tick',
+      'Snapshots ' + value(data?.snap) + ' Hz · ' + (data?.issue ?? 'Lokal'),
+      'n/v = nicht verfügbar',
       'Render ' +
         engine.getRenderWidth() +
         ' × ' +
@@ -102,7 +118,10 @@ export function developer(
       'CPU, GPU und RAM nicht verfügbar',
     ].join('\n')
   }
-  function frame(now: number) {
+  function frame(now: number, active = 1, player = '', client?: Client) {
+    characters = active
+    name = player
+    network = client
     const current = engine._drawCalls.current
     draws = current >= previousDraws ? current - previousDraws : current
     previousDraws = current
@@ -118,7 +137,7 @@ export function developer(
       shown = now
       const summary = text()
       report.textContent = summary
-      overlay.textContent = summary.split('\n').slice(0, 6).join('\n')
+      overlay.textContent = summary.split('\n').slice(0, 8).join('\n')
     }
   }
   function render() {
@@ -229,12 +248,15 @@ export function developer(
     }
   }
   function toggle() {
-    if (el('hud').hidden) return
+    const match = !!el('hud').hidden
+    if (match && (el('arena').hidden || el('board').hidden)) return
+    if (match && panel.hidden) tabs.value = 'perf'
+    tabs.options[1].disabled = match
     panel.hidden = !panel.hidden
     if (!panel.hidden) render()
   }
   let previous = -Infinity
-  el('points').onclick = () => {
+  el('board').onclick = el('points').onclick = () => {
     const now = performance.now()
     if (now - previous < 550) {
       toggle()

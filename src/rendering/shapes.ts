@@ -4,7 +4,7 @@ import { CreateBox } from '@babylonjs/core/Meshes/Builders/boxBuilder'
 import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder'
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
 import { CreatePlane } from '@babylonjs/core/Meshes/Builders/planeBuilder'
-import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder'
+
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
@@ -102,7 +102,7 @@ export class Shapes {
   plane(g: TransformNode, at: XYZ, width: number, height: number, p: Paint) {
     return this.add(CreatePlane('print', { width, height }, this.scene), g, at, p)
   }
-  orb(g: TransformNode, at: XYZ, [diameterX, diameterY, diameterZ]: XYZ, p: Paint, segments = 6) {
+  orb(g: TransformNode, at: XYZ, [diameterX, diameterY, diameterZ]: XYZ, p: Paint, segments = 4) {
     return this.add(
       CreateSphere('orb', { diameterX, diameterY, diameterZ, segments }, this.scene),
       g,
@@ -117,7 +117,7 @@ export class Shapes {
     diameterTop: number,
     diameterBottom: number,
     p: Paint,
-    tessellation = 12,
+    tessellation = 10,
   ) {
     return this.add(
       CreateCylinder('taper', { height, diameterTop, diameterBottom, tessellation }, this.scene),
@@ -127,16 +127,37 @@ export class Shapes {
     )
   }
   ring(g: TransformNode, at: XYZ, diameter: number, thickness: number, p: Paint) {
-    return this.add(
-      CreateTorus(
-        'ring',
-        { diameter, thickness, tessellation: diameter > 0.4 ? 28 : 16 },
-        this.scene,
-      ),
-      g,
-      at,
-      p,
-    )
+    // Independent radial subdivisions keep thin seams and trim inexpensive.
+    const n = diameter > 0.4 ? 32 : 18,
+      sides = 5
+    const positions: number[] = [],
+      indices: number[] = [],
+      normals: number[] = []
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n,
+        c = Math.cos(a),
+        s = Math.sin(a)
+      for (let j = 0; j < sides; j++) {
+        const b = (j * 2 * Math.PI) / sides,
+          h = Math.cos(b),
+          v = Math.sin(b),
+          r = (diameter + thickness * h) / 2
+        positions.push(c * r, (v * thickness) / 2, s * r)
+        normals.push(c * h, v, s * h)
+        const k = i * sides + j,
+          l = i * sides + ((j + 1) % sides),
+          u = (k + sides) % (n * sides),
+          w = (l + sides) % (n * sides)
+        indices.push(k, u, l, l, u, w)
+      }
+    }
+    const data = new VertexData()
+    data.positions = positions
+    data.normals = normals
+    data.indices = indices
+    const m = new Mesh('ring', this.scene)
+    data.applyToMesh(m)
+    return this.add(m, g, at, p)
   }
   bar(g: TransformNode, a: XYZ, b: XYZ, d: number, p: Paint) {
     const v = new Vector3(...b).subtract(new Vector3(...a))

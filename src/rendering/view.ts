@@ -17,12 +17,13 @@ import type { Training } from '../game/simulation/training'
 import type { Player } from '../game/characters/roster'
 
 export function createView(canvas: HTMLCanvasElement) {
-  const engine = new Engine(canvas, true, {
+  const engine = new Engine(canvas, false, {
     alpha: true,
     stencil: false,
     preserveDrawingBuffer: false,
   })
   const scene = new Scene(engine)
+  scene.skipPointerMovePicking = true
   const camera = new FreeCamera('broadcast', new Vector3(0, 1, -5), scene)
   camera.minZ = 0.08
   camera.inputs.clear()
@@ -85,10 +86,13 @@ export function createView(canvas: HTMLCanvasElement) {
 
   const group = s.group()
   const hint = s.ring(group, [0, 0.04, 0], 0.85, 0.044, '#ffec99')
+  const players: Vector3[] = [],
+    projected: Vector3[] = []
+  const head = new Vector3()
   const squad: ReturnType<typeof avatar>[] = []
   function clearMatch() {
     for (const r of squad) r.root.dispose()
-    squad.length = 0
+    players.length = projected.length = squad.length = 0
     group.setEnabled(false)
     rig.root.setEnabled(true)
     shadow.setEnabled(true)
@@ -106,22 +110,38 @@ export function createView(canvas: HTMLCanvasElement) {
       for (const a of f.actors) {
         const r = avatar(s, roster[a.index])
         squad.push(r)
-        const circle = s.ring(r.root, [0, 0.028, 0], 1.13, 0.052, a.team ? '#ff5257' : '#35d9ff')
-        circle.isPickable = false
-        const sh = s.plane(r.root, [0.05, 0.011, 0.1], 1.65, 1.08, shadowMat)
+        players.push(new Vector3())
+        projected.push(new Vector3())
+        const color = a.team ? '#ff5257' : '#35d9ff'
+        const marker = s.ink('team' + a.team, 128, 128, (ctx) => {
+          const g = ctx.createRadialGradient(64, 64, 5, 64, 64, 64)
+          g.addColorStop(0, '#100d17bb')
+          g.addColorStop(1, '#100d1700')
+          ctx.fillStyle = g
+          ctx.fillRect(0, 0, 128, 128)
+          ctx.strokeStyle = color
+          ctx.lineWidth = 5
+          ctx.beginPath()
+          ctx.arc(64, 64, 47, 0, Math.PI * 2)
+          ctx.stroke()
+        })
+        marker.disableLighting = true
+        marker.emissiveColor = Color3.White()
+        marker.emissiveTexture = marker.diffuseTexture
+        const sh = s.plane(r.root, [0, 0.016, 0], 1.45, 1.45, marker)
         sh.rotation.x = Math.PI / 2
       }
     }
     now += delta
     const start = performance.now()
-    const players = f.actors.map((a) => {
+    for (const a of f.actors) {
       const r = squad[a.id],
         p = a.pose
       r.root.position.set(p.x, 0, p.z)
       r.root.rotation.y = p.yaw
       r.animate(p, a.walk, a.stride, a.brake, now, a.id !== f.owner)
-      return { x: p.x, y: 0, z: p.z }
-    })
+      players[a.id].set(p.x, 0, p.z)
+    }
     animationMs = performance.now() - start
     const local = players[id]
     const shot = follow.frame(
@@ -157,14 +177,18 @@ export function createView(canvas: HTMLCanvasElement) {
       engine._drawCalls.current >= counter
         ? engine._drawCalls.current - counter
         : engine._drawCalls.current
-    return players.map(({ x, z }) =>
-      Vector3.Project(
-        new Vector3(x, 2.18, z),
+    const vp = camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight)
+    for (let i = 0; i < players.length; i++) {
+      head.set(players[i].x, 2.18, players[i].z)
+      Vector3.ProjectToRef(
+        head,
         Matrix.IdentityReadOnly,
         scene.getTransformMatrix(),
-        camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight),
-      ),
-    )
+        vp,
+        projected[i],
+      )
+    }
+    return projected
   }
   function mode(play: boolean) {
     if (!play) clearMatch()
@@ -177,7 +201,8 @@ export function createView(canvas: HTMLCanvasElement) {
     scene.fogColor = new Color3(1, 0.72, 0.58)
     scene.fogStart = 19
     scene.fogEnd = 52
-    edge.intensity = play ? 0.58 : 1.26
+    edge.setEnabled(!play)
+    sky.intensity = play ? 1.09 : 0.92
     sun.intensity = play ? 0.71 : 1.04
     follow.reset()
     anticipation = 0
@@ -194,7 +219,7 @@ export function createView(canvas: HTMLCanvasElement) {
     if (!playing) {
       camera.fov = 0.41
       camera.position.set(0, 1.13, -6.27)
-      camera.setTarget(new Vector3(0, 0.965, 0))
+      camera.setTarget(target.set(0, 0.965, 0))
       root.position.set(0, 0, 0)
       root.rotation.y = -0.23
       rig.preview(now)

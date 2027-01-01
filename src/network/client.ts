@@ -31,6 +31,34 @@ export class Client {
   seq = 0
   last = 0
   rtt = 0
+  jitter?: number
+  snapHz?: number
+  metric?: { hz: number; ms: number; now: number }
+  private viewed = 0
+  private period = 0
+  private received = 0
+  private flush?: ReturnType<typeof setTimeout>
+  diagnostics(now: number) {
+    const age = now - (this.samples.at(-1)?.now ?? now)
+    const stat = this.metric && now - this.metric.now < 3000 ? this.metric : undefined
+    const issue = this.lost
+      ? 'Verbindung verloren'
+      : age > 250
+        ? 'Snapshots fehlen'
+        : this.rtt > 200
+          ? 'Hoher Ping'
+          : (this.jitter ?? 0) > 25
+            ? 'Unregelmäßige Pakete'
+            : 'Keine Auffälligkeit'
+    return {
+      rtt: this.rtt || undefined,
+      jitter: this.jitter,
+      hz: stat?.hz,
+      ms: stat?.ms,
+      snap: age > 1500 ? undefined : this.snapHz,
+      issue,
+    }
+  }
   held = -1
   retry = 0
   lost = 0
@@ -78,6 +106,10 @@ export class Client {
     }
   }
   reset() {
+    clearTimeout(this.flush)
+    this.flush = undefined
+    this.metric = this.snapHz = this.jitter = undefined
+    this.rtt = this.period = this.received = this.viewed = 0
     this.seq = this.last = this.dx = this.dz = 0
     this.pending = []
     this.samples = []
@@ -121,7 +153,10 @@ export class Client {
       const now = (this.seen = performance.now())
       switch (d.type) {
         case 'pong':
-          this.rtt = clamp(now - d.at, 0, 500)
+          this.rtt = Math.max(0, now - d.at)
+          break
+        case 'metrics':
+          this.metric = { hz: d.hz, ms: d.ms, now }
           break
         case 'session':
           this.session = { uid: d.uid, secret: d.secret, code: d.code }
@@ -150,7 +185,18 @@ export class Client {
         }
         case 'frame': {
           if (this.room?.round !== d.round) return
-          this.pending = this.pending.filter((p) => p.seq > d.ack)
+          while (this.pending.length && this.pending[0].seq <= d.ack) this.pending.shift()
+          const prior = this.samples.at(-1)
+          if (prior) {
+            const diff = Math.abs(now - prior.now - (d.frame.time - prior.frame.time) * 1000)
+            this.jitter = this.jitter === undefined ? diff : this.jitter + (diff - this.jitter) / 16
+          }
+          if (!this.period) this.period = now
+          else if (++this.received && now - this.period >= 1000) {
+            this.snapHz = (this.received * 1000) / (now - this.period)
+            this.received = 0
+            this.period = now
+          }
           const frame = decode(d.frame)
           this.samples.push({ now, frame })
           if (this.samples.length > 5) this.samples.shift()
@@ -191,28 +237,60 @@ export class Client {
       stamp - this.last < 33 &&
       (input.x || input.z) &&
       prev.sprint === input.sprint &&
-      prev.stance === input.stance
-    )
+      prev.stance === input.stance &&
+      (prev.x || prev.z)
+    ) {
+      this.flush ??= setTimeout(
+        () => {
+          this.flush = undefined
+          this.control(this.input)
+        },
+        Math.ceil(33 - stamp + this.last),
+      )
       return
+    }
+    clearTimeout(this.flush)
+    this.flush = undefined
     this.last = stamp
     const seq = ++this.seq
     this.pending.push({ input, stamp, seq })
     if (this.pending.length > 64) this.pending.shift()
     this.send({ type: 'input', ...input, seq, stamp, action, to, round: this.room.round })
   }
-  view(id: number) {
-    const now = performance.now(),
-      latest = this.samples.at(-1)
+  view(id: number, now = performance.now()) {
+    const latest = this.samples.at(-1)
     if (!latest) return
-    const target = now - 70
-    const a = this.samples.filter((s) => s.now <= target).at(-1) ?? this.samples[0]
-    const b = this.samples.find((s) => s.now > target) ?? latest
+    const smooth = 1 - Math.exp(-Math.max(0, now - (this.viewed || now - 16)) / 32)
+    this.viewed = now
+    const target = now - clamp(60 + (this.jitter ?? 5) * 2, 60, 130)
+    let index = this.samples.length - 1
+    while (index > 0 && this.samples[index].now > target) index--
+    const a = this.samples[index],
+      b = this.samples[index + 1] ?? latest
     const k = clamp((target - a.now) / Math.max(1, b.now - a.now), 0, 1)
-    const frame = structuredClone(latest.frame)
-    if (frame.phase !== a.frame.phase || frame.phase !== b.frame.phase) return frame
+    const src = latest.frame
+    const ball = { ...src.ball }
+    const frame = {
+      ...src,
+      ball,
+      actors: src.actors.map((actor) => ({
+        ...actor,
+        pose: { ...actor.pose, ball, foot: { ...actor.pose.foot } },
+      })),
+    }
+    if (
+      frame.phase !== a.frame.phase ||
+      frame.phase !== b.frame.phase ||
+      frame.owner !== a.frame.owner ||
+      frame.owner !== b.frame.owner
+    ) {
+      this.dx = this.dz = 0
+      return frame
+    }
     const blend = (x: number, y: number) => x + (y - x) * k
-    for (const axis of ['x', 'y', 'z'] as const)
-      frame.ball[axis] = blend(a.frame.ball[axis], b.frame.ball[axis])
+    if (frame.owner !== id)
+      for (const axis of ['x', 'y', 'z'] as const)
+        frame.ball[axis] = blend(a.frame.ball[axis], b.frame.ball[axis])
     for (const actor of frame.actors) {
       const i = actor.id,
         p = actor.pose
@@ -221,6 +299,10 @@ export class Client {
           to = b.frame.actors[i].pose
         for (const key of ['x', 'z', 'jump', 'reach', 'bx', 'by', 'bz', 'flex'] as const)
           p[key] = blend(from[key], to[key])
+        for (const key of ['sink', 'shift', 'split', 'spread', 'open', 'pivot'] as const)
+          p.foot[key] = blend(from.foot[key], to.foot[key])
+        actor.stride = blend(a.frame.actors[i].stride, b.frame.actors[i].stride)
+        actor.walk = blend(a.frame.actors[i].walk, b.frame.actors[i].walk)
         const angle = to.yaw - from.yaw
         p.yaw = from.yaw + k * Math.atan2(Math.sin(angle), Math.cos(angle))
       } else {
@@ -241,15 +323,16 @@ export class Client {
             z += input.z * v
           }
         }
-        this.dx += (x - this.dx) * 0.42
-        this.dz += (z - this.dz) * 0.42
+        this.dx += (x - this.dx) * smooth
+        this.dz += (z - this.dz) * smooth
+        const originalX = p.x,
+          originalZ = p.z
         p.x = clamp(p.x + this.dx, -5.19, 5.19)
         p.z = clamp(p.z + this.dz, -7.19, 7.19)
         if (actor.charge >= 0 && this.held >= 0) actor.charge = (now - this.held) / 1000
         if (frame.owner === id) {
-          if (a.frame.owner === id && b.frame.owner === id) frame.ball = { ...latest.frame.ball }
-          frame.ball.x += this.dx
-          frame.ball.z += this.dz
+          frame.ball.x += p.x - originalX
+          frame.ball.z += p.z - originalZ
         }
       }
     }

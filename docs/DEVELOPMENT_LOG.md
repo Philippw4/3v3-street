@@ -92,3 +92,7 @@ Der Product Owner hat main, kostenlosen Server, Merge und Pages freigegeben. Die
 ## 006 A · Messung
 
 Stabilen Stand gesichert, öffentlichen Test abgeschlossen, sieben Browserfälle und Render geprüft. Siehe PERFORMANCE.md. Weiter mit B, ohne Produktivänderung.
+
+## 006 B · Client und Server
+
+Schlankere Geometrie, gemeinsame Markierungs- und Schattenebene, zwei Spielfeldlichter, wiederverwendete Projektionen, weniger DOM-Arbeit. Vordergrundsimulation holt bis zwei Sekunden nach. alpha-3 überträgt gerundete Positionen und echte Tickmessungen. Ein serialisierter Frame je Raum, individuelle Bestätigung, adaptive Interpolation, zeitabhängige Korrektur. Diagnose per F8 oder Doppeltipp auf den Spielstand, Performance und Kopieren. 143 bestehende Tests sowie drei neue Zeit- und Samplingtests grün, Typprüfung korrigiert und Build erfolgreich. Weiter mit C.

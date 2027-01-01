@@ -178,7 +178,13 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
     layout = defaults()
     position()
   }
+  let context = ''
   function update(f?: Frame, id = 0) {
+    const signature = [edit, id, f?.phase, f?.owner, f?.target, f?.offense, f?.actors.length].join(
+      '/',
+    )
+    if (context === signature) return
+    context = signature
     const team = f?.actors[id].team
     const peers = f?.actors.filter((a) => a.team === team && a.id !== id) ?? []
     const has = !f || f.owner === id,

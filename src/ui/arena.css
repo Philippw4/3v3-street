@@ -154,6 +154,7 @@
   color: #ff8585;
 }
 #board {
+  pointer-events: auto;
   left: max(1.7vw, env(safe-area-inset-left));
   top: var(--top);
   padding: 0.5em 0.75em;

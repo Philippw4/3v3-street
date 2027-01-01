@@ -64,6 +64,9 @@ type Game = {
   clock: Clock
   last: number
   update: number
+  started: number
+  ticks: number
+  cost: number
   final: boolean
 }
 type Room = {
@@ -150,13 +153,26 @@ function start(r: Room) {
     ),
   )
   r.round++
-  r.game = { m, physics, clock: new Clock(), last: performance.now(), update: 0, final: false }
+  r.game = {
+    m,
+    physics,
+    clock: new Clock(2),
+    last: performance.now(),
+    update: 0,
+    started: performance.now(),
+    ticks: 0,
+    cost: 0,
+    final: false,
+  }
 }
 function transmit(r: Room, g: Game) {
-  const frame = encode(g.m.snapshot())
+  const frame = JSON.stringify(encode(g.m.snapshot()))
   for (const u of r.members)
-    if (u.ws && (g.m.phase === 'Ende' || u.ws.bufferedAmount < 64000))
-      send(u.ws, { type: 'frame', round: r.round, ack: u.seq, frame })
+    if (
+      u.ws?.readyState === WebSocket.OPEN &&
+      (g.m.phase === 'Ende' || u.ws.bufferedAmount < 64000)
+    )
+      u.ws.send(`{"type":"frame","round":${r.round},"ack":${u.seq},"frame":${frame}}`)
   g.final = g.m.phase === 'Ende'
 }
 function int(x: unknown, min: number, max: number): x is number {
@@ -414,8 +430,28 @@ setInterval(() => {
   for (const r of rooms.values()) {
     const g = r.game
     if (!g || g.final) continue
-    for (const u of r.members) if (u.online && now - u.at > 1500) g.m.actors[u.id].input = neutral()
-    g.clock.advance((now - g.last) / 1000, () => g.m.tick())
+    for (const u of r.members)
+      if (u.online && now - u.at > 1500) {
+        const current = g.m.actors[u.id].input
+        if (current.x || current.z || current.sprint || current.stance)
+          g.m.actors[u.id].input = neutral()
+      }
+    const start = performance.now()
+    g.clock.advance((now - g.last) / 1000, () => {
+      g.m.tick()
+      g.ticks++
+    })
+    g.cost += performance.now() - start
+    if (now - g.started >= 1000 && g.ticks) {
+      const metric = {
+        type: 'metrics',
+        hz: Math.round((g.ticks * 10000) / (now - g.started)) / 10,
+        ms: +(g.cost / g.ticks).toFixed(4),
+      }
+      for (const u of r.members) if (u.ws && u.ws.bufferedAmount < 64000) send(u.ws, metric)
+      g.started = now
+      g.cost = g.ticks = 0
+    }
     g.last = now
     if (now >= g.update || g.m.phase === 'Ende') {
       transmit(r, g)
@@ -423,7 +459,7 @@ setInterval(() => {
       if (g.update < now) g.update = now + 50
     }
   }
-}, 1000 / 60)
+}, 8)
 http.listen(Number(process.env.PORT ?? 8787), process.env.HOST ?? '0.0.0.0', () =>
   console.log('Streetball', version, 'ready'),
 )

@@ -38,7 +38,7 @@ async function boot() {
   ])
   const physics = new HavokBall(engine, hk)
   const game = new Training(roster[0], physics)
-  const clock = new Clock()
+  const clock = new Clock(2)
   let playing = false,
     last = performance.now(),
     frame = last,
@@ -136,6 +136,7 @@ async function boot() {
     signal,
     () => roster.indexOf(game.player),
     () => mode(false),
+    lab,
   )
   function draw() {
     if (document.hidden || innerWidth < innerHeight) return

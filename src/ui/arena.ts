@@ -23,8 +23,9 @@ export function arena(
   signal: AbortSignal,
   selected: () => number,
   home: () => void,
+  lab: ReturnType<typeof import('./developer').developer>,
 ) {
-  const clock = new Clock(),
+  const clock = new Clock(2),
     panel = el('panel') as HTMLDialogElement
   const area = el('arena'),
     keys = el('pad'),
@@ -170,6 +171,15 @@ export function arena(
     },
     { signal },
   )
+  for (const event of ['visibilitychange', 'resize'])
+    window.addEventListener(
+      event,
+      () => {
+        last = performance.now()
+        lab.pause()
+      },
+      { signal },
+    )
   function advance() {
     const now = performance.now()
     if (match && !document.hidden && innerWidth > innerHeight)
@@ -228,6 +238,7 @@ export function arena(
     leave()
   }
   function begin() {
+    lab.mode()
     panel.close()
     finished = false
     el('menu').hidden = el('art').hidden = true
@@ -317,11 +328,16 @@ export function arena(
   net.onFrame = (f) => {
     if (online && !finished) syncControls(f)
   }
+  function write(key: string, text: string) {
+    const node = el(key)
+    if (node.textContent !== text) node.textContent = text
+  }
   function render(f: Frame, dt: number) {
     const me = f.actors[id],
       p = roster[me.index],
       owner = f.actors[f.owner]
     const pos = view.match(f, id, dt)
+    lab.frame(performance.now(), f.actors.length, p.name, online ? net : undefined)
     if (!el('frames').hidden) {
       el('frames').textContent = Math.round(view.engine.getFps()) + ' FPS'
       area.dataset.draws = String(view.drawCalls())
@@ -352,9 +368,9 @@ export function arena(
         (a.call ? ' !' : '')
       if (tag.textContent !== label) tag.textContent = label
     }
-    el('teams').textContent = 'A ' + f.score[0] + ' – ' + f.score[1] + ' B'
-    el('timer').textContent = f.phase === 'Live' ? String(Math.ceil(f.clock)) : '–'
-    el('myName').textContent = team + ' · ' + p.name + '  /  Ball ' + (f.offense ? 'B' : 'A')
+    write('teams', 'A ' + f.score[0] + ' – ' + f.score[1] + ' B')
+    write('timer', f.phase === 'Live' ? String(Math.ceil(f.clock)) : '–')
+    write('myName', team + ' · ' + p.name + '  /  Ball ' + (f.offense ? 'B' : 'A'))
     ;(el('power').firstElementChild as HTMLElement).style.width = me.energy + '%'
     const guidance =
       f.phase === 'Live'
@@ -362,7 +378,7 @@ export function arena(
           ? 'Clear · Hinter die Dreierlinie'
           : ''
         : f.phase + (owner ? ' · ' + (owner.id === id ? 'Du' : names[owner.index]) : '')
-    el('notice').textContent = [guidance, f.message].filter(Boolean).join('  ·  ')
+    write('notice', [guidance, f.message].filter(Boolean).join('  ·  '))
     gauge.hidden = me.charge < 0
     if (!gauge.hidden) {
       gauge.style.left =

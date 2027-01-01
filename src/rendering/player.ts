@@ -9,7 +9,7 @@ const black = '#12131a',
 export function basketball(s: Shapes) {
   const ball = s.group()
   const d = tuning.radius * 2
-  s.orb(ball, [0, 0, 0], [d, d, d], '#f36616', 18)
+  s.orb(ball, [0, 0, 0], [d, d, d], '#f36616', 12)
   const rubber = '#301b17'
   s.ring(ball, [0, 0, 0], d, 0.005, rubber)
   s.ring(ball, [0, 0, 0], d, 0.005, rubber).rotation.z = Math.PI / 2

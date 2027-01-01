@@ -50,7 +50,7 @@ async function room(rtt) {
       recv = 0
     const sent = new Map()
     const send = (type, d = {}) => {
-      if (ws.readyState === 1) ws.send(JSON.stringify({ version: 'alpha-2', type, ...d }))
+      if (ws.readyState === 1) ws.send(JSON.stringify({ version: 'alpha-3', type, ...d }))
     }
     const delay = () => (rtt < 0 ? 15 + Math.random() * 100 : rtt / 2)
     const input = (action, x = 0, to) => {
