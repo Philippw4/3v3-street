@@ -1,4 +1,4 @@
-import { court, clamp } from '../config/game'
+import { court, clamp, type V } from '../config/game'
 import { roster } from '../game/characters/roster'
 import type { BallPhysics } from '../game/physics/ball'
 import { Training } from '../game/simulation/training'
@@ -95,10 +95,12 @@ export class Actor {
   steal = 0
   stun = 0
   call = 0
+  catchPoint?: V
   catchTime = 0
   passTime = 0
   follow = 0
   tip = 0
+  quick?: number
   queuedShot = false
   finish = ''
   wind = 0
@@ -130,6 +132,8 @@ export class Actor {
     this.s.stamina = Math.max(0, this.s.stamina - this.p.drain * cost)
   }
   reset() {
+    this.catchPoint = undefined
+    this.quick = undefined
     this.g.cancel()
     this.g.dribble.active = this.g.dribble.last = undefined
     this.g.dribble.hand = this.p.hand
@@ -179,6 +183,19 @@ export class Actor {
         f.bx = 0
         f.bz = this.passTime || this.steal > 0.95 ? -0.64 : -0.37
       }
+    }
+    // Keep the ball at the physical contact point, then guide it into the hand.
+    if (held && this.catchPoint && this.catchTime > 0) {
+      const u = clamp(this.catchTime / 0.2, 0, 1)
+      const w = u * u * (3 - 2 * u)
+      for (const axis of ['x', 'y', 'z'] as const)
+        f.ball[axis] += (this.catchPoint[axis] - f.ball[axis]) * w
+      const x = f.ball.x - f.x,
+        z = f.ball.z - f.z
+      f.bx = Math.cos(f.yaw) * x - Math.sin(f.yaw) * z
+      f.bz = Math.sin(f.yaw) * x + Math.cos(f.yaw) * z
+      f.by = f.ball.y
+      f.reach = Math.max(f.reach, 0.85 * w)
     }
     return f
   }

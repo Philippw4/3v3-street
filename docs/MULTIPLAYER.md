@@ -1,0 +1,13 @@
+# Private Spiele und gemeinsamer iPhone-Test
+
+Die öffentliche v0.1.3 enthält dieses Menü noch nicht. Für die Abnahme zuerst einen freigegebenen HTTPS-Build mit einem erreichbaren WSS-Dienst verbinden. Siehe DEPLOYMENT.md. Beide Geräte müssen dieselbe Version verwenden.
+
+1. In Safari auf zwei Geräten öffnen. Version prüfen, iOS-Versionen und Netze notieren. Für einen echten Internettest ein Gerät im WLAN und eines über Mobilfunk verwenden. Beide quer halten. Optional über Teilen zum Home-Bildschirm hinzufügen und die installierte App starten.
+2. Gerät A wählt **Online spielen**, gibt einen Gastnamen ein und erstellt eine Lobby. Modus 3v3, Schwierigkeit Schwer oder Profi, freie Plätze mit KI füllen. Für ein geschlossenes Zweierspiel Menschen bis auf 2 begrenzen. Den achtstelligen Code weitergeben oder Link kopieren.
+3. Gerät B öffnet den Link oder trägt den Code im Online-Menü ein. Gastnamen wählen und beitreten. Beide in Team A, beispielsweise Philipp und Wolfgang. Der Stern markiert den Host. Er kann weitere Gäste über den Doppelpfeil verschieben. Dasselbe Profil kann pro Team nur einmal gewählt werden. Beide bestätigen **Bereit**. Nach Änderungen erneut bestätigen. Host startet.
+4. Beim Auswerfen führt nur die markierte Figur den Wurf aus. Gehaltene Taste im grünen Bereich lösen. Nach dem ersten Treffer beginnt Check Ball bei 0 zu 0. Cyan ist A, Rot ist B. Der gelbe Bodenring markiert die eigene Figur. Sie bleibt bis Spielende fest. Pass 1 oder 2 entspricht der Nummer am jeweiligen Mitspieler. Siehe CONTROLS.md.
+5. Gegenseitig passen, beim KI-Mitspieler anfordern und einen Screen testen. Erst A, dann B bewegen und die Sicht auf beiden Geräten vergleichen. Treffer, Shotclock, Clear und Einwürfe vergleichen. Bei Bedarf die Tasten vor einer Partie über Layout anpassen.
+6. Gerät B kurz vom Netz trennen. Bis zur serverseitigen Erkennung kann die Figur kurz stehen bleiben. Danach übernimmt die KI. Innerhalb von 90 Sekunden zurückkehren, Tab beibehalten, ggf. neu laden. Dieselbe Figur muss mit fortgeschrittenem Spielstand wieder steuerbar sein. Bei App-Wechsel kann iOS die Seite beenden. Ohne Tab-Speicher ist die Rückkehr nicht garantiert. „Verlassen“ gibt den Platz endgültig ab.
+7. Regulär bis 21 spielen. Ergebnisse und MVP vergleichen. Revanche bringt alle zurück zur Lobby. Teams und Schwierigkeit prüfen, erneut bereit melden und starten. Punkte, Ausdauer, Statistik und Besitz müssen frisch sein. Danach mit 1v1 und 2v2 wiederholen.
+
+Bei Fehlern Version, Gerätemodell, Netzwerk, sichtbare Phase, Uhr, Ergebnis und Schritte festhalten. Keine Sitzungsdaten oder gespeicherten Tokens teilen. Die Freigabe erfordert zwei menschliche Spieler.

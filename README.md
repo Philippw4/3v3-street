@@ -1,10 +1,14 @@
-# Streetball 3v3 · v0.1.4 · Entwicklung
+# Streetball 3v3 · v0.2.0 · Online-Alpha
 
-**Freies Training auf Urban Street** mit sechs Dribbling-Moves, frei verkettbaren Aktionen und drei niedrigen Seitenkameras. Kader und Spielregeln bleiben erhalten.
+Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private Online-Lobbys für 1v1, 2v2 und 3v3. Die Kamera blickt von hinter dem Angriff zum Korb. Die Alpha ist ein Entwicklungsstand auf dem Feature-Branch. Für Internetspiele benötigt sie ein freigegebenes Backend.
+
+**Gegen KI** öffnet Modus, Stufe und Figur. **Online spielen** öffnet Gastzugang, Code und Lobby. **Layout** bearbeitet die Match-Tasten. Eine Figur pro Person, cyanfarbenes Team A, rotes Team B und gelber eigener Bodenring. Spiele bis 21 Punkte mit 14 Sekunden Shotclock.
+
+[Gemeinsamer iPhone-Test](docs/MULTIPLAYER.md) · [Match-Steuerung](docs/CONTROLS.md) · [KI](docs/AI_DESIGN.md) · [Protokoll](docs/NETWORK_PROTOCOL.md) · [Hosting](docs/HOSTING.md)
 
 Öffentliche Testversion v0.1.3 unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
 
-## Erste Runde
+## Erste Trainingsrunde
 
 1. Im Querformat öffnen. Einen Spieler antippen und **Training starten** wählen. Optional vorher FPS einschalten.
 2. Links aufsetzen und ziehen. Rechts **Sprint** halten. Mit **Wurf** aufladen und loslassen, sobald die weiße Markierung im grünen Bereich liegt.
@@ -19,7 +23,7 @@ Stick ausrichten und **Dribble** antippen oder G drücken. Die Auswahl berücksi
 
 | Move             | Touch                             | Tastatur |
 | ---------------- | --------------------------------- | -------- |
-| Hesitation       | automatisch im Stand              | F        |
+| Hesitation       | kontextabhängig im Stand          | F        |
 | Crossover        | links oder rechts                 | Q oder E |
 | Between the Legs | nach oben                         | R        |
 | Behind the Back  | diagonal nach links oder rechts   | Z oder C |
@@ -48,7 +52,7 @@ npm ci
 npm run dev
 ```
 
-Der Dev-Server verwendet Port 3000 und den Pfad `/3v3-street/`. Für die Produktion `npm run build`, danach optional `npm run preview`. Nur dist wird ausgeliefert. TypeScript, Babylon.js, Havok und Vite laufen ohne externen Spielserver. Die mitgelieferten Barlow-Schriften stehen unter SIL OFL. Die übrigen Laufzeitlizenzen erzeugt Vite unter assets/licenses.md.
+Der Dev-Server verwendet Port 3000 und den Pfad `/3v3-street/`. Für die Produktion `npm run build`, danach optional `npm run preview`. Nur dist wird ausgeliefert. Training und lokale Spiele benötigen keinen Spielserver. Online in der Cloud mit `npm run build:server` und `npm start` in einem zweiten Terminal. Das statische Frontend separat bauen. Die mitgelieferten Barlow-Schriften stehen unter SIL OFL. Die übrigen Laufzeitlizenzen erzeugt Vite unter assets/licenses.md.
 
 ## Dokumentation
 

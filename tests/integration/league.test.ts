@@ -29,7 +29,20 @@ for (const n of [1, 2, 3])
       test(
         'KI ' + n + 'v' + n + ' Stufe ' + level + ' Seed ' + k,
         () => {
-          const m = coach(new Match(physics, n, lineups(n, [[], []]), level, seed(k)))
+          let physicsMs = 0,
+            stepsInFlight = 0
+          const measured = {
+            clear: () => physics.clear(),
+            launch: physics.launch.bind(physics),
+            step: () => {
+              const then = performance.now()
+              const pos = physics.step()
+              physicsMs += performance.now() - then
+              stepsInFlight++
+              return pos
+            },
+          }
+          const m = coach(new Match(measured, n, lineups(n, [[], []]), level, seed(k)))
           let ai = 0,
             steps = 0,
             hk = 0
@@ -57,6 +70,9 @@ for (const n of [1, 2, 3])
             seconds: m.time,
             moves: m.moves,
             possessions: m.possessions.length,
+            possessionSeconds: m.possessions.reduce((sum, t) => sum + t, 0),
+            physicsMs,
+            stepsInFlight,
             stats: m.actors.map((a) => ({ name: a.p.name, ...a.stat })),
             ai,
             steps,

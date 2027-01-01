@@ -13,3 +13,7 @@ Ein einzelner [Render Free Web Service](https://render.com/docs/free) in [Frankf
 ## Grenzen
 
 Bei etwa 17,5 kB/s reiner Nutzlast je Client ergeben zwei Gäste etwa 126 MB pro Stunde vor Transport-Overhead. Bei 5 GB wären rechnerisch knapp 40 Stunden zu zweit möglich, wenn kein anderer Verbrauch anfällt. Dies ist eine Obergrenze für den gemessenen Verkehr und kein Tarifversprechen. Sechs gleichzeitige Räume auf der Cloud-Testmaschine erlauben keine Aussage über geteilte Gratis-CPUs. Zunächst einen Raum mit zwei Geräten testen. Keiner der beiden Tarife ist als dauerhaft latenzstabiler Betrieb belegt. Keine horizontale Skalierung mit In-Memory-Räumen.
+
+## Bereitstellung
+
+Das [Blueprint-Format](https://render.com/docs/blueprint-spec) in [render.yaml](../render.yaml) ist gegen das offizielle [Schema](https://render.com/schema/render.yaml.json) geprüft. Ein einzelner Free-Webdienst in Frankfurt bezieht den Branch über [GitHub](https://render.com/docs/github). [Node](https://render.com/docs/node-version) wird über .nvmrc auf 24.22.3 festgelegt. Der Anbieter setzt PORT. Der Server benötigt kein GPU-Gerät. Babylon NullEngine und das aus node_modules geladene Havok-WASM liefen unter Linux mit Node 24. Havok, Speicherdruck und WSS hinter dem tatsächlichen Render-Proxy sind erst nach Einrichtung nachweisbar. Ein Konto mit bereits hinterlegtem Zahlungsmittel birgt bei Mehrverbrauch ein Kostenrisiko. Ohne verifizierten Kostenschutz keine Einrichtung.

@@ -67,3 +67,5 @@ Vorläufige Entscheidungen in model.ts und game.ts
 - Clear nach defensiver Kontrolle eines Ringabprallers einschließlich geblockter Würfe mit Ringkontakt. Reines Brett zählt vorläufig wie Airball. Dieselbe Positionsgrenze wie beim Dreier, gemessen am Mittelpunkt. Offensivrebounds setzen auf 14 zurück.
 - Druck verändert beim Sprungwurf nur die grüne Zone. Separat kann die Hand beim Sprung den Ball ablenken. Nähe zur Ring- bzw. Brettgeometrie approximiert den Kontakt für Clear. Der physische Flug selbst nutzt Havok. Pässe folgen abfangbaren Kurven. Freie und fehlgeleitete Bälle gehen an Havok über.
 - MVP vorläufig nach Punkten plus doppelte Assists, Steals und Blocks plus Rebounds abzüglich doppelter Turnovers, Fouls und halber Fehlwürfe. Assist binnen vier Sekunden.
+
+Vorläufige Entscheidungen bis zur Bestätigung durch den Product Owner stehen zusammen in `rules` in [src/match/model.ts](../src/match/model.ts). `target = 21` und `margin = 1` genügen für den Sieg. `boardClear = false` schließt die Clear-Pflicht bei ausschließlichem Brettkontakt aus. Server und lokales Spiel verwenden dieselben Werte.

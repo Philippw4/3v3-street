@@ -93,8 +93,10 @@ export function createView(canvas: HTMLCanvasElement) {
     rig.root.setEnabled(true)
     shadow.setEnabled(true)
   }
-  let animationMs = 0
+  let animationMs = 0,
+    drawCalls = 0
   function match(f: Frame, id: number, delta: number) {
+    const counter = engine._drawCalls.current
     const me = f.actors[id]
     if (!squad.length) {
       mode(true)
@@ -151,6 +153,10 @@ export function createView(canvas: HTMLCanvasElement) {
     ballShadow.position.set(f.ball.x, 0.019, f.ball.z)
     ballShadow.visibility = 0.78
     scene.render()
+    drawCalls =
+      engine._drawCalls.current >= counter
+        ? engine._drawCalls.current - counter
+        : engine._drawCalls.current
     return players.map(({ x, z }) =>
       Vector3.Project(
         new Vector3(x, 2.18, z),
@@ -277,6 +283,7 @@ export function createView(canvas: HTMLCanvasElement) {
     settings,
     match,
     animation: () => animationMs,
+    drawCalls: () => drawCalls,
     clearScore: () => clearScore,
     yaw: () => (settings.yaw * Math.PI) / 180,
     scene,

@@ -9,7 +9,7 @@ import { Clock } from '../src/core/clock'
 import { clamp } from '../src/config/game'
 import { Match } from '../src/match/game'
 import { actions, lineups, neutral, type Slot } from '../src/match/model'
-import { coach } from '../src/match/ai'
+import { coach, seed } from '../src/match/ai'
 import { encode, limits, version, type Settings, type Guest } from '../src/network/protocol'
 
 const hk = await Havok({
@@ -110,6 +110,8 @@ function drop(r: Room, u: User, permanent = false) {
   u.expiry = Date.now() + limits.grace
   if (r.game) {
     const a = r.game.m.actors[u.id]
+    a.quick = undefined
+    if (r.game.m.pass?.to === a) r.game.m.pass.next = undefined
     a.slot.bot = true
     a.input = neutral()
   }
@@ -138,14 +140,22 @@ function start(r: Room) {
   }
   const slots = lineups(size, teams)
   const physics = new HavokBall(engine, hk)
-  const m = coach(new Match(physics, size, slots, level))
+  const m = coach(
+    new Match(
+      physics,
+      size,
+      slots,
+      level,
+      process.env.NODE_ENV === 'test' ? seed(47) : Math.random,
+    ),
+  )
   r.round++
   r.game = { m, physics, clock: new Clock(), last: performance.now(), update: 0, final: false }
 }
 function transmit(r: Room, g: Game) {
   const frame = encode(g.m.snapshot())
   for (const u of r.members)
-    if (u.ws && u.ws.bufferedAmount < 64000)
+    if (u.ws && (g.m.phase === 'Ende' || u.ws.bufferedAmount < 64000))
       send(u.ws, { type: 'frame', round: r.round, ack: u.seq, frame })
   g.final = g.m.phase === 'Ende'
 }

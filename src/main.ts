@@ -28,8 +28,12 @@ async function boot() {
   const signalOwner = new AbortController(),
     { signal } = signalOwner
   display(signal)
+  performance.mark('physics-start')
   const [hk] = await Promise.all([
-    Havok({ locateFile: () => wasm }),
+    Havok({ locateFile: () => wasm }).then((api) => {
+      performance.measure('havok-init', 'physics-start')
+      return api
+    }),
     document.fonts.load('italic 900 78px "Barlow Condensed"'),
   ])
   const physics = new HavokBall(engine, hk)

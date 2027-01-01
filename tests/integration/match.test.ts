@@ -171,3 +171,120 @@ test('Offensivrebound gibt 14 s, kein Clear. Block nur bei Handkontakt', () => {
   expect(a.stat.blocks).toBe(1)
   expect(m.free).toBe(true)
 })
+test('Kein Clear nach Tip-in, Oop nur mit manueller Flugaktion', () => {
+  for (const manual of [false, true]) {
+    const m = setup(2),
+      a = m.actors[1]
+    Object.assign(a.s, { x: 2.86, z: 0.2 })
+    m.random = () => 0.5
+    m.action(0, 'pass', 1)
+    expect(m.pass?.kind).toBe('Alley-Oop')
+    const count = Math.ceil(m.pass!.duration * 120)
+    run(m, count - 29)
+    if (manual) m.action(1, 'tip')
+    run(m, 31)
+    if (manual) {
+      expect(a.finish).toBe('Alley-Oop')
+      expect(a.charge).toBe(-1)
+    } else expect(a.finish).toBe('')
+  }
+  const m = setup(2)
+  green(m)
+  const a = m.actors[1]
+  Object.assign(a.s, { x: 3, z: 0 })
+  m.ring = true
+  m.action(1, 'tip')
+  m.ball = { x: 3, y: 1.75, z: 0 }
+  physics.launch(m.ball, { x: 0, y: -1, z: 0 })
+  m.age = 0.8
+  m.flight()
+  expect(a.finish).toBe('Tip-in')
+  expect(m.clear).toBe(false)
+})
+test('Stehender Screen ist legal, misslungener Steal kostet Ausdauer und bremst', () => {
+  const m = setup(2),
+    [, a, b] = m.actors
+  a.input.stance = true
+  Object.assign(a.s, { x: b.s.x + 0.32, z: b.s.z })
+  m.contact()
+  expect(m.live).toBe(true)
+  expect(a.stat.fouls).toBe(0)
+  m.random = () => 0.999
+  m.action(b.id, 'steal')
+  expect(b.stun).toBeGreaterThan(0)
+  const energy = b.s.stamina
+  expect(energy).toBeLessThan(100)
+  run(m, 40)
+  const remaining = b.steal
+  m.action(b.id, 'steal')
+  expect(b.steal).toBe(remaining)
+})
+test('Druck verkleinert nur die grüne Zone, kontrollierter Pass wird abgefangen', () => {
+  const m = setup(2),
+    [a, , b] = m.actors
+  const green = m.green(a)
+  Object.assign(b.s, { x: a.s.x + 0.73, z: a.s.z })
+  b.input.stance = true
+  expect(m.green(a)).toBeLessThan(green)
+  m.action(0, 'pass', 1)
+  const p = m.pass!
+  m.age = p.duration * 0.21
+  Object.assign(b.s, {
+    x: p.start.x + 0.21 * (p.end.x - p.start.x),
+    z: p.start.z + 0.21 * (p.end.z - p.start.z),
+  })
+  m.advancePass(p)
+  expect(m.owner).toBe(b.id)
+  expect(b.stat.steals).toBe(1)
+  expect(a.stat.turnovers).toBe(1)
+})
+test('Direkter Rückpass nur auf Anforderung und nach kontrollierter Annahme', () => {
+  for (const cancel of [true, false]) {
+    const m = setup(3)
+    m.actors[0].slot.bot = m.actors[1].slot.bot = false
+    m.random = () => 0.5
+    m.action(0, 'pass', 1)
+    m.action(1, 'pass', 0)
+    if (cancel) m.action(1, 'cancel')
+    expect(m.pass?.to.id).toBe(1)
+    for (let i = 0; i < 80 && m.owner < 0; i++) m.tick()
+    expect(m.owner).toBe(1)
+    run(m, 16)
+    if (cancel) {
+      expect(m.owner).toBe(1)
+      expect(m.actors[1].stat.passes).toBe(0)
+    } else {
+      expect(m.pass?.to.id).toBe(0)
+      run(m, 60)
+      expect(m.owner).toBe(0)
+      expect(m.actors[1].stat.passes).toBe(1)
+    }
+  }
+})
+test('Doppelpass hat pro Schritt einen Ball und zwei durchgehende Übergaben', () => {
+  const m = setup(3)
+  m.random = () => 0.5
+  for (const a of m.actors) a.slot.bot = false
+  for (const from of [0, 1]) {
+    const to = 1 - from
+    expect(m.owner).toBe(from)
+    const before = m.actors.map((a) => a.stat.passes)
+    m.action(from, 'pass', to)
+    for (let tick = 0; tick < 100; tick++) {
+      const pos = m.ball
+      expect(m.owner).toBe(-1)
+      expect(m.pass?.to.id).toBe(to)
+      m.tick()
+      expect(Math.hypot(m.ball.x - pos.x, m.ball.z - pos.z, m.ball.y - pos.y)).toBeLessThan(0.32)
+      if (m.owner >= 0) break
+    }
+    expect(m.owner).toBe(to)
+    expect(m.pass).toBeUndefined()
+    expect(m.actors[to].pose(true).ball).toEqual(m.ball)
+    before[from]++
+    expect(m.snapshot().passes).toEqual(before)
+    run(m, 12)
+  }
+  for (const a of m.actors)
+    expect(a.stat.steals + a.stat.turnovers + a.stat.assists + a.stat.points).toBe(0)
+})

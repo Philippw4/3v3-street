@@ -1,8 +1,8 @@
-# Architektur v0.1.3
+# Architektur v0.2.0
 
-## Laufzeit
+## Laufzeit und freies Training
 
-Vite baut eine Seite mit lokalen ES-Modulen, Webfonts und einer per URL-Import gebündelten Havok-WASM-Datei. Anwendung und Shader laufen unter dem Repository-Pfad. Keine Anmeldung, Netzwerksimulation, Cloud-Speicherung oder externen Laufzeitdienste. Ein Reload beginnt in der Auswahl.
+Vite baut eine Seite mit lokalen ES-Modulen, Webfonts und einer per URL-Import gebündelten Havok-WASM-Datei. Anwendung und Shader laufen unter dem Repository-Pfad. Training und lokale Spiele funktionieren ohne Server. Die Online-Option verwendet einen getrennten WSS-Dienst. Ein Reload versucht zunächst eine gespeicherte Gastsitzung fortzusetzen.
 
 | Bereich               | Verantwortung                                                       |
 | --------------------- | ------------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Die lokale Funktion `shotTime` teilt die persönliche Zielzeit durch `shotSpeed`
 
 ## Darstellung und Lebenszyklus
 
-Die FreeCamera liest Spieler, Korb, optional den freien Ball und später weitere Aktionspunkte aus dem Fokus in `rendering/camera.ts`. Seitliche Projektion, Bildschutz, begrenzte Nachführung und Sichtfeld laufen unabhängig von den Regeln. Kamera A startet vorläufig mit Balanced. Beim Dribbeln gelten Höhe, Blickrichtung, Zielversatz und Abstand geteilt durch den begrenzten Zoom direkt. Der seitliche Schutz hält die Kamera zwischen Zaun und Korbständer. Beim Aufladen interpoliert die Kamera zum gemeinsamen Ausschnitt für Füße und Ring. Die Winkel der oberen und unteren Bildgrenze bestimmen per Intervallsuche die nötige Tiefe. Im Flug folgt die Neigung dem Ball. Die Kamera kann dabei die Füße ausblenden. Die Blickrichtung folgt der Kameraeinstellung und bleibt bei Drehungen der Figur stabil.
+Die FreeCamera liest Spieler, Korb, optional den freien Ball und im Match alle Akteure aus dem Fokus in `rendering/camera.ts`. Seitliche Projektion, Bildschutz, begrenzte Nachführung und Sichtfeld laufen unabhängig von den Regeln. Balanced schaut vom hinteren Halbfeld in Richtung +X. Beim Dribbeln gelten Höhe, Blickrichtung, Zielversatz und Abstand geteilt durch den begrenzten Zoom direkt. Der seitliche Schutz hält die Kamera zwischen Zaun und Korbständer. Beim Aufladen interpoliert die Kamera zum gemeinsamen Ausschnitt für Füße und Ring. Die Winkel der oberen und unteren Bildgrenze bestimmen per Intervallsuche die nötige Tiefe. Im Flug folgt die Neigung dem Ball. Die Kamera kann dabei die Füße ausblenden. Die Blickrichtung folgt der Kameraeinstellung und bleibt bei Drehungen der Figur stabil.
 
 `rendering/district.ts` zeichnet eine eigene, um das Spielfeld gebogene Skyline, einen Fassadenatlas und ein Wandbild. Statische Umgebungsteile teilen Materialien. Einfache Körperteile werden je beweglichem Gelenk über Vertexfarben gebündelt. Die Darstellung nutzt Lichtverlauf und Schatten im Bodenmaterial, weiche Kontakte unter Ball und Figur sowie Nebel. Die Kollisionsgeometrie ist unverändert. Low, Medium, High und Ultra begrenzen Renderpixel auf 0,85 / 1,5 / 2,1 / 3 Millionen und die effektive Pixeldichte auf 1 / 1,4 / 1,6 / 2. Die niedrigste Grenze einschließlich Geräte-DPR gilt. Automatische Stufenwechsel und teurere Schatten bleiben bis zu vergleichbaren Gerätemessungen zurückgestellt.
 
@@ -52,6 +52,8 @@ Die FreeCamera liest Spieler, Korb, optional den freien Ball und später weitere
 
 Wechsel der Figur entsorgen das alte Modell, Materialien werden wiederverwendet. Fokusverlust und Größenwechsel brechen gehaltene Eingaben ab. Beim endgültigen Verlassen endet die Render-Schleife, Listener werden abgemeldet, Physik und Engine freigegeben.
 
-## Perspektive
+## Gemeinsames Match
 
-Für Online-Matches ist ein autoritativer Node.js-Server mit Colyseus und PostgreSQL vorgeschlagen. Eingabesequenzen, Client Prediction, Server Reconciliation und State Interpolation müssen gesondert entworfen werden. Eine bitgenaue Deterministik zwischen Plattformen wird nicht vorausgesetzt.
+src/match/model.ts hält Spieler, Spielregeln und vorläufige Werte. game.ts besitzt genau einen Matchball. Die Trainingssteuerung eines Akteurs liefert Bewegung, Dribbling und Wurfvorbereitung. Ausschließlich das Match startet und beendet freie Flüge. Das Match liefert Posen, Teams, Uhr und Ergebnis als unabhängige Zustandsbilder. ai.ts liefert zeitversetzte Entscheidungen. pad.ts und ui/arena.ts verarbeiten die Eingabe, ohne Punkte oder Treffer festzulegen.
+
+Lokal setzt die Ansicht denselben Kern ein wie server/index.ts. Online läuft nur die Darstellung mit lokaler Vorhersage. src/network/protocol.ts koordiniert das Drahtformat. Die Regeln ignorieren Trainingswerte und Grafikeinstellungen. Der Server trennt Räume in eigene Havok-Welten. Ein Prozessneustart beendet Partien. Details stehen in NETWORK_PROTOCOL.md.

@@ -299,18 +299,30 @@ export function arena(
     el('again').textContent = online ? 'Revanche · Zur Lobby' : 'Erneut spielen'
     show('result')
   }
+  function syncControls(f: Frame) {
+    controller.update(f, id)
+    area.dataset.phase = f.phase
+    area.dataset.owner = String(f.owner)
+    area.dataset.target = String(f.target)
+    area.dataset.id = String(id)
+    area.dataset.time = String(f.time)
+    area.dataset.bots = f.actors.map((a) => +a.bot).join('')
+  }
+  net.onFrame = (f) => {
+    if (online && !finished) syncControls(f)
+  }
   function render(f: Frame, dt: number) {
     const me = f.actors[id],
       p = roster[me.index],
       owner = f.actors[f.owner]
     const pos = view.match(f, id, dt)
-    controller.update(f, id)
+    if (!el('frames').hidden) {
+      el('frames').textContent = Math.round(view.engine.getFps()) + ' FPS'
+      area.dataset.draws = String(view.drawCalls())
+      area.dataset.animation = view.animation().toFixed(2)
+    }
+    if (!online) syncControls(f)
     const team = me.team ? 'B' : 'A'
-    area.dataset.phase = f.phase
-    area.dataset.owner = String(f.owner)
-    area.dataset.id = String(id)
-    area.dataset.time = String(f.time)
-    area.dataset.bots = f.actors.map((a) => +a.bot).join('')
     if (!tags.children.length)
       for (const a of f.actors) {
         const tag = document.createElement('span')

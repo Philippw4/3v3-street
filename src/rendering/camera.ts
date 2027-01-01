@@ -51,7 +51,7 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
     right = Math.min(right, dx * c - dz * s)
   }
   if (team.length) center = 0.45 * lead + 0.55 * (left + right) * 0.5
-  const bottom = Math.atan(0.81 * width),
+  const bottom = Math.atan((team.length ? 0.7 : 0.81) * width),
     top = Math.atan((0.81 - 0.105 * f.anticipation) * width)
   let near = 0
   for (const a of team) {

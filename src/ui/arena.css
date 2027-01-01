@@ -310,3 +310,38 @@
     margin-bottom: 0.22em;
   }
 }
+#layout {
+  color: #fff;
+  background: #1b1c21;
+  padding: 0.68em 0.7em;
+  border: 1px solid #4d4d52;
+  border-radius: 4px;
+}
+#panel #status {
+  margin-top: 0.35em;
+}
+#code {
+  margin-left: 0.5em;
+  letter-spacing: 0.07em;
+  color: #fff;
+}
+#network h2 {
+  flex-wrap: wrap;
+}
+#pad button {
+  --half: clamp(21px, calc(var(--diameter) / 2), 65px);
+  left: clamp(
+    calc(env(safe-area-inset-left) + var(--half)),
+    var(--x),
+    calc(100% - env(safe-area-inset-right) - var(--half))
+  );
+  top: clamp(
+    calc(env(safe-area-inset-top) + var(--half)),
+    var(--y),
+    calc(100% - env(safe-area-inset-bottom) - var(--half))
+  );
+}
+#panel {
+  max-width: min(94vw, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: min(96dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}

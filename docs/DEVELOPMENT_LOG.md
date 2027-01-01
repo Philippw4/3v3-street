@@ -68,3 +68,9 @@ Gesicherte Basis 890736c. Lokales Menü, sechs animierte Akteure, Match-HUD, Tas
 ### v0.1.7 · Autoritativer Server
 
 Gesicherte Basis d886baf. Node und Havok laufen gemeinsam, WebSocket-Client mit Lobby und Wiederaufnahme integriert. Vier Serverfälle mit echten Sockets bestanden. Separater 30-s-Test mit sechs gleichzeitigen Räumen und zwölf Clients, kein abweichender Punktestand in zeitgleichen Zustandspaaren. Danach null Räume. Kostenlose Tarife geprüft. Nächster Schritt ist der volle Zwei-Browser-Test bis zur Revanche und die abschließende Prüfung. Externe Freigabe und iPhones stehen aus.
+
+### v0.2.0 · Online Basketball Alpha
+
+Gesicherte Basis e80f89b. Die erste vollständige 3v3-Prüfung mit zwei gesteuerten Browsern und vier KI-Spielern auf Schwer endete 22 zu 11. Alle 3158 zeitgleichen Spielstände stimmten überein. Reconnect und Revanche liefen durch. Beim separaten Doppelpass war das Zeitfenster für den Rückpass bei langsamer Bildausgabe unzuverlässig. Besitz und Belegung wechseln nun beim Empfang des Serverbildes. Eine manuelle Folgeeingabe darf bis zur Annahme warten. Der Ball geht vom Fangpunkt in die Dribbelbewegung über. Kein Profilwert verändert.
+
+Letzter Lauf mit sauberer Installation, Lint, Format, TypeScript, 143 Vitest-Fällen und beiden Builds erfolgreich. 24 vollständige Spiele in der Kontrollserie. Der erste Doppelpass lief durch. Aktuell läuft die strengere Prüfung beider Datenströme und der Mobilansicht. Nächster Schritt ist die Sicherung der geprüften Version mit Deployment-Konfiguration. Offen bleiben die Freigabe für main, das Hosting, die Veröffentlichung und der gemeinsame Gerätetest. Keine produktive Änderung.

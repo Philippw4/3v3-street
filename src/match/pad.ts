@@ -80,8 +80,8 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
   function position() {
     nodes.forEach((b, i) => {
       const [x, z, r] = layout[i]
-      b.style.left = clamp(x, 5, 95) + '%'
-      b.style.top = clamp(z, 11, 89) + '%'
+      b.style.setProperty('--x', clamp(x, 5, 95) + '%')
+      b.style.setProperty('--y', clamp(z, 11, 89) + '%')
       b.style.setProperty('--diameter', clamp(r, 0.7, 1.6) * 13 + 'vh')
       b.classList.toggle('picked', edit && i === chosen)
     })
@@ -198,7 +198,7 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
         has ? 'finish' : attack ? 'tip' : 'stance',
       ],
     ]
-    if (edit || has)
+    if (edit || has || f?.target === id)
       for (let i = 0; i < 2; i++)
         if (edit || peers[i]) buttons.push(['Pass ' + (i + 1), 'pass', peers[i]?.id])
     nodes.forEach((node, i) => {

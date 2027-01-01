@@ -64,3 +64,7 @@ Turnaround Fadeaway und physische Dominanz.
 - Geplante aktive Fähigkeiten mit Abklingzeiten – Signature Turnaround Fadeaway (5 s), Power Backdown (6 s), Power Slam (8 s), Paint Protector (7 s), Dominant Box Out (6 s)
 - Geplante passive Fähigkeiten – Iron Body, Post Master
 - Geplantes Ultimate mit vorläufiger Dauer – Fortress Mode (12 s)
+
+## Kaderprüfung v0.2.0
+
+Die fünf Einträge in src/game/characters/roster.ts bleiben mit Attributreihenfolge, Körperbau, Hand, Aktionen und 83 / 92 / 82 / 82 / 83 OVR unverändert. Unveränderte Basiszeiten in Kaderreihenfolge sind 700, 665, 560, 770 und 805 ms. Online ist das Trainingstempo ohne Einfluss. Die KI nutzt dieselben Daten. Pro Team ist jede Figur einmal zulässig. Gegenseiten dürfen denselben Spieler wählen. Beschriebene individuelle Fähigkeiten sind weiterhin Planung.

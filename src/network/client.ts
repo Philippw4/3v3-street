@@ -37,6 +37,7 @@ export class Client {
   timer = 0
   heartbeat = 0
   seen = 0
+  onFrame?: (f: Frame) => void
   samples: Sample[] = []
   dx = 0
   dz = 0
@@ -153,6 +154,7 @@ export class Client {
           const frame = decode(d.frame)
           this.samples.push({ now, frame })
           if (this.samples.length > 5) this.samples.shift()
+          this.onFrame?.(frame)
           break
         }
       }
@@ -245,7 +247,7 @@ export class Client {
         p.z = clamp(p.z + this.dz, -7.19, 7.19)
         if (actor.charge >= 0 && this.held >= 0) actor.charge = (now - this.held) / 1000
         if (frame.owner === id) {
-          frame.ball = { ...latest.frame.ball }
+          if (a.frame.owner === id && b.frame.owner === id) frame.ball = { ...latest.frame.ball }
           frame.ball.x += this.dx
           frame.ball.z += this.dz
         }

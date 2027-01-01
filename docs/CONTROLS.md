@@ -16,3 +16,5 @@ Links auf freie Fläche tippen und ziehen. Oben führt zum Korb. Rechts lassen s
 Beim Shoot for Ball ist nur der markierte Werfer aktiv. Ein Check setzt das Spiel automatisch fort. Bei „Clear“ erst hinter die Dreierlinie. Der gelbe Ring markiert dich, die kleine Bodenmarkierung schätzt die Landestelle anhand der freien Flugbahn. Kollisionen können diese verändern.
 
 Im Training gelten weiter die im Hilfefenster gezeigten Direktgesten und Tastenkürzel. G oder Tippen auf Dribble wählt kontextabhängig aus.
+
+Bei einem normalen Zuspiel können Pass 1 oder 2 schon während des Anflugs den nächsten Pass vormerken. Der Pass löst erst nach kontrollierter Ballannahme aus. Abbruch, Abfangen, ein Fehlpass oder Wechsel zur KI verwerfen diese Eingabe. Beim Alley-Oop bleibt der manuelle Abschluss maßgeblich.

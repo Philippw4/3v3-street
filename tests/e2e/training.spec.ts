@@ -312,6 +312,9 @@ test('Standalone-Manifest, App-Symbole, Vollbildhilfe und Aktualisierung', async
     return m
   })
   expect(manifest.start_url).toBe('/3v3-street/')
+  expect(manifest.scope).toBe('/3v3-street/')
+  expect(manifest.display).toBe('standalone')
+  expect(manifest.orientation).toBe('landscape')
   await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
   await page.locator('#full').click()
   await expect(page.locator('#install')).toContainText('Home-Bildschirm')

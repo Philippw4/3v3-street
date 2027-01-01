@@ -14,7 +14,15 @@ type Phase =
   | 'Aus'
   | 'Zeit ab'
   | 'Ende'
-type Pass = { to: Actor; from: Actor; start: V; end: V; duration: number; kind: string }
+type Pass = {
+  next?: number
+  to: Actor
+  from: Actor
+  start: V
+  end: V
+  duration: number
+  kind: string
+}
 const rim = court.rim
 export class Match {
   actors: Actor[]
@@ -138,6 +146,7 @@ export class Match {
     this.restart(phase, 1 - (phase === 'Aus' ? this.actors[this.touch].team : this.offense))
   }
   control(a: Actor) {
+    if (this.pass && this.pass.to !== a) this.pass.to.queuedShot = false
     const change = a.team !== this.offense
     if (this.shot) {
       if (change) a.stat.def++
@@ -162,12 +171,14 @@ export class Match {
     this.shot = this.pass = undefined
     this.ring = this.board = false
     a.call = 0
+    a.catchPoint = { ...this.ball }
     a.catchTime = 0.2
     this.ball = a.pose(true).ball
     if (a.queuedShot && !this.clear) a.g.press()
     a.queuedShot = false
   }
   loose(v: V) {
+    if (this.pass) this.pass.to.queuedShot = false
     this.carrier?.g.cancelShot()
     this.owner = -1
     this.pass = undefined
@@ -179,6 +190,8 @@ export class Match {
     const a = this.actors[id]
     if (!a) return
     if (key === 'cancel') {
+      if (this.pass?.to === a) this.pass.next = undefined
+      a.quick = undefined
       a.g.cancelShot()
       a.input = neutral()
       a.queuedShot = false
@@ -191,7 +204,21 @@ export class Match {
       if (this.owner === id && a.charge >= 0) this.shoot(a, hold ?? a.charge)
       return
     }
+    if (
+      this.live &&
+      this.pass?.to === a &&
+      this.pass.kind !== 'Alley-Oop' &&
+      key === 'pass' &&
+      this.actors[target]?.team === a.team &&
+      id !== target
+    ) {
+      a.queuedShot = false
+      this.pass.next = target
+      return
+    }
     if (this.owner === id) {
+      if (key === 'pass' || key === 'shoot' || key === 'finish' || key === 'dribble')
+        a.quick = undefined
       if (key === 'shoot' && !this.clear) a.g.press()
       if (!this.live || a.charge >= 0) return
       if (key === 'finish' && !this.clear) {
@@ -297,7 +324,7 @@ export class Match {
       z: lerp(p.start.z, p.end.z),
       y:
         k === 'Bounce'
-          ? 0.13 + Math.abs(2 * u - 1) * 1.15
+          ? 0.13 + Math.abs(2 * u - 1) * ((u < 0.5 ? p.start.y : p.end.y) - 0.13)
           : lerp(p.start.y, p.end.y) +
             Math.sin(Math.PI * u) * (k === 'Overhead' || k === 'Alley-Oop' ? 1.39 : 0.27),
     }
@@ -320,6 +347,7 @@ export class Match {
       const oop = k === 'Alley-Oop' && a.tip > 0
       this.control(a)
       if (oop && !this.clear) this.finish(a, 'Alley-Oop')
+      else if (p.next !== undefined && a.charge < 0) a.quick = p.next
     } else this.loose({ x: (p.end.x - p.start.x) * 0.56, z: (p.end.z - p.start.z) * 0.56, y: -0.8 })
   }
   finish(a: Actor, kind = '') {
@@ -516,6 +544,11 @@ export class Match {
     ] as const)
       a[k] = Math.max(0, a[k] - dt)
     if (!a.follow && !a.wind) a.finish = ''
+    if (a.quick !== undefined && (!held || a.catchTime <= 0.1)) {
+      const target = a.quick
+      a.quick = undefined
+      if (held && !a.slot.bot && a.catchTime > 0) this.action(a.id, 'pass', target)
+    }
     if (a.slot.bot) this.think?.(this, a)
     const scale = a.stun ? 0.1 : a.wind || this.opening ? 0 : stance ? (held ? 0.42 : 0.65) : 1
     const yaw = s.yaw,
@@ -621,6 +654,8 @@ export class Match {
       message: this.message,
       ball: { ...this.ball },
       target: this.pass?.to.id ?? -1,
+      passer: this.pass?.from.id ?? -1,
+      passes: this.actors.map((a) => a.stat.passes),
       indicator:
         this.free && this.live
           ? { x: clamp(this.ball.x + t * v.x, -5.1, 5.1), z: clamp(this.ball.z + t * v.z, -7, 7) }

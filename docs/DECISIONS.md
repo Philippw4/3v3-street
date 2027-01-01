@@ -64,3 +64,10 @@ Die bisherigen drei Profile erzwangen auch weit vom Korb eine gemeinsame Ansicht
 ## Task 005 · Kamera und Eingabe
 
 Die Korbrichtung löst die seitliche Kamera ab. Welt +X ist vorwärts und −Z rechts. Auf dem Smartphone liegt der Korb oberhalb der Figur. Wettkämpfe berücksichtigen alle aktiven Spieler. Die drei Trainingsprofile sind frei anpassbar. Die bisherige Eingabe bleibt als zusätzliche Direktwahl im Training nutzbar. Vorgabe ist die einzelne Dribble-Taste mit Richtung über den Stick. Alle Gewichtungen in context.ts sind vorläufig. Der Shot Meter und die bestätigten Attribute aus v0.1.3 bleiben erhalten.
+
+## Task 005
+
+- Kamera A ist aufgehoben. Neue feste Korbrichtung mit separater Tiefenanpassung und gemeinsamer Halbfeldansicht. Eine Dribbling-Taste entscheidet per Kontext, die direkten Trainingsgesten bleiben optional.
+- Vorhandene TypeScript-Module werden wiederverwendet. Der Node-Test mit NullEngine und Havok war erfolgreich. Damit bleibt eine einzige Flugphysik. Das Paket ws genügt für private Räume mit maximal sechs Gästen, eigenem Eingabeprotokoll und serverseitiger Spieluhr. Kein zusätzlicher Raumdienst oder Datenbankbetrieb. Die Empfehlung Colyseus kann bei einer späteren Verteilung auf mehrere Prozesse neu bewertet werden.
+- Einfache Gastidentität mit serverseitig widerrufbarer Wiederaufnahme, Rematch zurück in dieselbe Lobby. Jede Runde bekommt einen neuen Spielkern. In Tests wählt NODE_ENV=test einen reproduzierbaren Spiel-Seed. Produktiv keine Testkonfiguration verwenden.
+- Offene Regel- und Balancingfragen stehen in GAME_DESIGN.md und AI_DESIGN.md. Keine Freigabe von main, öffentlichem Spiel, Dienstbuchung oder Folgesystemen.
