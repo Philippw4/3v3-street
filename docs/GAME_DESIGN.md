@@ -56,3 +56,14 @@ Die relative Breite bleibt 17 %. Bei 60 Hz entspricht das je nach Figur etwa 5,7
 ## Offen
 
 Siegvorsprung bei 20:20, gleichzeitiger Ablauf der Shotclock und Abwurf, exakte Clear-Grenze beim Übertreten, Block mit anschließendem Ringkontakt, Ballbesitz bei Aus und Fouls sowie die Reihenfolge der Werfer beim Shoot for Ball sind noch zu entscheiden.
+
+## Regeln im Spielkern ab v0.1.5
+
+Verbindliche Regeln aus dem obigen Abschnitt gelten auch online. Der gemeinsame Kern in src/match läuft mit 120 Schritten pro Sekunde. Nach zufälligem Startteam folgen die Schützen je Team in Slot-Reihenfolge. Der erste Treffer zählt nur für den Besitz. Bei Untätigkeit wird nach zwölf Sekunden gewechselt. Check Ball gibt dem ersten Slot das Spiel frei. Freie Bälle nach Steals und Blocks bleiben physisch im Feld.
+
+Vorläufige Entscheidungen in model.ts und game.ts
+
+- 21 Punkte und mindestens ein Punkt Abstand. Ohne allgemeines Zeitlimit. Beim Ablauf zählt ein vorher freigegebener Wurf weiter. Ball mit Auskontakt geht an das andere Team relativ zum letzten Kontakt. Foul gibt dem anderen Team den Check. Keine Freiwürfe.
+- Clear nach defensiver Kontrolle eines Ringabprallers einschließlich geblockter Würfe mit Ringkontakt. Reines Brett zählt vorläufig wie Airball. Dieselbe Positionsgrenze wie beim Dreier, gemessen am Mittelpunkt. Offensivrebounds setzen auf 14 zurück.
+- Druck verändert beim Sprungwurf nur die grüne Zone. Separat kann die Hand beim Sprung den Ball ablenken. Nähe zur Ring- bzw. Brettgeometrie approximiert den Kontakt für Clear. Der physische Flug selbst nutzt Havok. Pässe folgen abfangbaren Kurven. Freie und fehlgeleitete Bälle gehen an Havok über.
+- MVP vorläufig nach Punkten plus doppelte Assists, Steals und Blocks plus Rebounds abzüglich doppelter Turnovers, Fouls und halber Fehlwürfe. Assist binnen vier Sekunden.

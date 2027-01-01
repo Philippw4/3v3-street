@@ -54,3 +54,9 @@ Ausgangsstand a6c1b27 mit vollständigen Quellen und gesondertem Pages-Build f0b
 Blick hinter dem Angriff, fest auf +X orientiert. Dynamische Tiefenbegrenzung für das Halbfeld und weitere Akteure. Drei Presets, lokales Kameraprofil unter training:4, installierbare App mit Vollbildalternative. Zwölf Moves aus Bewegung, Spielertyp, Hand, Raum und Energie. G oder Antippen wählt automatisch. Direkte Gesten und Tasten ergänzen das Training. Eine Vormerkung bleibt das Maximum. Erste Sichtkontrolle bei 844 × 390 ergab eine Überlagerung mit dem Brett. Daher wandert die Punktzahl nach links.
 
 Stand vor Sicherung ab a6c1b27. 97 Tests und anschließend die ergänzten Kamera- und Kontextfälle erfolgreich. Produktionsvorschau mit Touch und Reload in Chromium und WebKit geprüft. Nächster Schritt ist der gemeinsame regelbasierte Spielkern. Offen bleiben Team-KI, Netz und Geräteabnahme.
+
+### v0.1.5 · Simulation und Eingabe
+
+Letzter gesicherter Stand a5f1d59. Dort 99 Tests bestanden. Wegen parallelem Software-Rendering wurde das Zeitbudget der erweiterten Geometrieprüfung angehoben. Die Geometriegrenzen sind unverändert. Gemeinsame Match-Zustände, Ballaktionen, Druck, Fouls, Kontakt, Ausdauer, Pose, Teamkamera und Match-Pad hinzugefügt. Der Test für Post-up deckte konkurrierende Drehungen von Lauf- und Verteidigungslogik auf. Die Haltungssteuerung übernimmt nun die vorherige Ausrichtung. Nächster Schritt ist die lokale Integration mit KI und Moduswahl. Internetbetrieb und Hardwaretests offen.
+
+Alle elf neuen Havok-Matchfälle sowie TypeScript und ESLint bestanden. Der isolierte Wiederholungslauf des letzten WebKit-Altfalles war erfolgreich. Damit sind alle 18 ursprünglichen Browserfälle geprüft.
