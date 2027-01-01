@@ -1,0 +1,31 @@
+# Messprotokoll v0.2.1
+
+## A · Ausgangslage
+
+Die Bäume von main 092147b und dem Serverstand 5111f28 stimmen überein. Alle 39 veröffentlichten Dateien von Pages c33b9be wurden verglichen. Der ausstehende öffentliche Chromium-Test mit zwei Kontexten ergab 170 übereinstimmende Frames, sechs Plätze und einen wieder freigegebenen Raum. Git-Bundle mit main und gh-pages separat gesichert.
+
+Nach npm ci, npm run build:server und npm run build ohne VITE_WS_URL mit freien Ports 4175 und 8787 ausführen. Für v0.2.0 das Skript aus Commit A verwenden.
+
+    LP_NUM_THREADS=2 node tests/performance.mjs
+
+Chromium mit SwiftShader in der Cloud, 844 × 390, DPR 1, mittlere Grafik, Normal, eine Eingabequelle plus KI im Match, online über lokalen WS. Je drei Anlaufintervalle und 24 rAF-Intervalle, FPS aus Gesamtdauer, Median und p95 in ms, Median der WebGL-Aufrufe und geschätzten Dreiecke, CDP-Skriptzeit pro Frame inkl. Anlauf. Kurze Stichprobe mit variablem Spielverlauf und geteilter CPU. Keine Aussage zur Telefon-GPU oder Dauerstabilität. Heap-Endwert ist keine Messung der GC-Pausen.
+
+| Modus    |  FPS | ms Median / p95 | Calls | Dreiecke | JS ms | Snapshots/s | kB/s ↓ |
+| -------- | ---: | --------------: | ----: | -------: | ----: | ----------: | -----: |
+| Training | 3,29 |       302 / 438 |    36 |    20564 |  4,80 |           – |      – |
+| Lokal 1  | 2,42 |       367 / 657 |    53 |    32916 | 15,54 |           – |      – |
+| Lokal 2  | 2,95 |       300 / 535 |    85 |    53212 |  7,19 |           – |      – |
+| Lokal 3  | 2,07 |       458 / 668 |   117 |    74416 | 11,85 |           – |      – |
+| Online 1 | 3,78 |       248 / 383 |    53 |    32916 |  3,94 |       18,32 |  10,11 |
+| Online 2 | 2,58 |       384 / 568 |    85 |    53212 | 10,00 |       19,62 |  15,32 |
+| Online 3 | 2,10 |       423 / 743 |   117 |    74416 |  7,80 |       18,32 |  18,48 |
+
+Kontrolle mit laufender Simulation und unterdrückten WebGL-Draws ergab 59,08 FPS im Training und 60,51 lokal im 3v3. Hier dominiert Softwaregrafik auf der CPU. Die Engine verarbeitet pro zusätzlicher Figur rund 16 Draws. Bereits ohne Netz fällt die Bildrate stark. Die frühere 24-Spiele-Serie (TESTING) ergab rund 1,72 s Havok und 0,91 s KI für über 3200 s Spielzeit. Kein Beleg für eine dominierende Physik- oder KI-Last.
+
+### Frankfurt Free
+
+Render-Messfenster 01.01.2027, 18:12–23:30 UTC laut Cloud-Uhr, 60-s-Aggregate mit Ruhelücken. Spitzen der 42 CPU- bzw. 44 RAM-Werte lagen bei 0,0226 von 0,15 Kernen und 82,9 von 512 MiB. Keine Fehlerlogs im Fenster. HTTP- und Bandbreitenreihe ohne Werte. Health nach Inaktivität 27,42 s, warm 0,40 s, keine aktiven Räume am Prüfpunkt. Keine historische Lobby-Spitze verfügbar.
+
+Kurze öffentliche WSS-Probe eines 3v3, 234 Frames in 11,67 s, 11,66 s Simulationszeit (rund 120 feste Schritte/s), 19,97 Snapshots/s, 19,46 kB/s Nutzdaten abwärts. 24 RTT-Proben einschließlich Abfrageintervall bis 40 ms ergaben Median 140 ms, Standardabweichung 16 ms. Snapshotabstände Median 49 ms, Standardabweichung 12 ms, Maximum 156 ms. Pro Tick benötigte Rechenzeit war in alpha-2 von außen nicht messbar. Kein Beleg für dauerhafte Serverüberlastung. Kaltstart betrifft vor allem den Einstieg.
+
+70 ms Interpolationspuffer reichen bei solchen Lücken nicht durchgehend. Bildabhängige Vorhersagekorrektur, getrennte lokale Figur und Ball sowie das Abschneiden lokaler Zeitschritte oberhalb 250 ms können Ruckeln und Zeitverlust verstärken. 20 Hz alleine erklären die niedrigen FPS nicht. Wiederholte DOM-Updates, Zustandskopien und Serialisierung pro Empfänger sind vermeidbare Arbeit.

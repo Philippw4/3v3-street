@@ -88,3 +88,7 @@ Zwischenstand nach 117d06e und 3a1c964 auf GitHub. 143/143 Vitest-Fälle und 24/
 ### Veröffentlichung v0.2.0
 
 Der Product Owner hat main, kostenlosen Server, Merge und Pages freigegeben. Die neue Basis 4825721 ist dateigleich mit a6c1b27. Keine Veröffentlichung beim Anlegen. Der PR gegen main ist geöffnet. GitHub Pages nutzt weiterhin gh-pages. Die GitHub-Integration kann die Standardeinstellung und Actions-Variablen nicht verwalten. Die statische Auslieferung bleibt deshalb vom WSS-Deployment getrennt. Der automatische Actions-Deploy wartet auf die konfigurierte Variable. Den Server erst nach Verbindung mit einem kostenfreien Workspace aktivieren. Dann die öffentliche WSS-Adresse verifizieren, den Client neu bauen und auf zwei iPhones prüfen.
+
+## 006 A · Messung
+
+Stabilen Stand gesichert, öffentlichen Test abgeschlossen, sieben Browserfälle und Render geprüft. Siehe PERFORMANCE.md. Weiter mit B, ohne Produktivänderung.
