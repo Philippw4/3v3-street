@@ -4,7 +4,7 @@ import { clamp, practiceDefaults } from './game'
 export const presets = {
   Close: {
     ...broadcast,
-    height: 2.15,
+    height: 1.86,
     distance: 3.05,
     yaw: 87,
     pitch: 20,

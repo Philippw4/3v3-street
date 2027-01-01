@@ -18,7 +18,7 @@ function portrait({ skin, hair, color, name }: Player) {
  ${name === 'Tim' ? `<path fill="${hair}" d="M35 47 50 55l13-5-6 11-11 2-9-8Z"/>` : ''}</svg>`
 }
 export function menu(select: (p: Player) => void) {
-  const buttons = roster.map((p, i) => {
+  const buttons = roster.map((p) => {
     const b = document.createElement('button')
     b.innerHTML = portrait(p) + '<strong>' + p.name + '</strong><span>' + p.position + '</span>'
     b.style.setProperty('--tone', p.color)
@@ -26,7 +26,7 @@ export function menu(select: (p: Player) => void) {
       document.body.style.setProperty('--accent', p.color)
       for (const button of buttons) button.setAttribute('aria-pressed', String(b === button))
       el('name').textContent = p.name
-      el('name').style.fontSize = i === 1 ? 'var(--long-name)' : ''
+
       el('role').innerHTML = '<b>' + p.position + '</b>' + p.role
       el('alias').textContent = p.title
       el('ovr').innerHTML = p.ovr + '<small>OVR</small>'

@@ -7,7 +7,7 @@ Vite baut eine Seite mit lokalen ES-Modulen, Webfonts und einer per URL-Import g
 | Bereich               | Verantwortung                                                       |
 | --------------------- | ------------------------------------------------------------------- |
 | src/config/game.ts    | Maße, Zeitschritt, Sprint, Regeneration, Wurfparameter              |
-| src/core/clock.ts     | Zeitakkumulator, maximal 250 ms nach langen Frames                  |
+| src/core/clock.ts     | Zeitakkumulator, im Vordergrund bis zu zwei Sekunden aufholen       |
 | src/game/characters   | Kader und gerundeter OVR                                            |
 | src/game/input        | Tasten, Mehrfingereingabe, Pointer Capture, Abbruch                 |
 | src/game/simulation   | Trainingszustand, Eingabeaktionen, Bewegung und Wertung             |

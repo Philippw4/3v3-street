@@ -88,7 +88,6 @@ h1,
 h2,
 #headline,
 #role,
-.venue,
 #start,
 .top,
 .buttons,
@@ -96,14 +95,41 @@ h2,
   display: flex;
   align-items: center;
 }
-header {
-  position: absolute;
-  top: var(--top);
-  left: var(--left);
-  right: var(--right);
-  justify-content: space-between;
-  padding-bottom: 2.3vh;
-  border-bottom: 1px solid #ffffff24;
+#menu {
+  display: grid;
+  grid-template-areas: 'header header header' 'roster hero profile' 'play play play';
+  grid-template-columns: 27% 43% 30%;
+  grid-template-rows: clamp(34px, 13dvh, 86px) minmax(0, 1fr) clamp(36px, 13dvh, 84px);
+  row-gap: 2.6dvh;
+  padding: max(1dvh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
+    max(2.6dvh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+  height: 100dvh;
+  background: linear-gradient(#0b0c10e0, transparent 23%, transparent 73%, #0b0c10 88%);
+}
+#menu header {
+  grid-area: header;
+  gap: 1.2vw;
+  border-bottom: 1px solid #ffffff32;
+}
+#menu header small {
+  font-size: clamp(10px, 1.3vw, 16px);
+  color: #c1c1c9;
+}
+#menu h1 {
+  font-size: min(3.65vw, 6.6dvh);
+}
+#menu .tools {
+  margin-left: auto;
+  gap: 0.8vw;
+}
+#menu .tools button {
+  font: 700 clamp(11px, min(2vw, 4dvh), 21px)/1 'Barlow Condensed';
+  padding: 0.45em 0.7em;
+  min-height: 30px;
+  color: white;
+  border: 1px solid #ffffff38;
+  background: #18191fd9;
+  border-radius: 4px;
 }
 h1 {
   font-size: calc(2.8 * var(--unit));
@@ -157,19 +183,23 @@ h1 em {
 }
 #roster,
 #profile {
-  position: absolute;
-  top: 54%;
-  transform: translateY(-50%);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1.6dvh;
+  min-height: 0;
 }
 #roster {
-  left: var(--left);
-  width: 23.5vw;
+  grid-area: roster;
+}
+#profile {
+  grid-area: profile;
 }
 #roster h2 {
   gap: 0.42em;
   font-size: calc(2.12 * var(--unit));
   letter-spacing: 0.015em;
-  margin-bottom: 2.65vh;
+  margin: 0;
+  font-size: min(3vw, 5dvh);
 }
 h2 i {
   width: 0.42em;
@@ -179,13 +209,14 @@ h2 i {
 }
 #list {
   display: grid;
-  gap: 1.37vh;
+  gap: 1.2dvh;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
 }
 #list button {
   display: flex;
   align-items: center;
   padding-right: 7%;
-  height: min(10.3vh, 6.6vw);
+  min-height: 0;
   background: linear-gradient(100deg, #323339, #1d1e22);
   border: 1px solid #ffffff13;
   position: relative;
@@ -206,12 +237,12 @@ h2 i {
   align-self: end;
 }
 #list strong {
-  font-size: calc(1.95 * var(--unit));
+  font-size: min(2.6vw, 5.1dvh);
   letter-spacing: 0.006em;
 }
 #list span {
   color: var(--tone);
-  font: 700 calc(1.34 * var(--unit)) 'Barlow Condensed';
+  font: 700 min(1.95vw, 3.8dvh) 'Barlow Condensed';
   margin-left: auto;
 }
 #list button[aria-pressed='true'] {
@@ -222,8 +253,8 @@ h2 i {
 #list button[aria-pressed='true']:after {
   content: '';
   position: absolute;
-  right: -0.9vw;
-  border-left: 0.95vw solid var(--accent);
+  right: 0;
+  border-right: 0.7vw solid #141419;
   border-block: 1.35vw solid transparent;
 }
 #list button[aria-pressed='true'] span {
@@ -242,25 +273,22 @@ h2 i {
     transform: translateY(-2px);
   }
 }
-#profile {
-  right: var(--right);
-  width: 26.3vw;
-}
 #headline {
   justify-content: space-between;
   border-bottom: 1px solid #ffffff36;
-  padding-bottom: 2.4vh;
+  padding-bottom: 1.2dvh;
 }
 #name {
-  font-size: calc(5.5 * var(--unit));
-  line-height: 0.96;
+  font-size: min(4vw, 7.8dvh);
+  padding-right: 0.18em;
+  line-height: 1.07;
   letter-spacing: -0.02em;
   margin-bottom: 1vh;
 }
 #role {
   gap: 0.7em;
   color: #dddde1;
-  font-size: calc(1.18 * var(--unit));
+  font-size: min(1.8vw, 3.55dvh);
 }
 #role b {
   color: #101114;
@@ -272,8 +300,9 @@ h2 i {
   display: grid;
   text-align: center;
   color: var(--accent);
-  font-size: calc(4.5 * var(--unit));
-  line-height: 0.88;
+  font-size: min(4vw, 7.8dvh);
+  line-height: 1;
+  padding-inline: 0.09em;
 }
 #ovr small {
   font: 700 0.29em 'Barlow Condensed';
@@ -281,16 +310,16 @@ h2 i {
   margin-left: 0.23em;
 }
 #stats {
-  margin-block: 2.55vh 3.9vh;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
   display: grid;
-  gap: min(1.13vh, 0.79vw);
+  gap: 0.32dvh;
 }
 #stats > div {
   display: grid;
-  grid-template-columns: 42% 47% 11%;
+  grid-template-columns: 45% 43% 12%;
   align-items: center;
   color: #e3e3e6;
-  font-size: calc(1.13 * var(--unit));
+  font: 700 min(1.95vw, 3.75dvh)/1 'Barlow Condensed';
 }
 #stats span,
 #energy {
@@ -310,57 +339,55 @@ h2 i {
   font: 700 1.12em/1.1 'Barlow Condensed';
   color: white;
 }
-.venue {
-  font-size: calc(1.07 * var(--unit));
-  gap: 0.44em;
-  margin-bottom: 1.25vh;
+#action {
+  grid-area: play;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2vw;
 }
-.venue svg {
-  color: var(--accent);
-  width: 1.15em;
-}
-.venue b {
-  margin-left: auto;
-  color: #bcbcc1;
-  font-weight: 600;
-}
-#start {
-  width: 100%;
-  height: min(9.2vh, 6.3vw);
+#action button {
+  font: var(--display);
+  font-size: min(3.2vw, 5.65dvh);
+  text-transform: uppercase;
+  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+  background: #303139;
+  color: #fff;
   justify-content: center;
-  gap: 1em;
-  font-size: calc(2.03 * var(--unit));
+}
+#action #online {
   background: var(--accent);
-  color: #0d0e10;
-  clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  color: #101114;
 }
-#start svg {
-  width: 1.08em;
-  stroke-width: 5;
+#action #start {
+  background: #e8e8ed;
+  color: #121218;
 }
-#start:disabled {
-  opacity: 0.55;
+#action button:disabled {
+  opacity: 0.5;
+}
+#action button:active {
+  filter: brightness(0.85);
 }
 #alias {
-  position: absolute;
-  left: 50%;
-  bottom: 6%;
-  transform: translateX(-50%) rotate(-4deg);
-  font-size: calc(2.25 * var(--unit));
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-  color: white;
+  grid-area: hero;
+  align-self: end;
+  justify-self: center;
+  transform: rotate(-4deg);
+  font-size: min(2.2vw, 4.35dvh);
+  color: #fff;
   text-shadow: 0 2px 6px black;
+  border-bottom: 0.15em solid var(--accent);
 }
-#alias:after {
-  content: '';
-  position: absolute;
-  top: 104%;
-  left: -6%;
-  width: 113%;
-  height: 0.18em;
-  background: var(--accent);
-  clip-path: polygon(0 40%, 70% 0, 100% 35%, 75% 55%, 88% 90%, 14% 100%, 25% 80%);
+@media (max-width: 680px) {
+  #menu {
+    padding-inline: max(2vw, env(safe-area-inset-left)) max(2vw, env(safe-area-inset-right));
+  }
+  #menu .tools button {
+    padding: 0.35em 0.45em;
+  }
+  #menu header small {
+    font-size: 9px;
+  }
 }
 #loading,
 #error,
@@ -585,48 +612,6 @@ kbd:not(:first-child) {
     --unit: min(1.26vw, 1.85vh);
     --long-name: min(4vw, 7.7vh);
   }
-  header {
-    padding-bottom: 0.8vh;
-  }
-  #roster {
-    width: 24vw;
-    top: 56%;
-  }
-  #list button {
-    height: 11.3vh;
-  }
-  #roster h2 {
-    font-size: 4.4vh;
-  }
-  #list strong {
-    font-size: min(2.35vw, 4.5vh);
-  }
-  #list span {
-    font-size: 3.5vh;
-  }
-  #profile {
-    width: 28vw;
-    top: calc(56% - env(safe-area-inset-bottom, 0px) / 2);
-  }
-  #headline {
-    padding-bottom: 1.3vh;
-  }
-  #stats {
-    margin-block: 1.55vh 2.6vh;
-    gap: 0.94vh;
-  }
-  #stats > div,
-  #role,
-  .venue {
-    font-size: min(1.42vw, 2.9vh);
-  }
-  #start {
-    height: 10.4vh;
-    font-size: 4.5vh;
-  }
-  #alias {
-    bottom: 5%;
-  }
   #frames {
     left: 34%;
     bottom: 1vh;
@@ -646,21 +631,6 @@ kbd:not(:first-child) {
   background: white;
   box-shadow: 0 0 2px 1px #000b;
   z-index: 1;
-}
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 13/10) and (min-height: 551px) {
-  #roster h2 {
-    font-size: 2.8vw;
-  }
-  #list span {
-    font-size: 1.65vw;
-  }
-  #list button {
-    height: 7.8vw;
-  }
-  #start {
-    font-size: 2.6vw;
-    height: 7vw;
-  }
 }
 #feedback {
   top: calc(var(--top) + clamp(51px, 4.7vw, 86px));
@@ -762,7 +732,7 @@ kbd:not(:first-child) {
   user-select: text;
   -webkit-user-select: text;
 }
-#notice {
+#labStatus {
   color: #ffcf47;
 }
 #report,
@@ -925,6 +895,9 @@ body {
   font-size: clamp(12px, 1.7vw, 16px);
 }
 #install {
+  touch-action: pan-y;
+  max-height: 90dvh;
+  overflow: auto;
   width: min(420px, 85vw);
   background: #151721;
   color: white;

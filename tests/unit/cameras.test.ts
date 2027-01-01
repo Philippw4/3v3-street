@@ -99,3 +99,33 @@ test('An der Grundlinie bleibt der Blick vor dem Korbständer', () => {
       expect(f.x).toBeLessThan(5.9)
     }
 })
+test('Alle Brettecken, sechs Figuren und hoher Ball im Querformat', () => {
+  for (const a of [4 / 3, 568 / 260, 844 / 390, 932 / 320]) {
+    const team = [
+      [-5, -6],
+      [-4, 6],
+      [-1, 0],
+      [4, 2],
+      [5, -5],
+      [2, 6],
+    ].map(([x, z]) => ({ x, y: 0, z }))
+    const ball = { x: 1, y: 5.7, z: 1 }
+    for (const player of team) {
+      const f = framing(
+        { player, participants: team, ball, anticipation: 0.55, safeFraction: 0.05 },
+        a,
+        { ...presets.Balanced, height: 3.89 },
+      )
+      for (const { x, y, z } of [
+        ...team,
+        ...team.map((p) => ({ ...p, y: 2.22 })),
+        ball,
+        ...[-0.9, 0.9].flatMap((z) => [2.9, 3.95].map((y) => ({ x: 4.33, y, z }))),
+      ]) {
+        const [u, v] = project(x, y, z, f, a)
+        expect(Math.abs(u)).toBeLessThan(0.86)
+        expect(Math.abs(v)).toBeLessThan(0.85)
+      }
+    }
+  }
+})

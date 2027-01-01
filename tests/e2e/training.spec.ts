@@ -141,13 +141,13 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await expect(panel).toBeVisible()
   await expect(panel.locator('input[type=range]')).toHaveCount(12)
   await page.locator('#presets').selectOption('Close')
-  await expect(panel.locator('[name=height]')).toHaveValue('2.15')
+  await expect(panel.locator('[name=height]')).toHaveValue('1.86')
   await page.locator('#copy').click()
-  await expect(page.locator('#export')).toHaveValue(/"height": 2.15/)
+  await expect(page.locator('#export')).toHaveValue(/"height": 1.86/)
   await page.reload()
   await page.locator('#start').click()
   await page.keyboard.press('F8')
-  await expect(panel.locator('[name=height]')).toHaveValue('2.15')
+  await expect(panel.locator('[name=height]')).toHaveValue('1.86')
   await page.locator('#tabs').selectOption('perf')
   await page.locator('#quality').selectOption('Low')
   await page.locator('#showMetrics').check()
@@ -203,7 +203,7 @@ test.describe('Dribble auf Touch', () => {
     for (const [name, value] of [
       ['Wide', '4.75'],
       ['Balanced', '3.15'],
-      ['Close', '2.15'],
+      ['Close', '1.86'],
     ]) {
       await preset.selectOption(name)
       await expect(page.locator('[name=height]')).toHaveValue(value)

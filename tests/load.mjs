@@ -33,6 +33,8 @@ async function room(rtt) {
     green = 0,
     move = 0,
     pass = 0
+  const ticks = [],
+    costs = []
   const scores = new Map(),
     acks = [],
     gaps = []
@@ -98,6 +100,10 @@ async function room(rtt) {
           send('start')
         }
       }
+      if (d.type === 'metrics' && !team) {
+        ticks.push(d.hz)
+        costs.push(d.ms)
+      }
       if (d.type !== 'frame') return
       bytes += buf.length
       frames++
@@ -158,6 +164,9 @@ async function room(rtt) {
     const quant = (a, p) => Math.round(a.sort((a, b) => a - b)[Math.floor(p * a.length)] ?? 0)
     return {
       rtt,
+      samples: ticks.length,
+      tickHz: ticks.reduce((v, n) => v + n, 0) / ticks.length,
+      msPerTick: costs.reduce((v, n) => v + n, 0) / costs.length,
       seconds: +seconds.toFixed(2),
       frames,
       hz: frames / seconds / 2,

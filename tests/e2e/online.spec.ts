@@ -159,7 +159,7 @@ test('Zwei Browser, vier Bots, vollständiges 3v3 und Revanche @cdp', async ({
     for (const p of pages) await p.locator('#ready').tap()
     await a.locator('#launch').tap()
     for (const p of pages)
-      await expect(p.locator('#teams')).toContainText('A 0 – 0 B', { timeout: 35000 })
+      await expect(p.locator('#teams')).toContainText('Wir 0 – 0 Gegner', { timeout: 35000 })
     expect(errors).toEqual([])
   } finally {
     await Promise.all(contexts.map((c) => c.close()))

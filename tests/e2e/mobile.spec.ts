@@ -90,5 +90,5 @@ test('Öffentlicher Build ohne Spielserver erklärt den lokalen Spielumfang', as
   await page.locator('#closeMatch').tap()
   await page.locator('#solo').tap()
   await page.locator('#go').tap()
-  await expect(page.locator('#teams')).toContainText('A 0 – 0 B')
+  await expect(page.locator('#teams')).toContainText('Wir 0 – 0 Gegner')
 })

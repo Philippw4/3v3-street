@@ -100,3 +100,7 @@ Schlankere Geometrie, gemeinsame Markierungs- und Schattenebene, zwei Spielfeldl
 ## 006 C · Tempo und Verteidigung
 
 Zeitfenster, Tempo, manuelle Defense und Kontakt siehe AI_DESIGN und GAME_DESIGN. 24 vollständige Spiele. Zwei Erwartungen für alte Sprint- und Move-Zeiten an die neuen Werte angepasst und mit den vier neuen Balancingtests erneut geprüft (28/28). Weiter mit D.
+
+## 006 D · Menü, HUD, Touch und Kamera
+
+Raster für Auswahl und Aktionen, PWA-Erkennung, kompakter Teamstand, adaptive Beschriftung, Passwahl und Brettgrenzen umgesetzt. Close auf 1,86 m abgestimmt. Fehlende UV-Daten der Ringgeometrie beim Court-Batching und Menüüberläufe korrigiert. 23 Kamera- und Update-Tests, vier neue Chromium-Tests, Typprüfung und Lint grün. WebSocket-Duelle mit zwei, vier und sechs Clients beendet. Weiter mit E.

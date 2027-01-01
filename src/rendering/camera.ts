@@ -19,6 +19,7 @@ export interface Focus {
   player: V
   ball?: V
   anticipation: number
+  safeFraction?: number
   participants?: readonly V[]
 }
 const rad = Math.PI / 180
@@ -35,7 +36,7 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
   // World +X points to the one basket. Bounds are expressed in the
   // camera's horizontal basis. Accumulate depth constraints for both teams.
   const team = f.participants ?? []
-  const margin = team.length > 3 ? 0.72 : 0.78
+  const margin = (team.length > 3 ? 0.71 : 0.77) - (f.safeFraction ?? 0)
   let d = base,
     left = -Infinity,
     right = Infinity
@@ -51,8 +52,11 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
     right = Math.min(right, dx * c - dz * s)
   }
   if (team.length) center = 0.45 * lead + 0.55 * (left + right) * 0.5
-  const bottom = Math.atan((team.length ? 0.7 : 0.81) * width),
-    top = Math.atan((0.81 - 0.105 * f.anticipation) * width)
+  const close = !team.length && base < 3.6
+  const bottom = Math.atan(
+      (team.length ? 0.74 : close ? 0.895 - 0.08 * f.anticipation : 0.81) * width,
+    ),
+    top = Math.atan(((close ? 0.93 : team.length ? 0.82 : 0.89) - 0.075 * f.anticipation) * width)
   let near = 0
   for (const a of team) {
     const dx = a.x - player.x,
@@ -61,16 +65,39 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
     d = Math.max(d, Math.abs(dx * c - dz * s - center) / (margin * h) - depth)
     near = Math.min(near, depth)
   }
+  const boardDepth = v + (court.board.x - rim.x) * s
+  const edge = (Math.abs(c) * court.boardSize.z) / 2
+  const boardHeight = court.board.y + court.boardSize.y / 2
+  const boardSpan = Math.abs(u + (court.board.x - rim.x) * c - center) + court.boardSize.z / 2
   const action = f.anticipation
   d = Math.max(
     d,
     base - near * 0.86,
     Math.abs(center) / (0.61 * h),
     Math.abs(u - center) / (0.74 * h) - v,
+    boardSpan / ((team.length ? 0.64 : 0.76) * h) - boardDepth + edge,
     3.8 - v,
   )
   const min = (distance: number) => Math.atan2(height, distance + near) - bottom
-  const max = (distance: number) => Math.atan2(height - rim.y, distance + v) + top
+  const ballDepth = ball ? (ball.x - player.x) * s + (ball.z - player.z) * c : 0
+  if (ball)
+    d = Math.max(
+      d,
+      Math.abs((ball.x - player.x) * c - (ball.z - player.z) * s - center) / (0.76 * h) - ballDepth,
+    )
+  const max = (distance: number) => {
+    const cap =
+      Math.atan2(
+        height - boardHeight,
+        distance + boardDepth + (height > boardHeight ? edge : -edge),
+      ) + top
+    return ball
+      ? Math.min(
+          cap,
+          Math.atan2(height - ball.y - 0.15, distance + ballDepth) + Math.atan(0.76 * width),
+        )
+      : cap
+  }
   if (min(d) > max(d)) {
     let a = d,
       b = d + 18
@@ -79,13 +106,9 @@ export function framing(f: Focus, aspect: number, p: CameraOptions) {
       if (min(m) > max(m)) a = m
       else b = m
     }
-    d += (b - d) * (team.length ? 1 : Math.max(action, clamp((6 - v) / 2, 0, 1)))
+    d = b
   }
-  let pitch = clamp(tilt - 0.04 * action, min(d), max(d))
-  if (ball) {
-    const depth = (ball.x - player.x) * s + (ball.z - player.z) * c
-    pitch = Math.min(pitch, Math.atan2(height - ball.y - 0.15, d + depth) + Math.atan(0.65 * width))
-  }
+  const pitch = clamp(tilt - 0.04 * action, min(d), max(d))
   return {
     x: player.x + c * center - s * d,
     y: height,

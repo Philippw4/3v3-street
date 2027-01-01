@@ -155,6 +155,7 @@ export class Shapes {
     data.positions = positions
     data.normals = normals
     data.indices = indices
+    data.uvs = new Float32Array(n * sides * 2)
     const m = new Mesh('ring', this.scene)
     data.applyToMesh(m)
     return this.add(m, g, at, p)

@@ -209,7 +209,7 @@ export class Match {
       this.pass?.to === a &&
       this.pass.kind !== 'Alley-Oop' &&
       key === 'pass' &&
-      this.actors[target]?.team === a.team &&
+      (target === -1 || this.actors[target]?.team === a.team) &&
       id !== target
     ) {
       a.queuedShot = false

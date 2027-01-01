@@ -4,7 +4,7 @@
 
 Die Bäume von main 092147b und dem Serverstand 5111f28 stimmen überein. Alle 39 veröffentlichten Dateien von Pages c33b9be wurden verglichen. Der ausstehende öffentliche Chromium-Test mit zwei Kontexten ergab 170 übereinstimmende Frames, sechs Plätze und einen wieder freigegebenen Raum. Git-Bundle mit main und gh-pages separat gesichert.
 
-Nach npm ci, npm run build:server und npm run build ohne VITE_WS_URL mit freien Ports 4175 und 8787 ausführen. Für v0.2.0 das Skript aus Commit A verwenden.
+Nach npm ci, npm run build:server und npm run build ohne VITE_SERVER_URL mit freien Ports 4175 und 8787 ausführen. Für v0.2.0 das Skript aus Commit A verwenden.
 
     LP_NUM_THREADS=2 node tests/performance.mjs
 

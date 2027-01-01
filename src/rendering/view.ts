@@ -48,7 +48,7 @@ export function createView(canvas: HTMLCanvasElement) {
   })
   const shadow = s.plane(s.group(), [0, 0.01, 0], 1.38, 0.88, shadowMat)
   shadow.rotation.x = Math.PI / 2
-  const spot = s.ring(shadow.parent as TransformNode, [0, 0.012, 0], 0.95, 0.024, '#ffd12a')
+  const spot = s.ring(shadow.parent as TransformNode, [0, 0.012, 0], 0.91, 0.058, '#ffd12a')
   const follow = new BroadcastCamera()
   const settings = { ...broadcast }
   const ballShadow = s.plane(shadow.parent as TransformNode, [0, 0.02, 0], 0.49, 0.37, shadowMat)
@@ -58,7 +58,8 @@ export function createView(canvas: HTMLCanvasElement) {
   let budget = 1.5
   let clearScore = false
   let rig: ReturnType<typeof avatar>
-  let aspect = 1,
+  let safeFraction = 0,
+    aspect = 1,
     now = 0,
     playing = false,
     anticipation = 0
@@ -67,6 +68,14 @@ export function createView(canvas: HTMLCanvasElement) {
       h = canvas.clientHeight
     if (!w || !h) return
     aspect = w / h
+    const menu = document.getElementById('menu')
+    if (menu) {
+      const css = getComputedStyle(menu)
+      safeFraction = Math.max(
+        0,
+        (2 * Math.max(parseFloat(css.paddingLeft), parseFloat(css.paddingRight))) / w - 0.08,
+      )
+    }
     engine.setHardwareScalingLevel(
       1 /
         Math.min(
@@ -112,8 +121,8 @@ export function createView(canvas: HTMLCanvasElement) {
         squad.push(r)
         players.push(new Vector3())
         projected.push(new Vector3())
-        const color = a.team ? '#ff5257' : '#35d9ff'
-        const marker = s.ink('team' + a.team, 128, 128, (ctx) => {
+        const color = a.team !== me.team ? '#ff5257' : '#35d9ff'
+        const marker = s.ink('team' + color, 128, 128, (ctx) => {
           const g = ctx.createRadialGradient(64, 64, 5, 64, 64, 64)
           g.addColorStop(0, '#100d17bb')
           g.addColorStop(1, '#100d1700')
@@ -128,7 +137,7 @@ export function createView(canvas: HTMLCanvasElement) {
         marker.disableLighting = true
         marker.emissiveColor = Color3.White()
         marker.emissiveTexture = marker.diffuseTexture
-        const sh = s.plane(r.root, [0, 0.016, 0], 1.45, 1.45, marker)
+        const sh = s.plane(r.root, [0, 0.016, 0], 1.45, 1.45, a.id === id ? shadowMat : marker)
         sh.rotation.x = Math.PI / 2
       }
     }
@@ -148,11 +157,17 @@ export function createView(canvas: HTMLCanvasElement) {
       {
         player: local,
         participants: players,
+        safeFraction,
         ball: f.ball,
         anticipation: me.charge >= 0 ? 0.55 : 0,
       },
       aspect,
-      { ...settings, yaw: 90, height: settings.height + 0.74 },
+      {
+        ...settings,
+        yaw: 90,
+        height: settings.height + 0.74,
+        smoothing: settings.smoothing * 1.25,
+      },
       delta,
     )
     camera.fov = shot.fov
@@ -179,7 +194,7 @@ export function createView(canvas: HTMLCanvasElement) {
         : engine._drawCalls.current
     const vp = camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight)
     for (let i = 0; i < players.length; i++) {
-      head.set(players[i].x, 2.18, players[i].z)
+      head.set(players[i].x, 2.04 + f.actors[i].pose.jump, players[i].z)
       Vector3.ProjectToRef(
         head,
         Matrix.IdentityReadOnly,
@@ -217,9 +232,9 @@ export function createView(canvas: HTMLCanvasElement) {
     const { stride } = state
     const root = rig.root
     if (!playing) {
-      camera.fov = 0.41
+      camera.fov = canvas.clientHeight < 330 ? 0.56 : 0.52
       camera.position.set(0, 1.13, -6.27)
-      camera.setTarget(target.set(0, 0.965, 0))
+      camera.setTarget(target.set(0, 0.845, 0))
       root.position.set(0, 0, 0)
       root.rotation.y = -0.23
       rig.preview(now)
