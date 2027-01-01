@@ -1,12 +1,12 @@
 # Streetball 3v3 · v0.2.0 · Online-Alpha
 
-Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private Online-Lobbys für 1v1, 2v2 und 3v3. Die Kamera blickt von hinter dem Angriff zum Korb. Die Alpha ist ein Entwicklungsstand auf dem Feature-Branch. Für Internetspiele benötigt sie ein freigegebenes Backend.
+Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private Online-Lobbys für 1v1, 2v2 und 3v3. Die Kamera blickt von hinter dem Angriff zum Korb. Für Internetspiele benötigt die Alpha einen eingerichteten WSS-Server. Steht im Menü **Online-Info**, sind Training und KI-Partien verfügbar. **Online spielen** erscheint im Build mit Serveradresse.
 
 **Gegen KI** öffnet Modus, Stufe und Figur. **Online spielen** öffnet Gastzugang, Code und Lobby. **Layout** bearbeitet die Match-Tasten. Eine Figur pro Person, cyanfarbenes Team A, rotes Team B und gelber eigener Bodenring. Spiele bis 21 Punkte mit 14 Sekunden Shotclock.
 
 [Gemeinsamer iPhone-Test](docs/MULTIPLAYER.md) · [Match-Steuerung](docs/CONTROLS.md) · [KI](docs/AI_DESIGN.md) · [Protokoll](docs/NETWORK_PROTOCOL.md) · [Hosting](docs/HOSTING.md)
 
-Öffentliche Testversion v0.1.3 unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
+Öffentliche Testversion unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
 
 ## Erste Trainingsrunde
 

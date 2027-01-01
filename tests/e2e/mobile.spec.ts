@@ -70,3 +70,25 @@ test('Training nach Serverausfall und Layout im Querformat', async ({
   await page.screenshot({ path: info.outputPath('Training.png') })
   expect(errors).toEqual([])
 })
+
+test('Öffentlicher Build ohne Spielserver erklärt den lokalen Spielumfang', async ({
+  page,
+  baseURL,
+}) => {
+  const origin = 'https://streetball.invalid'
+  await page.route(origin + '/**', async (route) => {
+    const file = new URL(route.request().url())
+    const response = await page.request.get(new URL(file.pathname, baseURL).href)
+    await route.fulfill({ response })
+  })
+  await page.goto(origin + '/3v3-street/')
+  await expect(page.locator('#start')).toBeEnabled({ timeout: 90000 })
+  await expect(page.locator('#online')).toHaveText('Online-Info')
+  await page.locator('#online').tap()
+  await expect(page.locator('#guest')).toBeHidden()
+  await expect(page.locator('#status')).toContainText('Online-Server ist noch nicht verfügbar')
+  await page.locator('#closeMatch').tap()
+  await page.locator('#solo').tap()
+  await page.locator('#go').tap()
+  await expect(page.locator('#teams')).toContainText('A 0 – 0 B')
+})

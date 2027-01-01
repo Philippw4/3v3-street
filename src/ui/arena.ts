@@ -1,4 +1,4 @@
-import { Client } from '../network/client'
+import { Client, serverURL } from '../network/client'
 import './arena.css'
 import { Clock } from '../core/clock'
 import { clamp, tuning } from '../config/game'
@@ -135,8 +135,14 @@ export function arena(
       }
     }
   })
+  const configured = Boolean(serverURL())
+  if (!configured) el('online').textContent = 'Online-Info'
   function connect() {
-    el('connect').hidden = false
+    el('connect').hidden = !configured
+    if (!configured)
+      status(
+        'Der Online-Server ist noch nicht verfügbar. Du kannst trainieren oder gegen die KI spielen.',
+      )
     el('room').hidden = true
     el('code').textContent = ''
     show('network')
@@ -156,7 +162,7 @@ export function arena(
   el('launch').onclick = () => net.send({ type: 'start' })
   const code = new URLSearchParams(location.search).get('room')
   if (code && /^[A-F0-9]{8}$/i.test(code)) invite.value = code
-  if (net.resume() || invite.value) connect()
+  if ((configured && net.resume()) || invite.value) connect()
   window.addEventListener(
     'pageshow',
     (e) => {

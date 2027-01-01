@@ -6,11 +6,11 @@
 
 **v0.1.2** ergänzt sechs kombinierbare Dribblings, angepasste Animationen und drei Kameras im freien Training. Der Feature-Branch ist auf GitHub gesichert.
 
-**v0.1.3** ist als öffentlicher Teststand auf GitHub Pages verfügbar. Fokus sind Kameraführung, freiere Kombinationen, individuelle Bewegungen und schnellere Sprungwürfe.
+**v0.1.3** war als öffentlicher Teststand auf GitHub Pages verfügbar. Fokus sind Kameraführung, freiere Kombinationen, individuelle Bewegungen und schnellere Sprungwürfe.
 
-**Task 005** bringt v0.1.4 mit Korbkamera, PWA und zwölf Moves, v0.1.5 mit Halbfeldregeln, v0.1.6 mit lokaler Team-KI, v0.1.7 mit privaten WebSocket-Räumen und v0.2.0 als zusammenhängende Online-Alpha. Die aktuelle Entwicklungsarbeit liegt auf feature/v0.2.0-online-alpha.
+**Task 005** bringt v0.1.4 mit Korbkamera, PWA und zwölf Moves, v0.1.5 mit Halbfeldregeln, v0.1.6 mit lokaler Team-KI, v0.1.7 mit privaten WebSocket-Räumen und v0.2.0 als zusammenhängende Online-Alpha. Der Quellbranch main und die statische Auslieferung gh-pages sind getrennt.
 
-**Nach separater Hosting- und Testfreigabe** ist eine Geräteabnahme mit Messungen für Ladezeit, Bildrate, Touch-Verzögerung, Wurftiming und Kamera an den Spielfeldgrenzen. Erst nach Freigabe einen eigenen Folgeauftrag definieren.
+**Nach der Serveranbindung** folgt eine Geräteabnahme mit Messungen für Ladezeit, Bildrate, Touch-Verzögerung, Wurftiming und Kamera an den Spielfeldgrenzen. Erst nach Freigabe einen eigenen Folgeauftrag definieren.
 
 ## Bestätigte langfristige Ziele ohne Terminzusage
 

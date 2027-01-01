@@ -1,6 +1,6 @@
 # Private Spiele und gemeinsamer iPhone-Test
 
-Die öffentliche v0.1.3 enthält dieses Menü noch nicht. Für die Abnahme zuerst einen freigegebenen HTTPS-Build mit einem erreichbaren WSS-Dienst verbinden. Siehe DEPLOYMENT.md. Beide Geräte müssen dieselbe Version verwenden.
+Solange im Menü **Online-Info** steht, enthält die veröffentlichte Version keine Serveradresse. Lokale Spiele bleiben verfügbar. Für die Abnahme zuerst einen freigegebenen HTTPS-Build mit einem erreichbaren WSS-Dienst verbinden. Siehe DEPLOYMENT.md. Beide Geräte müssen dieselbe Version verwenden.
 
 1. In Safari auf zwei Geräten öffnen. Version prüfen, iOS-Versionen und Netze notieren. Für einen echten Internettest ein Gerät im WLAN und eines über Mobilfunk verwenden. Beide quer halten. Optional über Teilen zum Home-Bildschirm hinzufügen und die installierte App starten.
 2. Gerät A wählt **Online spielen**, gibt einen Gastnamen ein und erstellt eine Lobby. Modus 3v3, Schwierigkeit Schwer oder Profi, freie Plätze mit KI füllen. Für ein geschlossenes Zweierspiel Menschen bis auf 2 begrenzen. Den achtstelligen Code weitergeben oder Link kopieren.
