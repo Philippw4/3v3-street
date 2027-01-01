@@ -60,3 +60,7 @@ Stand vor Sicherung ab a6c1b27. 97 Tests und anschließend die ergänzten Kamera
 Letzter gesicherter Stand a5f1d59. Dort 99 Tests bestanden. Wegen parallelem Software-Rendering wurde das Zeitbudget der erweiterten Geometrieprüfung angehoben. Die Geometriegrenzen sind unverändert. Gemeinsame Match-Zustände, Ballaktionen, Druck, Fouls, Kontakt, Ausdauer, Pose, Teamkamera und Match-Pad hinzugefügt. Der Test für Post-up deckte konkurrierende Drehungen von Lauf- und Verteidigungslogik auf. Die Haltungssteuerung übernimmt nun die vorherige Ausrichtung. Nächster Schritt ist die lokale Integration mit KI und Moduswahl. Internetbetrieb und Hardwaretests offen.
 
 Alle elf neuen Havok-Matchfälle sowie TypeScript und ESLint bestanden. Der isolierte Wiederholungslauf des letzten WebKit-Altfalles war erfolgreich. Damit sind alle 18 ursprünglichen Browserfälle geprüft.
+
+### v0.1.6 · Lokale Spiele und Team-KI
+
+Gesicherte Basis 890736c. Lokales Menü, sechs animierte Akteure, Match-HUD, Tasteneditor, Ergebnis und neue Runde integriert. Auf die perspektivisch korrekte Achse im Touch-Test umgestellt. Zweimal 24 vollständige KI-Partien. Zweiter Lauf mit elf Regeltests zusammen 35/35 bestanden. Siehe AI_DESIGN.md. Nächster Schritt ist der autoritative Server mit privaten Räumen. Kein produktiver Host eingerichtet.

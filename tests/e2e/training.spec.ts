@@ -120,7 +120,7 @@ test.describe('Touch', () => {
       await send('touchStart', move, sprint, shoot)
       await expect(hud).toHaveAttribute('data-motion', 'Sprint')
       await expect(hud).toHaveAttribute('data-ball', 'charging')
-      expect(Number(await hud.getAttribute('data-x'))).toBeGreaterThan(-3.35)
+      expect(Number(await hud.getAttribute('data-z'))).toBeLessThan(0)
       await send('touchCancel')
       await expect(hud).toHaveAttribute('data-motion', 'Idle')
       await expect(hud).toHaveAttribute('data-ball', 'held')

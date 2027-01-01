@@ -78,7 +78,7 @@ export function developer(
     const frame = series[(count + 599) % 600]
     const ms = (n?: number) => (n ? n.toFixed(1) + ' ms' : '–')
     return [
-      '3v3-street v0.1.5 · ' + game.player.name + ' · ' + profile.quality,
+      '3v3-street v0.1.6 · ' + game.player.name + ' · ' + profile.quality,
       (frame ? (1000 / frame).toFixed(1) : '–') +
         ' FPS · Ø ' +
         (total ? ((count * 1000) / total).toFixed(1) : '–') +

@@ -1,3 +1,4 @@
+import { arena } from './ui/arena'
 import { display } from './ui/display'
 import { moves } from './config/dribbling'
 import './ui/style.css'
@@ -70,7 +71,8 @@ async function boot() {
   document.addEventListener(
     'touchmove',
     (e) => {
-      if (!(e.target instanceof Element && e.target.closest('#lab'))) e.preventDefault()
+      if (!(e.target instanceof Element && e.target.closest('#lab, .scroll, #change')))
+        e.preventDefault()
     },
     { signal, passive: false },
   )
@@ -124,11 +126,19 @@ async function boot() {
     fps.hidden = !fps.hidden
     el('fps').setAttribute('aria-pressed', String(!fps.hidden))
   }
+  const games = arena(
+    view,
+    physics,
+    signal,
+    () => roster.indexOf(game.player),
+    () => mode(false),
+  )
   function draw() {
     if (document.hidden || innerWidth < innerHeight) return
     advance()
     const seconds = Math.min(0.1, (last - frame) / 1000)
     frame = last
+    if (games(seconds)) return
     const pos = view.draw(game, seconds)
     if (playing) {
       const state = game.state,

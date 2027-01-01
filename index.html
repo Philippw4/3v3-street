@@ -10,7 +10,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Streetball" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Streetball 3v3 · Freies Training</title>
+    <title>Streetball 3v3 · Urban Street</title>
     <link rel="icon" href="./src/ui/ball.svg" />
   </head>
   <body>
@@ -29,8 +29,10 @@
       <header>
         <h1><img src="./src/ui/ball.svg" alt="" />Streetball <em>3v3</em></h1>
         <div class="tools">
+          <button id="solo" class="playmode">Gegen KI</button>
+          <button id="layout">Layout</button>
           <button id="full">Vollbild</button
-          ><button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.5</small>
+          ><button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.1.6</small>
         </div>
       </header>
       <section id="roster">
@@ -61,6 +63,48 @@
         </div>
       </section>
     </main>
+    <section id="arena" hidden>
+      <div id="tags"></div>
+      <div id="pad" hidden>
+        <div id="mstick" hidden><i></i></div>
+      </div>
+      <div id="board">
+        <div id="line"><strong id="teams"></strong><strong id="timer"></strong></div>
+        <div id="myName"></div>
+        <div id="power"><i></i></div>
+      </div>
+      <div id="notice"></div>
+      <div id="net"></div>
+      <button id="quit">Verlassen</button>
+      <div id="gauge" hidden><i></i><b></b></div>
+      <div id="change" hidden>
+        Verschieben · Größe <input type="range" min=".7" max="1.6" step=".05" id="scale" /><button
+          id="restore"
+        >
+          Standard</button
+        ><button id="done">Fertig</button>
+      </div>
+    </section>
+    <dialog id="panel" class="scroll">
+      <div id="local">
+        <h2>Gegen KI spielen</h2>
+        <div class="form">
+          <label>Modus<select id="size"></select></label>
+          <label>Schwierigkeit<select id="level"></select></label>
+          <label>Dein Spieler<select id="pick"></select></label>
+        </div>
+        <p>Erster Treffer bestimmt den Ballbesitz. Danach bis 21 mit 14 Sekunden pro Angriff.</p>
+        <button id="go" class="primary">Spiel starten</button>
+      </div>
+      <div id="result" hidden>
+        <h2 id="winner"></h2>
+        <p id="mvp"></p>
+        <table></table>
+        <button class="primary" id="again">Erneut spielen</button>
+        <button id="reselect">Auswahl</button>
+      </div>
+      <button id="closeMatch">Zurück</button>
+    </dialog>
     <section id="hud" hidden>
       <div class="top">
         <div id="identity">

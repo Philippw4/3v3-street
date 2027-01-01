@@ -149,6 +149,7 @@ export class Match {
       this.clear = false
     }
     if (change || this.shot) {
+      for (const player of this.actors) if (player.slot.bot) player.input.stance = false
       this.clock = rules.clock
       this.possessions.push(this.possessionTime)
       this.possessionTime = 0
@@ -235,7 +236,7 @@ export class Match {
         this.touch = id
         this.loose({ x: -2.3, y: 1.75, z: 2 * this.random() - 1 })
         this.say('Ball frei')
-      } else if (dist(a.s, b.s) < 0.81 && this.random() < 0.14) this.foul(a)
+      } else if (dist(a.s, b.s) < 0.81 && this.random() < 0.085) this.foul(a)
       else a.stun = 0.26
     }
   }
@@ -304,7 +305,7 @@ export class Match {
       if (
         dist(a.s, this.ball) < (a.input.stance ? 0.59 : 0.39) &&
         this.ball.y < a.p.height / 100 + a.rise &&
-        this.random() < 0.03 + a.p.stats[7] * 0.001
+        this.random() < 0.004 + a.p.stats[7] * 0.00029
       ) {
         this.control(a)
         return
@@ -431,7 +432,7 @@ export class Match {
           if (a.rise < 0.12 || a.stun) continue
           const hand = a.hand(a.pose(false))
           if (Math.hypot(dist(b, hand), b.y - hand.y) < 0.235) {
-            if (this.random() < a.p.stats[8] * 0.0087) {
+            if (this.random() < a.p.stats[8] * 0.0048) {
               shot.blocked = true
               a.stat.blocks++
               this.touch = a.id
