@@ -1,3 +1,5 @@
+import type { Frame } from '../match/game'
+import { roster } from '../game/characters/roster'
 import { playerPose } from '../game/simulation/pose'
 import { BroadcastCamera, broadcast } from './camera'
 import { Matrix } from '@babylonjs/core/Maths/math.vector'
@@ -80,7 +82,92 @@ export function createView(canvas: HTMLCanvasElement) {
     const accent = s.mat(p.color)
     spot.material = accent
   }
+
+  const group = s.group()
+  const hint = s.ring(group, [0, 0.04, 0], 0.85, 0.044, '#ffec99')
+  const squad: ReturnType<typeof avatar>[] = []
+  function clearMatch() {
+    for (const r of squad) r.root.dispose()
+    squad.length = 0
+    group.setEnabled(false)
+    rig.root.setEnabled(true)
+    shadow.setEnabled(true)
+  }
+  let animationMs = 0,
+    drawCalls = 0
+  function match(f: Frame, id: number, delta: number) {
+    const counter = engine._drawCalls.current
+    const me = f.actors[id]
+    if (!squad.length) {
+      mode(true)
+      group.setEnabled(true)
+      rig.root.setEnabled(false)
+      shadow.setEnabled(false)
+      for (const a of f.actors) {
+        const r = avatar(s, roster[a.index])
+        squad.push(r)
+        const circle = s.ring(r.root, [0, 0.028, 0], 1.13, 0.052, a.team ? '#ff5257' : '#35d9ff')
+        circle.isPickable = false
+        const sh = s.plane(r.root, [0.05, 0.011, 0.1], 1.65, 1.08, shadowMat)
+        sh.rotation.x = Math.PI / 2
+      }
+    }
+    now += delta
+    const start = performance.now()
+    const players = f.actors.map((a) => {
+      const r = squad[a.id],
+        p = a.pose
+      r.root.position.set(p.x, 0, p.z)
+      r.root.rotation.y = p.yaw
+      r.animate(p, a.walk, a.stride, a.brake, now, a.id !== f.owner)
+      return { x: p.x, y: 0, z: p.z }
+    })
+    animationMs = performance.now() - start
+    const local = players[id]
+    const shot = follow.frame(
+      {
+        player: local,
+        participants: players,
+        ball: f.ball,
+        anticipation: me.charge >= 0 ? 0.55 : 0,
+      },
+      aspect,
+      { ...settings, yaw: 90, height: settings.height + 0.74 },
+      delta,
+    )
+    camera.fov = shot.fov
+    camera.position.set(shot.x, shot.y, shot.z)
+    camera.setTarget(
+      target.set(
+        shot.x + Math.sin(shot.yaw),
+        shot.y - Math.tan(shot.pitch),
+        shot.z + Math.cos(shot.yaw),
+      ),
+    )
+    spot.material = s.mat('#ffe035')
+    spot.position.set(local.x, 0.04, local.z)
+    hint.setEnabled(!!f.indicator)
+    if (f.indicator) hint.position.set(f.indicator.x, 0.035, f.indicator.z)
+    ball.position.set(f.ball.x, f.ball.y, f.ball.z)
+    ball.rotation.z += delta * 6
+    ballShadow.position.set(f.ball.x, 0.019, f.ball.z)
+    ballShadow.visibility = 0.78
+    scene.render()
+    drawCalls =
+      engine._drawCalls.current >= counter
+        ? engine._drawCalls.current - counter
+        : engine._drawCalls.current
+    return players.map(({ x, z }) =>
+      Vector3.Project(
+        new Vector3(x, 2.18, z),
+        Matrix.IdentityReadOnly,
+        scene.getTransformMatrix(),
+        camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight),
+      ),
+    )
+  }
   function mode(play: boolean) {
+    if (!play) clearMatch()
     playing = play
     if (play && !world) world = court(s)
     world?.root.setEnabled(play)
@@ -194,6 +281,9 @@ export function createView(canvas: HTMLCanvasElement) {
   return {
     engine,
     settings,
+    match,
+    animation: () => animationMs,
+    drawCalls: () => drawCalls,
     clearScore: () => clearScore,
     yaw: () => (settings.yaw * Math.PI) / 180,
     scene,

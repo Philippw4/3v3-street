@@ -13,7 +13,8 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    # Legacy Pages still serves gh-pages until the hosted WSS endpoint is configured.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.VITE_SERVER_URL != '')
     uses: ./.github/workflows/ci.yml
     with:
       pages: true

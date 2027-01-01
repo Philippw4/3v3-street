@@ -1,3 +1,5 @@
+import { arena } from './ui/arena'
+import { display } from './ui/display'
 import { moves } from './config/dribbling'
 import './ui/style.css'
 import { developer } from './ui/developer'
@@ -25,8 +27,13 @@ async function boot() {
   const { engine } = view
   const signalOwner = new AbortController(),
     { signal } = signalOwner
+  display(signal)
+  performance.mark('physics-start')
   const [hk] = await Promise.all([
-    Havok({ locateFile: () => wasm }),
+    Havok({ locateFile: () => wasm }).then((api) => {
+      performance.measure('havok-init', 'physics-start')
+      return api
+    }),
     document.fonts.load('italic 900 78px "Barlow Condensed"'),
   ])
   const physics = new HavokBall(engine, hk)
@@ -68,7 +75,8 @@ async function boot() {
   document.addEventListener(
     'touchmove',
     (e) => {
-      if (!(e.target instanceof Element && e.target.closest('#lab'))) e.preventDefault()
+      if (!(e.target instanceof Element && e.target.closest('#lab, .scroll, #change')))
+        e.preventDefault()
     },
     { signal, passive: false },
   )
@@ -122,11 +130,19 @@ async function boot() {
     fps.hidden = !fps.hidden
     el('fps').setAttribute('aria-pressed', String(!fps.hidden))
   }
+  const games = arena(
+    view,
+    physics,
+    signal,
+    () => roster.indexOf(game.player),
+    () => mode(false),
+  )
   function draw() {
     if (document.hidden || innerWidth < innerHeight) return
     advance()
     const seconds = Math.min(0.1, (last - frame) / 1000)
     frame = last
+    if (games(seconds)) return
     const pos = view.draw(game, seconds)
     if (playing) {
       const state = game.state,

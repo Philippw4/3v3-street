@@ -1,0 +1,16 @@
+{
+  "id": "/3v3-street/",
+  "start_url": "/3v3-street/",
+  "scope": "/3v3-street/",
+  "name": "Streetball 3v3",
+  "short_name": "Streetball",
+  "lang": "de",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101114",
+  "theme_color": "#101012",
+  "icons": [
+    { "src": "street192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "street512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,347 @@
+.playmode {
+  background: #ffd226;
+  color: #121315;
+  font: var(--display);
+  font-size: clamp(14px, 2.1vw, 25px);
+  padding: 0.43em 0.8em;
+  transform: skew(-6deg);
+  text-transform: uppercase;
+}
+#panel {
+  border: 1px solid #49484c;
+  background: linear-gradient(120deg, #202127, #121318 75%);
+  color: white;
+  max-height: 90dvh;
+  max-width: 90vw;
+  width: max-content;
+  padding: clamp(15px, 4vh, 42px) 4vw;
+  box-shadow: 0 12px 64px #000b;
+  border-top: 4px solid #ffd226;
+  touch-action: pan-y;
+  overflow: auto;
+}
+#panel::backdrop {
+  background: #08090bcb;
+}
+#panel h2 {
+  color: #ffd226;
+  font-size: clamp(26px, 6.8vh, 64px);
+  margin: 0 0 0.45em;
+}
+#panel .form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  margin-block: 1em;
+}
+#panel label {
+  display: grid;
+  gap: 0.45em;
+  color: #bbb;
+}
+#panel input,
+#panel select {
+  background: #090b0f;
+  border: 1px solid #626168;
+  border-radius: 4px;
+  padding: 0.52em;
+  font: 600 16px Barlow;
+  color: white;
+  min-width: 9em;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#panel button,
+#change button,
+#quit {
+  font: var(--display);
+  text-transform: uppercase;
+  font-size: clamp(15px, 3.8vh, 23px);
+  padding: 0.6em 1em;
+  color: white;
+  background: #32333a;
+  margin: 0.16em 0.4em 0.16em 0;
+}
+#panel .primary,
+#change #done {
+  background: #ffd226;
+  color: #101114;
+}
+#panel button:disabled {
+  opacity: 0.42;
+}
+#panel table {
+  border-collapse: collapse;
+  font-size: clamp(11px, 1.52vw, 19px);
+  margin: 0.55em 0 1em;
+  text-align: center;
+  width: 100%;
+}
+#panel td {
+  padding: 0.32em 0.52em;
+  border-bottom: 1px solid #ffffff25;
+}
+#panel tr:first-child {
+  color: #ffd226;
+}
+#arena,
+#pad,
+#tags {
+  position: absolute;
+  inset: 0;
+}
+#arena {
+  z-index: 2;
+}
+#pad button,
+#mstick {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(42px, var(--diameter), 130px);
+  aspect-ratio: 1;
+  border: 1.6px solid #fff9;
+  border-radius: 50%;
+  background: #101116bb;
+  box-shadow:
+    inset 0 0 10px #ffffff1a,
+    0 4px 10px #0003;
+  color: white;
+  font: var(--display);
+  text-transform: uppercase;
+  font-size: clamp(10px, 2.88vh, 22px);
+}
+#pad button:first-of-type,
+#pad button:active,
+#pad button.picked {
+  background: #ffcf29ed;
+  color: #141318;
+  border-color: #fff9;
+}
+#mstick {
+  --diameter: 20vh;
+  background: #10111655;
+  display: grid;
+  place-items: center;
+}
+#mstick i {
+  border-radius: 50%;
+  width: 43%;
+  aspect-ratio: 1;
+  background: #ffdd56;
+}
+#tags span,
+#board,
+#gauge,
+#notice,
+#net {
+  position: absolute;
+  pointer-events: none;
+  background: #0d0e13da;
+}
+#tags span {
+  font: 700 clamp(10px, 2.6vh, 18px) 'Barlow Condensed';
+  padding: 0.15em 0.42em;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+#tags .you {
+  color: #ffd226;
+}
+#tags .blue {
+  color: #57e7ff;
+}
+#tags .red {
+  color: #ff8585;
+}
+#board {
+  left: max(1.7vw, env(safe-area-inset-left));
+  top: var(--top);
+  padding: 0.5em 0.75em;
+  font-size: clamp(11px, 2.65vh, 20px);
+  border-left: 3px solid #ffd226;
+}
+#line {
+  display: flex;
+  gap: 0.7em;
+  justify-content: space-between;
+  font-size: 1.96em;
+}
+#timer {
+  color: #ffd226;
+}
+#myName {
+  margin: 0.28em 0;
+}
+#power {
+  background: #555;
+  height: 0.36em;
+}
+#power i {
+  display: block;
+  height: 100%;
+  background: #ffd226;
+}
+#notice,
+#net {
+  bottom: var(--bottom);
+  left: 42%;
+  transform: translateX(-50%);
+  padding: 0.45em 0.82em;
+  font-size: clamp(12px, 3.3vh, 22px);
+  width: max-content;
+  max-width: 45vw;
+  text-align: center;
+}
+#net {
+  bottom: auto;
+  top: var(--top);
+  color: #ffd226;
+}
+#notice:empty,
+#net:empty {
+  display: none;
+}
+#quit {
+  position: absolute;
+  right: max(1.5vw, env(safe-area-inset-right));
+  top: var(--top);
+  background: #121216cd;
+  font-size: clamp(12px, 3vh, 23px);
+}
+#gauge {
+  height: 28vh;
+  width: clamp(10px, 3vh, 22px);
+  border: 2px solid white;
+  box-shadow: 0 0 5px #111;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#gauge i,
+#gauge b {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  background: #ffd226;
+}
+#gauge b {
+  background: #48ff90;
+}
+#change {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  padding: 0.5em;
+  background: #15151a;
+}
+#turn {
+  z-index: 10;
+}
+@media (max-width: 740px) {
+  .tools {
+    gap: 1vw;
+  }
+  .tools small {
+    font-size: 10px;
+  }
+  .playmode {
+    padding: 0.5em;
+  }
+  .tools button:not(.playmode) {
+    font-size: 11px;
+  }
+}
+#online {
+  background: #ffcf29;
+}
+#solo {
+  background: #35353a;
+  color: white;
+}
+#status {
+  color: #ffd226;
+  max-width: 60vw;
+  overflow-wrap: anywhere;
+}
+#members {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+  font-size: clamp(12px, 3.8vh, 19px);
+}
+#members > div {
+  background: #101216;
+  border-left: 3px solid #35d9ff;
+  padding: 0.35em;
+}
+#members > div + div {
+  border-color: #ff5257;
+}
+#members button {
+  font: 600 0.94em Barlow;
+  text-transform: none;
+  padding: 0.3em 0.6em;
+}
+#members button:disabled {
+  opacity: 1;
+  background: none;
+}
+#network select {
+  min-width: 6em;
+  padding: 0.22em;
+}
+#network .form {
+  margin: 0.5em 0;
+  gap: 0.6em;
+}
+#network .form label {
+  font-size: clamp(12px, 3vh, 17px);
+}
+#notice {
+  left: max(1.7vw, env(safe-area-inset-left));
+  transform: none;
+  max-width: 38vw;
+}
+@media (max-height: 500px) {
+  #panel {
+    padding: 2vh 2vw;
+    max-height: 96dvh;
+  }
+  #panel h2 {
+    margin-bottom: 0.22em;
+  }
+}
+#layout {
+  color: #fff;
+  background: #1b1c21;
+  padding: 0.68em 0.7em;
+  border: 1px solid #4d4d52;
+  border-radius: 4px;
+}
+#panel #status {
+  margin-top: 0.35em;
+}
+#code {
+  margin-left: 0.5em;
+  letter-spacing: 0.07em;
+  color: #fff;
+}
+#network h2 {
+  flex-wrap: wrap;
+}
+#pad button {
+  --half: clamp(21px, calc(var(--diameter) / 2), 65px);
+  left: clamp(
+    calc(env(safe-area-inset-left) + var(--half)),
+    var(--x),
+    calc(100% - env(safe-area-inset-right) - var(--half))
+  );
+  top: clamp(
+    calc(env(safe-area-inset-top) + var(--half)),
+    var(--y),
+    calc(100% - env(safe-area-inset-bottom) - var(--half))
+  );
+}
+#panel {
+  max-width: min(94vw, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: min(96dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}

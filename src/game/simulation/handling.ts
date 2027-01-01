@@ -35,10 +35,11 @@ export function handling(game: Training) {
     pivot: 0,
   }
   if (!a) return out
-  const q = dribble.phase
+  const second = a.kind === 'doubleCross' && dribble.phase >= 0.5
+  const q = a.kind === 'doubleCross' ? dribble.phase * 2 - Number(second) : dribble.phase
   const kind = a.kind,
-    start = -a.from
-  const swap = moves[kind].swap
+    start = second ? a.from : -a.from
+  const swap = moves[kind].swap || kind === 'doubleCross'
   const window = smooth(q / 0.29) * smooth((1 - q) / 0.28)
   const wave = Math.sin(q * Math.PI)
   const span = kind === 'cross' ? style.transfer : 0.56
@@ -52,7 +53,11 @@ export function handling(game: Training) {
     t.radius +
     ((q >= impact && kind === 'hesitation' ? apex : height * size) - t.radius) *
       (2 * hit - hit * hit)
-  out.y = mix(mix(normalY, drop, smooth(q / 0.195)), apex, smooth((q - 0.88) / 0.12))
+  out.y = mix(
+    mix(second ? apex : normalY, drop, smooth(q / 0.195)),
+    apex,
+    smooth((q - 0.88) / 0.12),
+  )
   out.hand = start * (1 - 2 * change)
   out.x = out.hand * (radius + 0.13 * window)
   out.z = mix(normalZ, -0.5, window)
@@ -63,6 +68,24 @@ export function handling(game: Training) {
   out.shift = wave * start * (0.14 - 0.28 * change)
   out.open = window * 0.57
   switch (kind) {
+    case 'sizeUp':
+      out.shift = 0.19 * start * Math.sin(2 * Math.PI * q)
+      out.x = start * (radius + 0.18 * wave)
+      out.open = 0.5 * Math.sin(2 * Math.PI * q)
+      break
+    case 'inOut':
+      out.x = start * (radius - 0.34 * Math.sin(2 * Math.PI * q) * window)
+      out.z -= 0.36 * window
+      out.shift = -start * 0.16 * Math.sin(2 * Math.PI * q)
+      break
+    case 'sideHop':
+      out.pivot = a.dir * wave
+      out.split = 0.2 * wave
+      out.sink = 0.21 * wave - 0.22 * window * window
+      out.x = start * (radius + 0.22 * wave)
+      break
+    case 'doubleCross':
+    case 'runningCross':
     case 'cross':
       out.z -= 0.25 * window
       out.sink += 0.065 * window
@@ -97,6 +120,7 @@ export function handling(game: Training) {
       out.x = start * (radius + 0.17 * window)
       out.split = 0.26 * a.dir * Math.sin(2 * Math.PI * q)
       break
+    case 'retreat':
     case 'stepback':
       out.open = 0.12 * window
       out.sink = 0.18 * Math.sin(Math.PI * smooth(q))

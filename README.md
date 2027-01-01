@@ -1,10 +1,14 @@
-# Streetball 3v3 · v0.1.3
+# Streetball 3v3 · v0.2.0 · Online-Alpha
 
-**Freies Training auf Urban Street** mit sechs Dribbling-Moves, frei verkettbaren Aktionen und drei niedrigen Seitenkameras. Kader und Spielregeln bleiben erhalten.
+Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private Online-Lobbys für 1v1, 2v2 und 3v3. Die Kamera blickt von hinter dem Angriff zum Korb. Für Internetspiele benötigt die Alpha einen eingerichteten WSS-Server. Steht im Menü **Online-Info**, sind Training und KI-Partien verfügbar. **Online spielen** erscheint im Build mit Serveradresse.
 
-Öffentliche Testversion v0.1.3 unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
+**Gegen KI** öffnet Modus, Stufe und Figur. **Online spielen** öffnet Gastzugang, Code und Lobby. **Layout** bearbeitet die Match-Tasten. Eine Figur pro Person, cyanfarbenes Team A, rotes Team B und gelber eigener Bodenring. Spiele bis 21 Punkte mit 14 Sekunden Shotclock.
 
-## Erste Runde
+[Gemeinsamer iPhone-Test](docs/MULTIPLAYER.md) · [Match-Steuerung](docs/CONTROLS.md) · [KI](docs/AI_DESIGN.md) · [Protokoll](docs/NETWORK_PROTOCOL.md) · [Hosting](docs/HOSTING.md)
+
+Öffentliche Testversion unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
+
+## Erste Trainingsrunde
 
 1. Im Querformat öffnen. Einen Spieler antippen und **Training starten** wählen. Optional vorher FPS einschalten.
 2. Links aufsetzen und ziehen. Rechts **Sprint** halten. Mit **Wurf** aufladen und loslassen, sobald die weiße Markierung im grünen Bereich liegt.
@@ -15,11 +19,11 @@ Am Desktop bewegen WASD oder Pfeiltasten den Spieler. Shift sprintet. Die Leerta
 
 ## Dribbling
 
-Im Training die Taste **Dribble** antippen oder dort eine Geste beginnen. Der Finger darf die Taste verlassen. **?** oder **H** zeigt die Hilfe und die letzte Aktion.
+Stick ausrichten und **Dribble** antippen oder G drücken. Die Auswahl berücksichtigt zwölf Moves. Direkte Gesten sind im Training optional. Der Finger darf die Taste verlassen. **?** oder **H** zeigt die Hilfe und die letzte Aktion.
 
 | Move             | Touch                             | Tastatur |
 | ---------------- | --------------------------------- | -------- |
-| Hesitation       | kurz tippen                       | F        |
+| Hesitation       | kontextabhängig im Stand          | F        |
 | Crossover        | links oder rechts                 | Q oder E |
 | Between the Legs | nach oben                         | R        |
 | Behind the Back  | diagonal nach links oder rechts   | Z oder C |
@@ -30,14 +34,14 @@ Zum Ausprobieren zuerst tippen, dann nach dem ersten Viertel der Finte nach rech
 
 ## Lokale Testeinstellungen
 
-Im Training zweimal schnell auf **Punkte** tippen oder F8 drücken. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
+Zur [Installation auf dem Homescreen](docs/PWA.md). Im Training zweimal schnell auf **Punkte** tippen oder F8 drücken. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
 
-- **Kamera A** bietet die Presets Close, Balanced und Wide. Die zwölf Parameter wirken auf die Kameraführung. Beim Dribbeln folgt die Kamera der Figur. Während des Wurfs öffnet sie den Bildausschnitt für den Korb. An den Rändern schützt ein seitlicher Grenzwert vor dem Korbständer und den Zäunen. „Kopieren“ exportiert die gewählte Konfiguration als JSON.
+- **Korbkamera** bietet die Presets Close, Balanced und Wide. Die zwölf Parameter wirken auf die Kameraführung. Beim Dribbeln folgt die Kamera der Figur. Während des Wurfs öffnet sie den Bildausschnitt für den Korb. An den Rändern schützt ein seitlicher Grenzwert vor dem Korbständer und den Zäunen. „Kopieren“ exportiert die gewählte Konfiguration als JSON.
 - **Training** verändert nur die lokalen Versuchsparameter. „Wurftempo ×“ zwischen zwei Würfen einstellen. 1,00 entspricht bei Philipp 700 ms, 1,25 ergibt 560 ms. Die fünf Profile bleiben unverändert. „Kopieren“ liefert das gesamte lokale Profil.
 - **Performance** bietet vier Auflösungsbudgets. „Messung neu starten“ beginnt ein neues Zeitfenster. Optional die Anzeige im Spiel einschalten und das Menü schließen. Nach dem Test erneut öffnen und „Kopieren“ wählen. Wenn die Zwischenablage gesperrt ist, den markierten Text im Exportfeld verwenden.
 - **Alles zurücksetzen** stellt in allen Bereichen die Ausgangswerte wieder her. Der Kreispfeil auf dem Court startet eine neue Einheit mit den gewählten Einstellungen.
 
-Die Werte liegen im Browser dieses Geräts unter `3v3-street:training:3`. Ohne Speicherzugriff gelten sie bis zum Neuladen. Es gibt keine automatische Übertragung. Die Auswahl der Grafikeinstellung verändert ausschließlich die Renderauflösung.
+Die Werte liegen im Browser dieses Geräts unter `3v3-street:training:4`. Ohne Speicherzugriff gelten sie bis zum Neuladen. Es gibt keine automatische Übertragung. Die Auswahl der Grafikeinstellung verändert ausschließlich die Renderauflösung.
 
 ## Cloud-Entwicklung
 
@@ -48,7 +52,7 @@ npm ci
 npm run dev
 ```
 
-Der Dev-Server verwendet Port 3000 und den Pfad `/3v3-street/`. Für die Produktion `npm run build`, danach optional `npm run preview`. Nur dist wird ausgeliefert. TypeScript, Babylon.js, Havok und Vite laufen ohne externen Spielserver. Die mitgelieferten Barlow-Schriften stehen unter SIL OFL. Die übrigen Laufzeitlizenzen erzeugt Vite unter assets/licenses.md.
+Der Dev-Server verwendet Port 3000 und den Pfad `/3v3-street/`. Für die Produktion `npm run build`, danach optional `npm run preview`. Nur dist wird ausgeliefert. Training und lokale Spiele benötigen keinen Spielserver. Online in der Cloud mit `npm run build:server` und `npm start` in einem zweiten Terminal. Das statische Frontend separat bauen. Die mitgelieferten Barlow-Schriften stehen unter SIL OFL. Die übrigen Laufzeitlizenzen erzeugt Vite unter assets/licenses.md.
 
 ## Dokumentation
 

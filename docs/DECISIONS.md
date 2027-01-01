@@ -60,3 +60,14 @@ Die bisherigen drei Profile erzwangen auch weit vom Korb eine gemeinsame Ansicht
 - Die Wischschwelle beträgt 5,7 % der kurzen Seite, mindestens 19 und höchstens 38 CSS-Pixel. Auf 390 Pixeln sind das 22,23 statt 25,35 Pixel. Zeitgrenzen, Abbruch, Einzelkommando, Kreis- und Richtungsprüfung bleiben erhalten.
 - Die Folge Hesitation, Crossover, Between the Legs, Behind the Back, Spin und Stepback kostet ohne Regenerationspause je nach Profil etwa 26,4 bis 35,8 von 100. Der Preis pro Move bleibt vorerst bestehen. Erst bei verfrühter Erschöpfung im Gerätetest einen niedrigeren lokalen Verbrauchsfaktor vergleichen. Die Spielbarkeit des zeitlich kürzeren Green-Fensters ist auf dem Gerät separat zu prüfen.
 - Keine neuen Bibliotheken oder Fremdassets. Die veränderte Himmelsgeometrie verwendet dieselbe eigene Textur. Die Wettkampfregeln und übrigen Spielmodi bleiben außerhalb dieses Auftrags.
+
+## Task 005 · Kamera und Eingabe
+
+Die Korbrichtung löst die seitliche Kamera ab. Welt +X ist vorwärts und −Z rechts. Auf dem Smartphone liegt der Korb oberhalb der Figur. Wettkämpfe berücksichtigen alle aktiven Spieler. Die drei Trainingsprofile sind frei anpassbar. Die bisherige Eingabe bleibt als zusätzliche Direktwahl im Training nutzbar. Vorgabe ist die einzelne Dribble-Taste mit Richtung über den Stick. Alle Gewichtungen in context.ts sind vorläufig. Der Shot Meter und die bestätigten Attribute aus v0.1.3 bleiben erhalten.
+
+## Task 005
+
+- Kamera A ist aufgehoben. Neue feste Korbrichtung mit separater Tiefenanpassung und gemeinsamer Halbfeldansicht. Eine Dribbling-Taste entscheidet per Kontext, die direkten Trainingsgesten bleiben optional.
+- Vorhandene TypeScript-Module werden wiederverwendet. Der Node-Test mit NullEngine und Havok war erfolgreich. Damit bleibt eine einzige Flugphysik. Das Paket ws genügt für private Räume mit maximal sechs Gästen, eigenem Eingabeprotokoll und serverseitiger Spieluhr. Kein zusätzlicher Raumdienst oder Datenbankbetrieb. Die Empfehlung Colyseus kann bei einer späteren Verteilung auf mehrere Prozesse neu bewertet werden.
+- Einfache Gastidentität mit serverseitig widerrufbarer Wiederaufnahme, Rematch zurück in dieselbe Lobby. Jede Runde bekommt einen neuen Spielkern. In Tests wählt NODE_ENV=test einen reproduzierbaren Spiel-Seed. Produktiv keine Testkonfiguration verwenden.
+- Offene Regel- und Balancingfragen stehen in GAME_DESIGN.md und AI_DESIGN.md. Keine Freigabe von main, öffentlichem Spiel, Dienstbuchung oder Folgesystemen.

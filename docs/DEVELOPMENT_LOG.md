@@ -44,3 +44,47 @@ Nach Freigabe durch den Product Owner hat der [Pages-Lauf](https://github.com/Ph
 ## Veröffentlichung v0.1.3
 
 Nach gesonderter Freigabe durch den Product Owner hat der [Pages-Lauf](https://github.com/Philippw4/3v3-street/actions/runs/53052192952) den Build aus a96e020 mit Commit f0bb058 veröffentlicht. Alle 34 Dateien auf der öffentlichen Seite stimmen bytegenau mit dem geprüften Paket überein. Chromium und WebKit luden v0.1.3 und Havok. Nach dem Trainingsstart per Touch folgten Behind the Back, Stepback und ein Wurf nach 700 ms mit Philipp. Beide Browser zeigten einen perfekten Dreier und die Ballrückgabe ohne erfasste Lade- oder Seitenfehler. Der Praxistest auf dem iPhone bleibt offen. Kein Merge und keine Änderung an main.
+
+## Task 005 · Road to Online Alpha
+
+Ausgangsstand a6c1b27 mit vollständigen Quellen und gesondertem Pages-Build f0bb058. Kein offener PR. main fehlt weiterhin. Die Feature-Historie enthält die vollständige Ausgangsbasis. Keine Veröffentlichung oder Änderung an main.
+
+### v0.1.4 · Kamera, PWA und Dribbling
+
+Blick hinter dem Angriff, fest auf +X orientiert. Dynamische Tiefenbegrenzung für das Halbfeld und weitere Akteure. Drei Presets, lokales Kameraprofil unter training:4, installierbare App mit Vollbildalternative. Zwölf Moves aus Bewegung, Spielertyp, Hand, Raum und Energie. G oder Antippen wählt automatisch. Direkte Gesten und Tasten ergänzen das Training. Eine Vormerkung bleibt das Maximum. Erste Sichtkontrolle bei 844 × 390 ergab eine Überlagerung mit dem Brett. Daher wandert die Punktzahl nach links.
+
+Stand vor Sicherung ab a6c1b27. 97 Tests und anschließend die ergänzten Kamera- und Kontextfälle erfolgreich. Produktionsvorschau mit Touch und Reload in Chromium und WebKit geprüft. Nächster Schritt ist der gemeinsame regelbasierte Spielkern. Offen bleiben Team-KI, Netz und Geräteabnahme.
+
+### v0.1.5 · Simulation und Eingabe
+
+Letzter gesicherter Stand a5f1d59. Dort 99 Tests bestanden. Wegen parallelem Software-Rendering wurde das Zeitbudget der erweiterten Geometrieprüfung angehoben. Die Geometriegrenzen sind unverändert. Gemeinsame Match-Zustände, Ballaktionen, Druck, Fouls, Kontakt, Ausdauer, Pose, Teamkamera und Match-Pad hinzugefügt. Der Test für Post-up deckte konkurrierende Drehungen von Lauf- und Verteidigungslogik auf. Die Haltungssteuerung übernimmt nun die vorherige Ausrichtung. Nächster Schritt ist die lokale Integration mit KI und Moduswahl. Internetbetrieb und Hardwaretests offen.
+
+Alle elf neuen Havok-Matchfälle sowie TypeScript und ESLint bestanden. Der isolierte Wiederholungslauf des letzten WebKit-Altfalles war erfolgreich. Damit sind alle 18 ursprünglichen Browserfälle geprüft.
+
+### v0.1.6 · Lokale Spiele und Team-KI
+
+Gesicherte Basis 890736c. Lokales Menü, sechs animierte Akteure, Match-HUD, Tasteneditor, Ergebnis und neue Runde integriert. Auf die perspektivisch korrekte Achse im Touch-Test umgestellt. Zweimal 24 vollständige KI-Partien. Zweiter Lauf mit elf Regeltests zusammen 35/35 bestanden. Siehe AI_DESIGN.md. Nächster Schritt ist der autoritative Server mit privaten Räumen. Kein produktiver Host eingerichtet.
+
+### v0.1.7 · Autoritativer Server
+
+Gesicherte Basis d886baf. Node und Havok laufen gemeinsam, WebSocket-Client mit Lobby und Wiederaufnahme integriert. Vier Serverfälle mit echten Sockets bestanden. Separater 30-s-Test mit sechs gleichzeitigen Räumen und zwölf Clients, kein abweichender Punktestand in zeitgleichen Zustandspaaren. Danach null Räume. Kostenlose Tarife geprüft. Nächster Schritt ist der volle Zwei-Browser-Test bis zur Revanche und die abschließende Prüfung. Externe Freigabe und iPhones stehen aus.
+
+### v0.2.0 · Online Basketball Alpha
+
+Gesicherte Basis e80f89b. Die erste vollständige 3v3-Prüfung mit zwei gesteuerten Browsern und vier KI-Spielern auf Schwer endete 22 zu 11. Alle 3158 zeitgleichen Spielstände stimmten überein. Reconnect und Revanche liefen durch. Beim separaten Doppelpass war das Zeitfenster für den Rückpass bei langsamer Bildausgabe unzuverlässig. Besitz und Belegung wechseln nun beim Empfang des Serverbildes. Eine manuelle Folgeeingabe darf bis zur Annahme warten. Der Ball geht vom Fangpunkt in die Dribbelbewegung über. Kein Profilwert verändert.
+
+Letzter Lauf mit sauberer Installation, Lint, Format, TypeScript, 143 Vitest-Fällen und beiden Builds erfolgreich. 24 vollständige Spiele in der Kontrollserie. Der erste Doppelpass lief durch. Aktuell läuft die strengere Prüfung beider Datenströme und der Mobilansicht. Nächster Schritt ist die Sicherung der geprüften Version mit Deployment-Konfiguration. Offen bleiben die Freigabe für main, das Hosting, die Veröffentlichung und der gemeinsame Gerätetest. Keine produktive Änderung.
+
+Zwischenstand nach 117d06e und 3a1c964 auf GitHub. 143/143 Vitest-Fälle und 24/24 Browserfälle erfolgreich. Nach dem Aufdecken einer Überschneidung um knapp fünf Pixel bei simuliertem unterem Rand von 21 Pixeln wurde der Profilbereich angepasst. Der verschärfte Chromium-Fall mit Prüfung aller sichtbaren Menü-, Trainings- und Layout-Tasten ist bestanden. Der erneute volle Browserlauf ist aktiv. Details und Lastmessung in TESTING.md. Weiterhin keine Freigabe zur Veröffentlichung.
+
+### Abschluss von Task 005
+
+- Der letzte auf GitHub gesicherte und getestete Implementierungsstand ist e8eacb9. Der Abschlusscommit aktualisiert ausschließlich die Dokumentation. Sein vollständiger Hash steht im separaten Prüfbericht und ist über git rev-parse HEAD abrufbar.
+- Erledigt sind die fünf Meilensteine, einschließlich korrigiertem Doppelpass, privatem 3v3 mit zwei Browsern und vier KI-Figuren, weiteren Spielen in 1v1 und 2v2, lokaler TLS-Probe und vorbereitetem Render-Blueprint. Bei der letzten 3v3-Prüfung gewann die gegnerische KI 21 zu 18. Alle 3069 zeitgleichen Spielstände waren identisch.
+- Letzter Testlauf mit erneutem npm ci aus dem Paketcache, ESLint, Prettier, TypeScript, 143/143 Vitest, beiden Produktionsbuilds und 24/24 Playwright in Chromium und WebKit. Workflow-Syntax, Render-Schema, Git-Diff und Dateibestand geprüft. Die Kaderdatei ist unverändert. Messwerte und Grenzen stehen in TESTING.md.
+- Keine aktive Folgeentwicklung. Die Alpha ist deploymentbereit. Öffentlich läuft weiterhin v0.1.3. Kein main, kein PR, kein Merge und kein öffentliches Backend. Keine Kosten. Kein Test auf echten iPhones.
+- Nächster Schritt nach Freigabe ist die abgesicherte Anlage des Zielbranches gemäß DEPLOYMENT.md. Die Einrichtung des kostenlosen Dienstes, der Merge und die Veröffentlichung benötigen eigene Freigaben. Anschließend folgt der gemeinsame iPhone-Test gemäß MULTIPLAYER.md. Bis dahin bleiben Regeln und größere Balancing-Fragen offen.
+
+### Veröffentlichung v0.2.0
+
+Der Product Owner hat main, kostenlosen Server, Merge und Pages freigegeben. Die neue Basis 4825721 ist dateigleich mit a6c1b27. Keine Veröffentlichung beim Anlegen. Der PR gegen main ist geöffnet. GitHub Pages nutzt weiterhin gh-pages. Die GitHub-Integration kann die Standardeinstellung und Actions-Variablen nicht verwalten. Die statische Auslieferung bleibt deshalb vom WSS-Deployment getrennt. Der automatische Actions-Deploy wartet auf die konfigurierte Variable. Den Server erst nach Verbindung mit einem kostenfreien Workspace aktivieren. Dann die öffentliche WSS-Adresse verifizieren, den Client neu bauen und auf zwei iPhones prüfen.

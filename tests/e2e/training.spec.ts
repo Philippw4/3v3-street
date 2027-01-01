@@ -61,7 +61,7 @@ test('Tastatur, Fokusverlust, perfekter Dreier und Reset', async ({ page }) => {
   await pauseTime(page)
   await page.keyboard.down('Shift')
   await page.keyboard.down('ArrowLeft')
-  await page.keyboard.down('w')
+  await page.keyboard.down('s')
   await advance(page, 400)
   await expect(hud).toHaveAttribute('data-motion', 'Sprint')
   expect(Number(await hud.getAttribute('data-x'))).toBeLessThan(-3.35)
@@ -71,7 +71,7 @@ test('Tastatur, Fokusverlust, perfekter Dreier und Reset', async ({ page }) => {
   await advance(page, 150)
   await expect(page.locator('#meter')).toBeVisible()
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))
-  for (const key of ['w', 'ArrowLeft', 'Shift', 'Space']) await page.keyboard.up(key)
+  for (const key of ['s', 'ArrowLeft', 'Shift', 'Space']) await page.keyboard.up(key)
   await advance(page, 100)
   await expect(hud).toHaveAttribute('data-ball', 'held')
   await page.keyboard.down('Space')
@@ -120,7 +120,7 @@ test.describe('Touch', () => {
       await send('touchStart', move, sprint, shoot)
       await expect(hud).toHaveAttribute('data-motion', 'Sprint')
       await expect(hud).toHaveAttribute('data-ball', 'charging')
-      expect(Number(await hud.getAttribute('data-x'))).toBeGreaterThan(-3.35)
+      expect(Number(await hud.getAttribute('data-z'))).toBeLessThan(0)
       await send('touchCancel')
       await expect(hud).toHaveAttribute('data-motion', 'Idle')
       await expect(hud).toHaveAttribute('data-ball', 'held')
@@ -141,13 +141,13 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await expect(panel).toBeVisible()
   await expect(panel.locator('input[type=range]')).toHaveCount(12)
   await page.locator('#presets').selectOption('Close')
-  await expect(panel.locator('[name=height]')).toHaveValue('1.58')
+  await expect(panel.locator('[name=height]')).toHaveValue('2.15')
   await page.locator('#copy').click()
-  await expect(page.locator('#export')).toHaveValue(/"height": 1.58/)
+  await expect(page.locator('#export')).toHaveValue(/"height": 2.15/)
   await page.reload()
   await page.locator('#start').click()
   await page.keyboard.press('F8')
-  await expect(panel.locator('[name=height]')).toHaveValue('1.58')
+  await expect(panel.locator('[name=height]')).toHaveValue('2.15')
   await page.locator('#tabs').selectOption('perf')
   await page.locator('#quality').selectOption('Low')
   await page.locator('#showMetrics').check()
@@ -159,7 +159,7 @@ test('Kameraprofil, lokaler Reload, Messbericht und Zurücksetzen', async ({ pag
   await page.locator('#defaults').click()
   await expect(page.locator('#quality')).toHaveValue('Medium')
   await page.locator('#tabs').selectOption('camera')
-  await expect(panel.locator('[name=height]')).toHaveValue('1.94')
+  await expect(panel.locator('[name=height]')).toHaveValue('3.15')
   await page.locator('#closeLab').click()
   await expect(panel).toBeHidden()
 })
@@ -194,16 +194,16 @@ test.describe('Dribble auf Touch', () => {
     await page.locator('#start').tap()
     await page.locator('#guide').tap()
     await page.locator('#dribble').tap()
-    await expect(page.locator('#lastTrick')).toContainText('Hesitation')
+    await expect(page.locator('#lastTrick')).toHaveText(/Hesitation|Size-up|Between the Legs/)
     await page.locator('#reset').tap()
     await expect(page.locator('#help')).toBeHidden()
     await page.keyboard.press('F8')
     const preset = page.locator('#presets')
     await expect(preset).toHaveValue('Balanced')
     for (const [name, value] of [
-      ['Wide', '2.95'],
-      ['Balanced', '1.94'],
-      ['Close', '1.58'],
+      ['Wide', '4.75'],
+      ['Balanced', '3.15'],
+      ['Close', '2.15'],
     ]) {
       await preset.selectOption(name)
       await expect(page.locator('[name=height]')).toHaveValue(value)
@@ -258,7 +258,7 @@ test.describe('Dribble auf Touch', () => {
 })
 test('Wurftempo, lokale Migration, JSON und erster Wurf nach Reload', async ({ page }) => {
   await page.evaluate(() => {
-    localStorage.removeItem('3v3-street:training:3')
+    localStorage.removeItem('3v3-street:training:4')
     localStorage.setItem(
       '3v3-street:training:1',
       JSON.stringify({
@@ -298,4 +298,33 @@ test('Wurftempo, lokale Migration, JSON und erster Wurf nach Reload', async ({ p
   await page.keyboard.press('F8')
   await page.locator('#defaults').click()
   await expect(speed).toHaveValue('1')
+})
+test('Standalone-Manifest, App-Symbole, Vollbildhilfe und Aktualisierung', async ({ page }) => {
+  const manifest = await page.evaluate(async () => {
+    const m = await (
+      await fetch(document.querySelector<HTMLLinkElement>('link[rel=manifest]')!.href)
+    ).json()
+    for (const { src } of m.icons) {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+    }
+    return m
+  })
+  expect(manifest.start_url).toBe('/3v3-street/')
+  expect(manifest.scope).toBe('/3v3-street/')
+  expect(manifest.display).toBe('standalone')
+  expect(manifest.orientation).toBe('landscape')
+  await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
+  await page.locator('#full').click()
+  await expect(page.locator('#install')).toContainText('Home-Bildschirm')
+  await page.locator('#install button').click()
+  if (await page.evaluate(() => !!navigator.serviceWorker)) {
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await page.reload()
+    await expect(page.locator('#start')).toBeEnabled()
+    expect(await page.evaluate(() => caches.keys())).toEqual([])
+  }
 })
