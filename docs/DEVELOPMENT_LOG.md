@@ -134,3 +134,9 @@ Handkontakt, Stützbein und Rotation der zwölf Dribblings, größenbezogene Sch
 Rollen für Drives, freie Würfe, Cuts, schnellen Ballwechsel, Post und Rebounds angepasst. Die erste 160er-Serie mit neuen Abschlüssen enthielt alle 14 Varianten. Tim gab den Ball im Post häufig ab. Er sucht im Größenvorteil jetzt öfter den eigenen Abschluss. F prüft jede Kombination mit beiden Startteams je Seed.
 
 Zwei mobile Browserkontexte lösten in Chromium und WebKit je zwei Korbleger und zwei Dunks aus. Bei beiden Szenarien stimmten Ball, Punkte, Besitz und Posen an den verglichenen Zeitstempeln überein. Separater Testserver auf Loopback mit gestellten Startpositionen, ruhender Abwehr und reproduzierbarem Zufall. Kein solcher Einstieg im Server-Build. Danach Interpolation von Armhub und Ballführung bei der eigenen Aufnahme angepasst. alpha-4 für den gemeinsamen Wechsel von Browser und Server. Build, Typprüfung und Formatprüfung erfolgreich. Nächster Schritt F mit Gesamtprüfung, Messvergleich und PR. Der separate Abnahmetest für die Rating-Vorgabe bleibt bis zur Entscheidung über den Widerspruch rot.
+
+## 007 F · Regression und Prüfbericht
+
+Die erste vollständige Vitest-Serie mit 320 Liga-Partien bestand alle 499 Fälle. Im Einzel lag die Siegquote zwischen 43,8 und 56,3 %. Die eingeschränkten Teamkombinationen ergaben 33,8 bis 63,8 %. Zur Kontrolle der Zusammensetzung ist die Liga auf 640 Partien erweitert. Das Prüfprotokoll in TESTING.md ermöglicht die Wiederholung. Der Browserfall für Farbe prüft auch Speichern und Zurücksetzen. Die vergleichbaren Leistungsdaten stehen in PERFORMANCE.md. Endergebnisse und Commit-ID werden im PR und im Abgabebericht dokumentiert.
+
+Offen bleiben die Freigabe der zwei abweichenden Summen, ein Praxistest am iPhone, die Bewertung der Teamstärke und die ausdrückliche Freigabe zum gemeinsamen Wechsel des Clients und des bestehenden Servers. Kein automatischer Rollout.

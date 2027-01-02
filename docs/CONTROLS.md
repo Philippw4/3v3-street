@@ -25,3 +25,7 @@ Bei einem normalen Zuspiel können die Empfängerauswahl oder die Tasten 1 und 2
 - **Wurf** halten und lösen. **Dribble** antippen und bei Bedarf kombinieren. **Sprint** halten. **Abschluss** erscheint in Korbnähe, **Post** im Nahbereich. Ohne Ball stehen je nach Situation Ruf, Screen, Fang + Wurf sowie Tip / Oop bereit.
 - **Defense** halten und mit dem Stick seitlich bewegen. **Steal** greift zum Ball, **Block** springt. Bei freiem Ball erscheinen **Rebound** und **Box Out**. Gelb markiert dich, Cyan dein Team, Rot die Gegner. Der Punkt zeigt den Ballführer, die Raute die direkte Zuordnung.
 - Diagnose mit Doppeltipp auf den Spielstand oder F8 öffnen. Unter **Performance** die Anzeige zuschalten, Messung neu starten oder Text kopieren. Der Dialog pausiert Online-Partien nicht. „n/v“ bedeutet nicht verfügbar.
+
+## Abschluss in v0.2.2
+
+In Live-Phasen ohne Clear wechselt die bestehende Taste in Ringnähe zu **Korbleger** oder **Dunk**. Einmal tippen oder F drücken, ohne Wurfbalken. Anlauf Richtung Ring und freie Bahn helfen beim Dunk. Für einen Eurostep im Lauf am Verteidiger vorbeiziehen. Von der Grundlinie sind Reverse-Abschlüsse möglich. Verteidiger beim Aufnehmen des Balls zum Block springen lassen. Die tatsächliche Auswahl erfolgt online beim Eingang der Aktion auf dem Server. Die Vorschau kann daher bei Kontakt oder einem Richtungswechsel noch wechseln.

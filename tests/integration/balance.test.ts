@@ -28,7 +28,38 @@ const teams: number[][][] = []
 for (let i = 0; i < 5; i++) {
   for (let j = i + 1; j < 5; j++) teams.push([[i], [j]])
   const ring = [0, 1, 2, 3, 4].map((k) => (k + i) % 5)
-  teams.push([ring.slice(0, 2), ring.slice(2, 4)], [ring.slice(0, 3), ring.slice(2)])
+  const [a, b, c, d, e] = ring
+  // Each omitted (2v2) or mirrored (3v3) profile yields three distinct partitions.
+  teams.push(
+    [
+      [a, b],
+      [c, d],
+    ],
+    [
+      [a, b, c],
+      [c, d, e],
+    ],
+  )
+  teams.push(
+    [
+      [a, c],
+      [b, d],
+    ],
+    [
+      [a, d, c],
+      [c, b, e],
+    ],
+  )
+  teams.push(
+    [
+      [a, d],
+      [b, c],
+    ],
+    [
+      [a, e, c],
+      [c, b, d],
+    ],
+  )
 }
 for (const pair of teams)
   for (const level of [0, 1, 2, 3])
