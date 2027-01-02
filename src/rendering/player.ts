@@ -284,10 +284,11 @@ export function avatar(s: Shapes, p: Player) {
       shoe.rotation.z = -hip.rotation.z
       shoe.rotation.y = -i * 0.18 - 0.55 * foot.pivot
       hip.position.y = legHeight + stance
-      const dominant = i === -p.hand
+      const dominant = i === (lift > 0.1 && foot.hand ? Math.sign(foot.hand) : -p.hand)
       const control = Math.max(0, foot.hand * i)
       const touch = flight ? 0 : control * (1 - reach)
-      const weight = touch + reach
+      const oneHand = jump > 0.31 && lift > 0.4 && Math.abs(foot.hand) > 0.95
+      const weight = touch + reach * (oneHand && !dominant ? 1 - lift * 0.82 : 1)
       const goalX = bx + i * 0.112 * (dominant ? 0 : 1) * reach - shift
       const goalY = Math.max(
         0.72 + rise,

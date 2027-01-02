@@ -1,3 +1,4 @@
+import { finishPose, type Sequence } from './finish'
 import { court, clamp, type V } from '../config/game'
 import { roster } from '../game/characters/roster'
 import type { BallPhysics } from '../game/physics/ball'
@@ -104,6 +105,7 @@ export class Actor {
   quick?: number
   queuedShot = false
   finish = ''
+  sequence?: Sequence
   wind = 0
   constructor(
     public id: number,
@@ -124,7 +126,7 @@ export class Actor {
   }
   get rise() {
     const t = clamp((rules.jumpDelay - this.jump) / 0.64, 0, 1)
-    return Math.sin(t * Math.PI) * (0.25 + 0.0049 * Math.max(this.p.stats[8], this.p.stats[9]))
+    return Math.sin(t * Math.PI) * (0.25 + 0.0036 * this.p.stats[8] + 0.0013 * this.p.stats[6])
   }
   get mass() {
     return ((this.p.width * this.p.height) / 183) * (this.input.stance ? 1.8 : 1)
@@ -133,6 +135,7 @@ export class Actor {
     this.s.stamina = Math.max(0, this.s.stamina - this.p.drain * cost)
   }
   reset() {
+    this.sequence = undefined
     this.catchPoint = undefined
     this.quick = undefined
     this.g.cancel()
@@ -153,8 +156,9 @@ export class Actor {
     this.finish = ''
     this.queuedShot = false
   }
-  pose(held: boolean) {
+  pose(held: boolean): ReturnType<typeof playerPose> {
     const f = playerPose(this.g)
+    if (this.sequence) return finishPose(this, f, this.sequence)
     if (this.stun > 0) {
       f.foot.shift += 0.14
       f.foot.sink += 0.18

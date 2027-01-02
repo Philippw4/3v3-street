@@ -1,3 +1,4 @@
+import { stepFinish, gather, selectFinish, finishPath } from './finish'
 import { clamp, court, dt, tuning, tempo, defense, type V } from '../config/game'
 import type { BallPhysics } from '../game/physics/ball'
 import { chooseMove } from '../game/simulation/context'
@@ -113,7 +114,14 @@ export class Match {
     if (this.possessionTime > 0) this.possessions.push(this.possessionTime)
     this.possessionTime = 0
     this.set(phase)
-    for (const a of this.actors) a.reset()
+    for (const a of this.actors) {
+      const { sequence, follow } = a
+      a.reset()
+      if (phase === 'Wechsel' && sequence && follow) {
+        a.sequence = sequence
+        a.follow = follow
+      }
+    }
   }
   place(opening: boolean) {
     const n = this.offense
@@ -167,6 +175,8 @@ export class Match {
     this.received = this.time
     this.physics.clear()
     this.offense = a.team
+    a.sequence = undefined
+    a.follow = 0
     this.owner = this.last = this.touch = a.id
     this.shot = this.pass = undefined
     this.ring = this.board = false
@@ -361,51 +371,27 @@ export class Match {
       else if (p.next !== undefined && a.charge < 0) a.quick = p.next
     } else this.loose({ x: (p.end.x - p.start.x) * 0.56, z: (p.end.z - p.start.z) * 0.56, y: -0.8 })
   }
+  selection(a: Actor, kind = '') {
+    return selectFinish(a, this.closest(a.s, 1 - a.team), this.pressure(a), kind)
+  }
   finish(a: Actor, kind = '') {
-    const speed = a.s.vx * (rim.x - a.s.x) - a.s.vz * a.s.z
-    const dunk =
-      a.p.stats[6] + (a.p.height - 180) * 0.37 + speed * 0.9 > 87 &&
-      dist(a.s) < 1.64 &&
-      a.s.stamina > 10
-    a.finish = kind || (dunk ? 'Dunk' : 'Korbleger')
-    a.wind = 0.28
-    a.jump = 0
+    const q = (a.sequence = gather(a, this.selection(a, kind)))
+    a.finish = kind === 'Tip-in' ? kind : q.dunk ? kind || 'Dunk' : 'Korbleger'
+    a.wind = q.duration
+    a.jump = a.catchTime = a.follow = 0
     a.g.cancel()
-    a.g.dribble.active = undefined
+    a.g.dribble.active = a.g.dribble.queued = undefined
+    this.say(q.move)
   }
   shoot(a: Actor, hold: number, close = false) {
     const pressure = this.pressure(a)
     const j = judge(a.p, a.s, hold, this.random, { ...a.g.practice, green: this.green(a) })
-    const dunk = a.finish === 'Dunk' || a.finish === 'Alley-Oop'
-    const chance = clamp(
-      0.16 +
-        a.p.stats[dunk ? 6 : 5] * 0.0074 +
-        (a.p.height - 183) * 0.002 -
-        0.29 * pressure -
-        0.06 * dist(a.s) +
-        (a.s.tired ? -0.2 : 0),
-      0.09,
-      0.96,
-    )
-    const hit = close ? this.random() < chance : j.onTarget
-    const path = trajectory(a.s, a.p, hit, j.timing === 'Zu früh')
-    if (close && a.s.x < rim.x - 0.5) {
-      const duration = dunk ? 0.275 : 0.55
-      const start = {
-        x: Math.min(rim.x - 0.45, a.s.x + 0.34),
-        z: a.s.z * 0.84,
-        y: dunk ? 3.29 : a.p.height / 100 + 0.53,
-      }
-      path.start = start
-      path.velocity = {
-        x: (rim.x - start.x - (hit ? 0 : 0.35)) / duration,
-        y: (rim.y - start.y) / duration + (tuning.gravity * (duration + dt)) / 2,
-        z: -start.z / duration,
-      }
-    }
+    const path = close
+      ? finishPath(a, a.sequence!, pressure, this.random())
+      : trajectory(a.s, a.p, j.onTarget, j.timing === 'Zu früh')
     a.g.cancelShot()
     a.g.dribble.active = a.g.dribble.queued = undefined
-    a.follow = 0.26
+    a.follow = close ? 0.38 : 0.26
     a.pay(0.24)
     this.shot = { by: a, value: close ? 2 : j.value, gate: new BasketGate(), blocked: false }
     if (!this.opening) {
@@ -416,7 +402,7 @@ export class Match {
     this.say(
       a.p.name +
         ' · ' +
-        (close ? a.finish : j.feedback) +
+        (close ? a.sequence!.move : j.feedback) +
         ' · Druck ' +
         Math.round(100 * pressure) +
         ' %',
@@ -581,7 +567,10 @@ export class Match {
       'tip',
     ] as const)
       a[k] = Math.max(0, a[k] - dt)
-    if (!a.follow && !a.wind) a.finish = ''
+    if (!a.follow && !a.wind) {
+      a.finish = ''
+      a.sequence = undefined
+    }
     if (a.quick !== undefined && (!held || a.catchTime <= 0.1)) {
       const target = a.quick
       a.quick = undefined
@@ -662,6 +651,31 @@ export class Match {
     }
     if (held && a.wind) {
       a.wind = Math.max(0, a.wind - dt)
+      const q = a.sequence!
+      stepFinish(a, q)
+      const ball = a.pose(true).ball
+      if (ball.y > 1.92) {
+        for (const guard of this.team(1 - a.team)) {
+          if (guard.stun || guard.rise < 0.16 || q.tried & (1 << guard.id)) continue
+          const hand = guard.hand(guard.pose(false))
+          if (Math.hypot(dist(ball, hand), ball.y - hand.y) > 0.36) continue
+          q.tried |= 1 << guard.id
+          if (this.random() < guard.p.stats[8] * 0.0054) {
+            this.ball = ball
+            q.stop = 1 - a.wind / q.duration
+            a.follow = 0.38
+            a.wind = 0
+            a.stat.attempts++
+            a.stat.twoAttempts++
+            this.shot = { by: a, value: 2, blocked: true, gate: new BasketGate() }
+            guard.stat.blocks++
+            this.touch = guard.id
+            this.say('Block · ' + guard.p.name)
+            this.loose({ x: -2.7, y: -1.3, z: (this.random() - 0.5) * 4 })
+            return
+          }
+        }
+      }
       if (!a.wind) this.shoot(a, 0, true)
     }
   }
@@ -682,6 +696,11 @@ export class Match {
       return
     }
     if (!this.opening && !this.live) {
+      for (const a of this.actors)
+        if (a.sequence) {
+          a.follow = Math.max(0, a.follow - dt)
+          if (!a.follow) a.sequence = undefined
+        }
       if (this.elapsed > 0.88) this.check()
       return
     }
@@ -731,6 +750,12 @@ export class Match {
       ball: { ...this.ball },
       target: this.pass?.to.id ?? -1,
       passer: this.pass?.from.id ?? -1,
+      finishLabel:
+        this.carrier && !this.clear && dist(this.carrier.s) <= rules.close
+          ? (this.carrier.sequence?.dunk ?? this.selection(this.carrier).dunk)
+            ? 'Dunk'
+            : 'Korbleger'
+          : '',
       passes: this.actors.map((a) => a.stat.passes),
       indicator:
         this.free && this.live

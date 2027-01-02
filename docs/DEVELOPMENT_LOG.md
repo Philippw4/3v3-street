@@ -120,3 +120,7 @@ Sicherung als geprüftes Git-Bundle mit main a4b9f25 und gh-pages 8087861. Refer
 Einzelwerte laut Auftrag. Wolfgang und Paul ergeben dabei jeweils 855 statt 850, gerundet 86 statt 85. Entscheidung über je fünf Punkte ausstehend. Die übrigen Profile erreichen exakt 850. Gegnerfarbe lokal unter Training → Grafik/Performance von 0 bis 80 % mit Standard 40 %, eigene Trikots unverändert. Farbschlüssel trennt die Nummerntexturen. Keine zusätzliche Kamera oder Transparenz.
 
 Typprüfung und 178 Tests bestanden. Vorläufige Liga mit Havok, zehn Einzelpaarungen, je fünf 2er- und 3er-Duelle, vier Stufen, zwei Seeds und umgekehrter Slot-Reihenfolge. In 80 Teamauftritten pro Profil gewann Paul 67,5 %, Tim 30 %. Stichprobe vor den Änderungen an Abschlüssen und KI. Erneut messen in E/F. Nächster Schritt C.
+
+## 007 C · Abschluss
+
+Die vorhandene Taste nennt Korbleger oder Dunk anhand derselben Entscheidung wie die Simulation. Acht Korbleger und sechs Dunks mit gemeinsamem Bewegungs- und Freigabezeitpunkt, Brettziel bei seitlichem Anlauf, Eurostep, wechselndem Knie, ein- und beidhändiger Führung. Verteidiger können vor der Freigabe am Ball blocken. Der Projektionsfehler bestimmt die Zielabweichung, nur die Havok-Flugbahn durch beide Ebenen zählt. Je Verteidiger ein Versuch während der Aufnahme. Das Modell hat keine Finger- oder Ringgriffsimulation. 33 Match- und Abschlusstests bestanden, darunter 14 kontrollierte Varianten, Brett, Fehlwurf und zwei zeitversetzte Blocks. D ergänzt die übrigen Bewegungsübergänge, E und F prüfen die Integration.
