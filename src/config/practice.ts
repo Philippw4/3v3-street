@@ -79,5 +79,10 @@ export function localProfile(raw: string) {
     typeof data?.quality === 'string' && Object.hasOwn(quality, data.quality)
       ? (data.quality as keyof typeof quality)
       : 'Medium'
-  return { camera, practice: read(practiceDefaults, playFields, data?.practice), quality: level }
+  return {
+    fade: [0, 20, 40, 60, 80].includes(data?.fade) ? Number(data.fade) : 40,
+    camera,
+    practice: read(practiceDefaults, playFields, data?.practice),
+    quality: level,
+  }
 }

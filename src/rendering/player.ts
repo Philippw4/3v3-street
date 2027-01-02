@@ -112,7 +112,7 @@ export function avatar(s: Shapes, p: Player) {
   ])
   const collar = s.ring(body, [0, 1.515, -0.019], 0.19, 0.018, color)
   collar.rotation.x = -0.48
-  const print = s.ink('jersey' + p.name, 512, 512, (ctx) => {
+  const print = s.ink('jersey' + p.name + color, 512, 512, (ctx) => {
     ctx.textAlign = 'center'
     ctx.fillStyle = white
     ctx.font = 'italic 900 78px "Barlow Condensed"'

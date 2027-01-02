@@ -42,7 +42,7 @@ test('Unterpfad, Reload, Profile, FPS und Hochformat', async ({ page }) => {
     await page.locator('#list button').nth(i).click()
     await expect(page.locator('#name')).toHaveText(name)
     await expect(page.locator('#stats > div')).toHaveCount(10)
-    await expect(page.locator('#ovr')).toContainText(String([83, 92, 82, 82, 83][i]))
+    await expect(page.locator('#ovr')).toContainText(String([85, 86, 86, 85, 85][i]))
   }
   await page.locator('#fps').click()
   await expect(page.locator('#frames')).toContainText('FPS')

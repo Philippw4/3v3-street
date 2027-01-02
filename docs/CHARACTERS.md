@@ -4,17 +4,17 @@ Alle fünf Profile sind kostenlos und ab Start spielbar. Die Datenquelle ist `sr
 
 | Wert                  | Philipp | Wolfgang | Paul |  Sam |   Tim |
 | --------------------- | ------: | -------: | ---: | ---: | ----: |
-| Geschwindigkeit       |      90 |      100 |   90 |   90 |    75 |
-| Dribbling             |      95 |      100 |   90 |   70 |    70 |
-| Passen                |      90 |       95 |   85 |   70 |    75 |
-| Mitteldistanz         |      90 |       85 |   95 |   60 |    80 |
-| Dreier                |      80 |       95 |   85 |   50 |    70 |
-| Korbleger             |     100 |       95 |   90 |   85 |    95 |
-| Dunking               |      60 |       85 |   70 |  100 |    95 |
-| Steals                |      80 |       80 |   70 |   90 |    75 |
-| Blocks                |      75 |       95 |   70 |  100 |    95 |
-| Rebounds              |      70 |       90 |   70 |  100 |    95 |
-| OVR                   |      83 |       92 |   82 |   82 |    83 |
+| Geschwindigkeit       |      90 |      100 |   85 |   90 |    70 |
+| Dribbling             |      95 |      100 |   85 |   75 |    70 |
+| Passen                |     100 |       85 |   85 |   75 |    80 |
+| Mitteldistanz         |      90 |       85 |  100 |   70 |    90 |
+| Dreier                |      80 |       95 |  100 |   65 |    75 |
+| Korbleger             |     100 |       90 |   90 |   90 |    95 |
+| Dunking               |      65 |       85 |   75 |  100 |    95 |
+| Steals                |      85 |       80 |   80 |   90 |    75 |
+| Blocks                |      70 |       65 |   75 |  100 |   100 |
+| Rebounds              |      75 |       70 |   80 |   95 |   100 |
+| OVR                   |      85 |       86 |   86 |   85 |    85 |
 | Größe in cm           |     183 |      183 |  180 |  195 |   195 |
 | Wurfzeit in s         |    0,70 |    0,665 | 0,56 | 0,77 | 0,805 |
 | Sprintverbrauch pro s |      18 |       21 |   17 |   19 |    23 |
