@@ -1,5 +1,5 @@
 import type { Frame } from '../match/game'
-export const version = 'alpha-2'
+export const version = 'alpha-3'
 export const limits = {
   grace: 90_000,
   idle: 900_000,
@@ -68,7 +68,14 @@ export function encode(f: Frame) {
       ].map((n) => Math.round(n * 1000)),
     ]
   })
-  return { ...f, actors: rows }
+  const mm = (v: number) => Math.round(v * 1000) / 1000
+  return {
+    ...f,
+    ball: { x: mm(f.ball.x), y: mm(f.ball.y), z: mm(f.ball.z) },
+    clock: mm(f.clock),
+    time: mm(f.time),
+    actors: rows,
+  }
 }
 export function decode(f: ReturnType<typeof encode>): Frame {
   return {

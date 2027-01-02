@@ -25,6 +25,8 @@ afterAll(() => {
   child?.kill()
 })
 type Packet = {
+  hz: number
+  ms: number
   type: string
   lobby: Lobby
   frame: ReturnType<typeof encode>
@@ -119,6 +121,10 @@ test.each([1, 2, 3])(
     const resumed = decode((await c.read('frame')).frame)
     expect(resumed.actors[0].bot).toBe(false)
     expect(resumed.time).toBeGreaterThanOrEqual(ack.time)
+    const perf = await c.read('metrics')
+    expect(perf.hz).toBeGreaterThan(0)
+    expect(perf.ms).toBeGreaterThan(0)
+    expect(perf.hz).toBeLessThan(122)
     expect(resumed.actors[0].index).toBe(first.actors[0].index)
     c.send('leave')
     b.send('leave')

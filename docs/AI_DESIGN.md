@@ -1,13 +1,15 @@
 # Basketball-KI
 
-Ein Controller pro Match hält pro Akteur die nächste erlaubte Entscheidung, Laufseite, Abrollen und geplante Wurfdauer. Position und Ballzustand stammen aus demselben Match wie beim Menschen. Nur laufende Würfe prüfen pro Simulationstick das vorher gewählte Timing. Die übrigen Entscheidungen sind gestaffelt und variieren zufällig um bis zu 18 Prozent.
+Ein Controller pro Match hält pro Akteur die nächste erlaubte Entscheidung, Laufseite, Abrollen und geplante Wurfdauer. Position und Ballzustand stammen aus demselben Match wie beim Menschen. Das Laufziel wird zwischen Entscheidungen festgehalten. Der Bot steuert es mit denselben Regeln wie ein Mensch in jedem Schritt an. Die Wurfdauer wird vorab gewählt. Bei weniger als drei Sekunden Rest oder freiem Ball nutzt die KI die unteren 72 % des jeweiligen Reaktionsbereichs.
 
-| Stufe   | Basisreaktion | maximaler relativer Timingfehler | Teamspielgewicht |
-| ------- | ------------: | -------------------------------: | ---------------: |
-| Einfach |        390 ms |                             49 % |             0,40 |
-| Normal  |        250 ms |                             32 % |             0,68 |
-| Schwer  |        165 ms |                           22,5 % |             0,86 |
-| Profi   |        110 ms |                             16 % |             0,96 |
+| Stufe             |    Reaktion | maximaler relativer Timingfehler | Teamspielgewicht | Fehlinterpretation |
+| ----------------- | ----------: | -------------------------------: | ---------------: | -----------------: |
+| Einfach           | 700–1100 ms |                             66 % |             0,32 |               36 % |
+| Normal (Standard) |  450–750 ms |                             43 % |             0,58 |               21 % |
+| Schwer            |  250–500 ms |                             29 % |             0,80 |               12 % |
+| Profi             |  150–350 ms |                             21 % |             0,91 |              6,5 % |
+
+Die konkreten Reaktionsfenster haben Vorrang vor den pauschalen 60 %. Aus den Mittelpunkten ergeben sich außerhalb von Drucksituationen ungefähr 43, 42, 44 und 44 Prozent der vorherigen Entscheidungshäufigkeit. Verpasste Wurfgelegenheiten und falsche Schritte bei Finten sind möglich. Verteidiger reagieren auf die beobachtete Passposition.
 
 Alle Parameter sind vorläufig. Keine Änderungen an Profilwerten, Ausdauer oder Aktionskosten. Der Ballführer bewertet Druck, Uhr, freie Mitspieler, Passruf, Distanz, Position, Körpergröße und Wurfstärken. Philipp sucht häufiger den Pass, Wolfgang profitiert von Tempo und Distanzquote, Paul von frühem Abschluss und Rückwärtsdribbling. Große Spieler stellen Screens und rollen ab. Sam sucht den Dunk und Tim das Post-up gegen kleinere Verteidiger.
 
@@ -31,3 +33,14 @@ Dieselben zwölf Paarungen mit jeweils zwei Seeds, unveränderte Profile. Alle 2
 | Profi   |             94/186 | 50,5 % |   180 |      47 |     32 |     27 |
 
 372/754 (49,3 %), davon 312/620 Zweier und 60/134 Dreier. 628 Pässe, 137 Assists, 93 Steals, 94 Blocks, 205 offensive und 171 defensive Rebounds, 98 Turnovers und kein Shotclock-Verstoß. Im Mittel 133,7 simulierte Sekunden pro Spiel und 2,56 Sekunden pro erfasstem Ballbesitz (853 Abschnitte). Die 920 Moves umfassen 201 Running Cross, 149 Spin, 146 Behind, 138 Cross, 123 In & Out, 88 Hesitation, 50 Double Cross, 9 Stepback, je 7 Side Hop und Between the Legs sowie 2 Retreat. Nicht alle zwölf Varianten kamen in dieser Serie vor. Beide Teams spielen auf derselben Stufe. Die Wurfquote allein misst keinen Schwierigkeitsgrad.
+
+## Kontrollserie v0.2.1
+
+| Stufe   | Treffer / Versuche | Pässe | Assists | Steals | Blocks | Ø Sekunden |
+| ------- | -----------------: | ----: | ------: | -----: | -----: | ---------: |
+| Einfach |             82/215 |    40 |      15 |      2 |      6 |        162 |
+| Normal  |             96/213 |   107 |      21 |      5 |     11 |        180 |
+| Schwer  |             84/168 |   194 |      38 |     23 |     15 |        148 |
+| Profi   |             93/224 |   268 |      47 |     34 |     44 |        186 |
+
+24 reguläre Spielenden ohne Shotclock-Verstoß. 4.056,74 simulierte Sekunden, 112.807 aktive Havok-Schritte in 1.268 ms und 858 ms für KI inklusive Steuerung. Kleine Serie, Bots gegen Bots. Profi blockt weiterhin oft.

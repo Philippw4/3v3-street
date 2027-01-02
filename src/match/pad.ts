@@ -1,5 +1,6 @@
 import { clamp } from '../config/game'
-import { neutral, type Action, type Input } from './model'
+import { roster } from '../game/characters/roster'
+import { dist, rules, neutral, type Action, type Input } from './model'
 import type { Frame } from './game'
 import { el } from '../ui/menu'
 const key = '3v3-street:match-buttons:1'
@@ -58,6 +59,16 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
       to,
     )
   }
+  let context = ''
+  let selecting: number | undefined,
+    timer = 0,
+    shown = false
+  function closePass() {
+    clearTimeout(timer)
+    selecting = undefined
+    shown = false
+    if (!edit) for (const button of nodes.slice(6)) button.hidden = true
+  }
   function press(k: string, i: number) {
     const b = buttons[i]
     if (!b || active.has(k)) return
@@ -70,6 +81,8 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
     emit(b?.[1] === 'shoot' ? 'release' : undefined)
   }
   function cancel() {
+    closePass()
+    context = ''
     active.clear()
     keys.clear()
     origin = undefined
@@ -101,6 +114,16 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
       if (edit) {
         chosen = i
         position()
+      } else if (i === 1 && buttons[i][1] === 'pass') {
+        if (selecting !== undefined) return
+        selecting = e.pointerId
+        timer = window.setTimeout(() => {
+          shown = true
+          for (let j = 6; j < nodes.length; j++) nodes[j].hidden = !buttons[j]
+        }, 200)
+      } else if (i >= 6 && shown) {
+        emit('pass', buttons[i][2])
+        closePass()
       } else press(String(e.pointerId), i)
     }
     b.onpointermove = (e) => {
@@ -109,7 +132,21 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
       position()
     }
     b.onpointerup = (e) => {
-      if (!edit) up(String(e.pointerId))
+      if (edit) return
+      if (selecting === e.pointerId) {
+        const index = nodes.findIndex((node, j) => {
+          if (j < 6 || node.hidden) return false
+          const box = node.getBoundingClientRect()
+          return (
+            e.clientX >= box.left &&
+            e.clientX <= box.right &&
+            e.clientY >= box.top &&
+            e.clientY <= box.bottom
+          )
+        })
+        if (!shown || index >= 6) emit('pass', buttons[index]?.[2])
+        closePass()
+      } else if (active.has(String(e.pointerId))) up(String(e.pointerId))
     }
     return b
   })
@@ -178,34 +215,72 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
     layout = defaults()
     position()
   }
+
   function update(f?: Frame, id = 0) {
-    const team = f?.actors[id].team
-    const peers = f?.actors.filter((a) => a.team === team && a.id !== id) ?? []
+    const me = f?.actors[id],
+      team = me?.team
     const has = !f || f.owner === id,
       attack = team === f?.offense,
-      free = f && f.owner < 0
+      receiving = f?.target === id
+    const free = !!f && f.owner < 0,
+      loose = free && f.target < 0
+    const distance = me ? dist(me.pose) : 0
+    const finish = distance <= rules.close && !f?.clear
+    const post = distance < 4.2
+    const signature = [
+      edit,
+      id,
+      f?.phase,
+      f?.owner,
+      f?.target,
+      f?.offense,
+      f?.actors.length,
+      finish,
+      post,
+    ].join('/')
+    if (context === signature) return
+    context = signature
+    const peers = f?.actors.filter((a) => a.team === team && a.id !== id) ?? []
+    const pass = (has || receiving) && peers.length > 0
+    if (!pass || f?.phase !== 'Live') closePass()
     buttons = [
-      [
-        has ? 'Wurf' : attack && f?.target === id ? 'Fangen + Wurf' : free ? 'Rebound' : 'Block',
-        has || (attack && f?.target === id) ? 'shoot' : 'jump',
-      ],
-      [has ? 'Pass' : attack ? 'Ruf' : 'Steal', has ? 'pass' : attack ? 'call' : 'steal'],
-      [has ? 'Dribble' : free ? 'Rebound' : 'Sprung', has ? 'dribble' : 'jump'],
+      has
+        ? ['Wurf', 'shoot']
+        : receiving
+          ? ['Fang + Wurf', 'shoot']
+          : loose
+            ? ['Rebound', 'jump']
+            : attack
+              ? ['Sprung', 'jump']
+              : ['Block', 'jump'],
+      has || receiving ? ['Pass', 'pass'] : attack ? ['Ruf', 'call'] : ['Steal', 'steal'],
+      has ? ['Dribble', 'dribble'] : ['Sprung', 'jump'],
       ['Sprint', 'sprint'],
-      [has ? 'Post' : free ? 'Box Out' : attack ? 'Screen' : 'Defense', 'stance'],
-      [
-        has ? 'Finish' : attack ? 'Tip / Oop' : 'Box Out',
-        has ? 'finish' : attack ? 'tip' : 'stance',
-      ],
+      [has ? 'Post' : loose ? 'Box Out' : attack ? 'Screen' : 'Defense', 'stance'],
+      has ? ['Abschluss', 'finish'] : attack ? ['Tip / Oop', 'tip'] : ['Box Out', 'stance'],
     ]
-    if (edit || has || f?.target === id)
-      for (let i = 0; i < 2; i++)
-        if (edit || peers[i]) buttons.push(['Pass ' + (i + 1), 'pass', peers[i]?.id])
+    if (edit || pass)
+      for (let i = 0; i < 2; i++) {
+        const peer = peers[i]
+        if (edit || peer)
+          buttons.push([edit ? 'Pass ' + (i + 1) : roster[peer!.index].name, 'pass', peer?.id])
+      }
+    const visible = [
+      !has || !f?.clear,
+      pass || (!has && !receiving && !free && (!attack || peers.length > 0)),
+      has,
+      true,
+      has ? post : loose || !attack || (!free && peers.length > 0),
+      has ? finish : attack && free,
+      shown,
+      shown,
+    ]
     nodes.forEach((node, i) => {
       node.hidden =
-        !buttons[i] ||
-        (!!f && f.phase !== 'Live' && !(has && i === 0 && f.phase === 'Shoot for Ball')) ||
-        (!!f && has && i === 1 && peers.length === 0)
+        !edit &&
+        (!buttons[i] ||
+          !visible[i] ||
+          (!!f && f.phase !== 'Live' && !(has && i === 0 && f.phase === 'Shoot for Ball')))
       const label = buttons[i]?.[0] ?? ''
       if (node.textContent !== label) node.textContent = label
     })

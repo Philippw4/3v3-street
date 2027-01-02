@@ -1,4 +1,4 @@
-import { clamp, court, dt, tuning, type V } from '../config/game'
+import { clamp, court, dt, tuning, tempo, defense, type V } from '../config/game'
 import type { BallPhysics } from '../game/physics/ball'
 import { chooseMove } from '../game/simulation/context'
 import { BasketGate, judge, points, trajectory } from '../game/rules/shots'
@@ -209,7 +209,7 @@ export class Match {
       this.pass?.to === a &&
       this.pass.kind !== 'Alley-Oop' &&
       key === 'pass' &&
-      this.actors[target]?.team === a.team &&
+      (target === -1 || this.actors[target]?.team === a.team) &&
       id !== target
     ) {
       a.queuedShot = false
@@ -246,25 +246,36 @@ export class Match {
     if (key === 'steal' && b && b.team !== a.team && !a.steal && !a.jump) {
       a.steal = rules.stealDelay
       a.pay(0.24)
-      const d = dist(this.ball, a.s),
-        skill = a.p.stats[7] - b.p.stats[1]
-      const exposed = Math.max(0, 1 - Math.abs(this.ball.y - 0.8))
-      const chance = clamp(
-        0.27 +
-          skill * 0.005 +
-          0.25 * exposed -
-          0.26 * d +
-          (b.g.dribble.active ? -0.12 : 0) +
-          0.001 * a.s.stamina,
-        0.04,
-        0.68,
-      )
-      if (d < 1.02 && this.ball.y < 1.7 && !b.wind && this.random() < chance) {
-        this.touch = id
-        this.loose({ x: -2.3, y: 1.75, z: 2 * this.random() - 1 })
-        this.say('Ball frei')
-      } else if (dist(a.s, b.s) < 0.81 && this.random() < 0.085) this.foul(a)
-      else a.stun = 0.26
+      a.swipe = defense.stealWindow
+      this.trySteal(a, b)
+    }
+  }
+  private trySteal(a: Actor, b: Actor) {
+    const id = a.id
+    const d = dist(this.ball, a.s),
+      skill = a.p.stats[7] - b.p.stats[1]
+    if (a.swipe > dt && dist(a.s, b.s) < 1.55 && (d >= defense.stealRange || this.ball.y >= 1.7))
+      return
+    a.swipe = 0
+    const exposed = Math.max(0, 1 - Math.abs(this.ball.y - 0.8))
+    const chance = clamp(
+      0.27 +
+        skill * 0.005 +
+        0.25 * exposed -
+        0.26 * d +
+        (b.g.dribble.active ? -0.12 : 0) +
+        0.001 * a.s.stamina,
+      0.04,
+      0.68,
+    )
+    if (d < defense.stealRange && this.ball.y < 1.7 && !b.wind && this.random() < chance) {
+      this.touch = id
+      this.loose({ x: -2.3, y: 1.75, z: 2 * this.random() - 1 })
+      this.say('Steal · Ball frei')
+    } else if (dist(a.s, b.s) < 0.81 && this.random() < 0.085) this.foul(a)
+    else {
+      a.stun = 0.22
+      if (!a.slot.bot) this.say('Steal verpasst')
     }
   }
   throwPass(a: Actor, target: number) {
@@ -283,7 +294,7 @@ export class Match {
     if (!to) return
     const d = dist(a.s, to.s),
       skill = a.p.stats[2] / 100
-    const duration = Math.max(0.16, d / (7 + skill * 7))
+    const duration = Math.max(0.16, d / (7 + skill * 7)) / tempo.pass
     const lane = this.team(1 - a.team).some((b) => dist(a.s, b.s) + dist(to.s, b.s) < d + 0.23)
     const kind =
       dist(to.s) < 1.9 && d > 3 && to.p.stats[6] >= 85
@@ -459,8 +470,8 @@ export class Match {
         for (const a of this.team(1 - this.offense)) {
           if (a.rise < 0.12 || a.stun) continue
           const hand = a.hand(a.pose(false))
-          if (Math.hypot(dist(b, hand), b.y - hand.y) < 0.235) {
-            if (this.random() < a.p.stats[8] * 0.0048) {
+          if (Math.hypot(dist(b, hand), b.y - hand.y) < defense.blockRadius) {
+            if (this.random() < a.p.stats[8] * 0.0054) {
               shot.blocked = true
               a.stat.blocks++
               this.touch = a.id
@@ -518,20 +529,47 @@ export class Match {
         }
         const dx = (a.s.x - b.s.x) / (d || 1),
           dz = d ? (a.s.z - b.s.z) / d : 1
+        const guard = a.team === this.offense ? b : a,
+          drive = guard === a ? b : a
+        const direct =
+          drive === this.carrier &&
+          guard.team !== drive.team &&
+          guard.input.stance &&
+          !guard.stun &&
+          !guard.jump
+        const sign = drive === a ? 1 : -1
+        const closing = -sign * (drive.s.vx * dx + drive.s.vz * dz)
+        const planted =
+          direct &&
+          closing > 0 &&
+          dist(guard.s) < dist(drive.s) &&
+          Math.hypot(guard.s.vx, guard.s.vz) < 2.8
+        if (planted) {
+          // Remove only the inward component. Keep the tangent for a drive around the hip.
+          const slow = sign * closing * defense.contact
+          drive.s.vx += slow * dx
+          drive.s.vz += slow * dz
+        }
+        const ma = a.mass * (planted && guard === a ? 2 : 1),
+          mb = b.mass * (planted && guard === b ? 2 : 1)
         for (const [actor, f] of [
-          [a, b.mass],
-          [b, -a.mass],
+          [a, mb],
+          [b, -ma],
         ] as const) {
-          const step = ((gap - d) * f) / (a.mass + b.mass)
+          const step = (Math.min(0.075, gap - d) * f) / (ma + mb)
           actor.s.x = clamp(actor.s.x + step * dx, -5.19, 5.19)
           actor.s.z = clamp(actor.s.z + step * dz, -7.19, 7.19)
         }
       }
   }
+  mark(a: Actor) {
+    const ball = this.carrier
+    if (ball && dist(a.s, ball.s) < 1.62) return ball
+    return this.closest(a.s, this.offense)
+  }
   move(a: Actor) {
     const held = a === this.carrier
-    const s = a.s,
-      stance = a.input.stance
+    const s = a.s
     for (const k of [
       'jump',
       'steal',
@@ -550,10 +588,48 @@ export class Match {
       if (held && !a.slot.bot && a.catchTime > 0) this.action(a.id, 'pass', target)
     }
     if (a.slot.bot) this.think?.(this, a)
-    const scale = a.stun ? 0.1 : a.wind || this.opening ? 0 : stance ? (held ? 0.42 : 0.65) : 1
+    if (a.swipe) {
+      a.swipe = Math.max(dt, a.swipe - dt)
+      if (this.carrier && this.carrier.team !== a.team) this.trySteal(a, this.carrier)
+      else a.swipe = 0
+    }
+    const stance = a.input.stance
+    const defending = stance && a.team !== this.offense && !a.stun && !a.jump
+    const mark = defending && this.carrier ? this.mark(a) : undefined
+    const scale = a.stun
+      ? 0.1
+      : a.wind || this.opening
+        ? 0
+        : stance
+          ? held
+            ? 0.42
+            : defending
+              ? defense.speed
+              : 0.65
+          : 1
     const yaw = s.yaw,
       last = a.observed
-    a.g.tick({ x: a.input.x * scale, z: a.input.z * scale, sprint: a.input.sprint && scale === 1 })
+    let x = a.input.x * scale,
+      z = a.input.z * scale
+    if (mark && !this.opening) {
+      const d = dist(s, mark.s)
+      const input = Math.hypot(x, z)
+      if (d < defense.range && input > tuning.deadzone) {
+        const offset = clamp((mark.s.z - s.z) * 1.6, -1, 1)
+        z += offset * defense.assist * input * (1 - d / defense.range)
+        if (d > 0 && d < defense.stop) {
+          const nx = (mark.s.x - s.x) / d,
+            nz = (mark.s.z - s.z) / d
+          const inward = Math.max(0, nx * x + nz * z) * 0.55
+          x -= nx * inward
+          z -= nz * inward
+        }
+        const cap = Math.max(1, Math.hypot(x, z) / defense.speed)
+        x /= cap
+        z /= cap
+      }
+    }
+    a.g.tick({ x, z, sprint: a.input.sprint && scale === 1 }, defending ? defense.response : 1)
     const move = (a.observed = a.g.dribble.last)
     if (move && move !== last && held) {
       this.moves[move.kind] = (this.moves[move.kind] || 0) + 1
@@ -572,7 +648,7 @@ export class Match {
       )
         b.stun = spec.duration
     }
-    const face = held ? rim : (this.carrier?.s ?? this.ball)
+    const face = held ? rim : (mark?.s ?? this.carrier?.s ?? this.ball)
     if (
       (stance || a.jump || a.wind || a.follow || (!held && s.intensity < 0.2)) &&
       !a.g.dribble.active

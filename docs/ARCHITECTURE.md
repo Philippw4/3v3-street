@@ -7,7 +7,7 @@ Vite baut eine Seite mit lokalen ES-Modulen, Webfonts und einer per URL-Import g
 | Bereich               | Verantwortung                                                       |
 | --------------------- | ------------------------------------------------------------------- |
 | src/config/game.ts    | Maße, Zeitschritt, Sprint, Regeneration, Wurfparameter              |
-| src/core/clock.ts     | Zeitakkumulator, maximal 250 ms nach langen Frames                  |
+| src/core/clock.ts     | Zeitakkumulator, im Vordergrund bis zu zwei Sekunden aufholen       |
 | src/game/characters   | Kader und gerundeter OVR                                            |
 | src/game/input        | Tasten, Mehrfingereingabe, Pointer Capture, Abbruch                 |
 | src/game/simulation   | Trainingszustand, Eingabeaktionen, Bewegung und Wertung             |
@@ -17,7 +17,7 @@ Vite baut eine Seite mit lokalen ES-Modulen, Webfonts und einer per URL-Import g
 | src/ui und index.html | Auswahl, Touch-Flächen und HUD                                      |
 | src/main.ts           | Initialisierung, Eingabezeitpunkte, Frame-Schleife und Lebenszyklus |
 
-Die aktive Haltedauer kommt explizit aus der monotonen Browseruhr beim Drücken und Loslassen. Anzeige und Bewertung teilen denselben Startwert. Die Physik bleibt auf 250 ms Nachholen pro Aufruf begrenzt.
+Die aktive Haltedauer kommt explizit aus der monotonen Browseruhr beim Drücken und Loslassen. Anzeige und Bewertung teilen denselben Startwert. Im Vordergrund holt die Simulation pro Aufruf bis zu zwei Sekunden in festen Schritten nach.
 
 Eingabeänderungen schreiben zuerst die bis dahin vergangene Zeit mit dem alten Eingabezustand fort. Jeder Simulationsschritt dauert 1/120 s. Bei Überlast vermeidet die Zeitgrenze eine unbegrenzte Aufholschleife. Rendering und Eingabe kennen die Simulation. Diese kennt nur Eingabewerte, reine Regeln, die Physikschnittstelle und die injizierte Zufallsfunktion. Die gesonderte Physikszene wird nie gerendert. Dadurch löst nur der Simulationstakt einen Havok-Schritt aus.
 

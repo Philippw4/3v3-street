@@ -1,12 +1,3 @@
-.playmode {
-  background: #ffd226;
-  color: #121315;
-  font: var(--display);
-  font-size: clamp(14px, 2.1vw, 25px);
-  padding: 0.43em 0.8em;
-  transform: skew(-6deg);
-  text-transform: uppercase;
-}
 #panel {
   border: 1px solid #49484c;
   background: linear-gradient(120deg, #202127, #121318 75%);
@@ -154,6 +145,7 @@
   color: #ff8585;
 }
 #board {
+  pointer-events: auto;
   left: max(1.7vw, env(safe-area-inset-left));
   top: var(--top);
   padding: 0.5em 0.75em;
@@ -236,27 +228,6 @@
 #turn {
   z-index: 10;
 }
-@media (max-width: 740px) {
-  .tools {
-    gap: 1vw;
-  }
-  .tools small {
-    font-size: 10px;
-  }
-  .playmode {
-    padding: 0.5em;
-  }
-  .tools button:not(.playmode) {
-    font-size: 11px;
-  }
-}
-#online {
-  background: #ffcf29;
-}
-#solo {
-  background: #35353a;
-  color: white;
-}
 #status {
   color: #ffd226;
   max-width: 60vw;
@@ -310,13 +281,6 @@
     margin-bottom: 0.22em;
   }
 }
-#layout {
-  color: #fff;
-  background: #1b1c21;
-  padding: 0.68em 0.7em;
-  border: 1px solid #4d4d52;
-  border-radius: 4px;
-}
 #panel #status {
   margin-top: 0.35em;
 }
@@ -344,4 +308,64 @@
 #panel {
   max-width: min(94vw, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)));
   max-height: min(96dvh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
+#board {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.22em 0.55em;
+  font: 700 clamp(10px, 2.95dvh, 22px)/1.08 'Barlow Condensed';
+  border-radius: 3px;
+  padding: 0.46em 0.62em;
+}
+#line,
+#power {
+  grid-column: span 2;
+}
+#line {
+  font-size: 1.55em;
+  align-items: center;
+}
+#timer {
+  font: 700 1em 'Barlow Condensed';
+  padding: 0 0.25em;
+  background: #ffffff13;
+}
+#possession {
+  color: #ffd226;
+  align-self: center;
+}
+#myName {
+  text-align: right;
+}
+#tags span {
+  font-size: clamp(10px, 2.85dvh, 17px);
+  padding: 0.08em 0.35em;
+  line-height: 1.12;
+}
+#tags .you {
+  color: #121318;
+  background: #ffd226;
+}
+#tags .marked {
+  outline: 1px solid #ff7777;
+}
+#tags .carrier:not(.you) {
+  background: #11151b;
+  color: #ffbe69;
+}
+#tags .preparing {
+  color: white;
+  background: #aa2e29;
+}
+#pad button:nth-of-type(n + 7) {
+  background: #153953;
+  border-color: #50ebff;
+  font-size: clamp(9px, 2.35dvh, 17px);
+}
+#pad button {
+  font-size: clamp(10px, 2.7dvh, 22px);
+}
+#notice {
+  font: 700 clamp(12px, 3.35dvh, 21px)/1.15 'Barlow Condensed';
+  border-left: 2px solid #ffcb33;
 }

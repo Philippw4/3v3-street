@@ -16,11 +16,15 @@
   <body>
     <canvas id="art" aria-hidden="true"></canvas>
     <canvas id="view" aria-label="3D-Spielfeld und Spieler"></canvas>
-    <dialog id="install">
+    <dialog id="install" class="scroll">
       <h2>Streetball als App</h2>
       <p>
         iPhone in Safari öffnen, auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen. Danach über
         das App-Icon starten.
+      </p>
+      <p>
+        Safari kann seine Leisten beim Surfen einblenden. Im App-Modus startest du ohne die üblichen
+        Browserleisten.
       </p>
       <p>Auf Android im Browsermenü „App installieren“ wählen.</p>
       <form method="dialog"><button>Verstanden</button></form>
@@ -28,13 +32,13 @@
     <main id="menu">
       <header>
         <h1><img src="./src/ui/ball.svg" alt="" />Streetball <em>3v3</em></h1>
-        <div class="tools">
-          <button id="online" class="playmode">Online spielen</button
-          ><button id="solo" class="playmode">Gegen KI</button>
-          <button id="layout">Layout</button>
-          <button id="full">Vollbild</button
-          ><button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.2.0</small>
-        </div>
+        <small>v0.2.1</small>
+        <nav class="tools" aria-label="Einstellungen">
+          <button id="fps" aria-pressed="false">FPS <span></span></button>
+          <button id="layout">Tastenlayout</button>
+          <button id="full">Vollbild</button>
+          <button id="appHelp">App installieren</button>
+        </nav>
       </header>
       <section id="roster">
         <h2><i></i>Spieler wählen</h2>
@@ -50,19 +54,12 @@
           <div id="ovr"></div>
         </div>
         <div id="stats"></div>
-        <div id="action">
-          <div class="venue">
-            <svg viewBox="0 0 24 24">
-              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" /></svg
-            >Urban Street <b>Freies Training</b>
-          </div>
-          <button id="start" disabled>
-            Training starten
-            <svg viewBox="0 0 30 24"><path d="m3 2 10 10-10 10M15 2l10 10-10 10" /></svg>
-          </button>
-        </div>
       </section>
+      <nav id="action" aria-label="Spielmodus">
+        <button id="online">Online spielen</button>
+        <button id="solo">Gegen KI</button>
+        <button id="start" disabled>Freies Training</button>
+      </nav>
     </main>
     <section id="arena" hidden>
       <div id="tags"></div>
@@ -70,7 +67,10 @@
         <div id="mstick" hidden><i></i></div>
       </div>
       <div id="board">
-        <div id="line"><strong id="teams"></strong><strong id="timer"></strong></div>
+        <div id="line">
+          <strong id="teams"></strong><strong id="timer" aria-label="Shotclock"></strong>
+        </div>
+        <div id="possession"></div>
         <div id="myName"></div>
         <div id="power"><i></i></div>
       </div>
@@ -236,7 +236,7 @@
       <div class="labrow">
         <button id="copy">Kopieren</button><button id="defaults">Alles zurücksetzen</button>
       </div>
-      <output id="notice"></output>
+      <output id="labStatus"></output>
       <textarea id="export" readonly hidden aria-label="Export"></textarea>
     </aside>
     <pre id="metrics" hidden></pre>

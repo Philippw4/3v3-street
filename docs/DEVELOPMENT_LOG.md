@@ -88,3 +88,23 @@ Zwischenstand nach 117d06e und 3a1c964 auf GitHub. 143/143 Vitest-Fälle und 24/
 ### Veröffentlichung v0.2.0
 
 Der Product Owner hat main, kostenlosen Server, Merge und Pages freigegeben. Die neue Basis 4825721 ist dateigleich mit a6c1b27. Keine Veröffentlichung beim Anlegen. Der PR gegen main ist geöffnet. GitHub Pages nutzt weiterhin gh-pages. Die GitHub-Integration kann die Standardeinstellung und Actions-Variablen nicht verwalten. Die statische Auslieferung bleibt deshalb vom WSS-Deployment getrennt. Der automatische Actions-Deploy wartet auf die konfigurierte Variable. Den Server erst nach Verbindung mit einem kostenfreien Workspace aktivieren. Dann die öffentliche WSS-Adresse verifizieren, den Client neu bauen und auf zwei iPhones prüfen.
+
+## 006 A · Messung
+
+Stabilen Stand gesichert, öffentlichen Test abgeschlossen, sieben Browserfälle und Render geprüft. Siehe PERFORMANCE.md. Weiter mit B, ohne Produktivänderung.
+
+## 006 B · Client und Server
+
+Schlankere Geometrie, gemeinsame Markierungs- und Schattenebene, zwei Spielfeldlichter, wiederverwendete Projektionen, weniger DOM-Arbeit. Vordergrundsimulation holt bis zwei Sekunden nach. alpha-3 überträgt gerundete Positionen und echte Tickmessungen. Ein serialisierter Frame je Raum, individuelle Bestätigung, adaptive Interpolation, zeitabhängige Korrektur. Diagnose per F8 oder Doppeltipp auf den Spielstand, Performance und Kopieren. 143 bestehende Tests sowie drei neue Zeit- und Samplingtests grün, Typprüfung korrigiert und Build erfolgreich. Weiter mit C.
+
+## 006 C · Tempo und Verteidigung
+
+Zeitfenster, Tempo, manuelle Defense und Kontakt siehe AI_DESIGN und GAME_DESIGN. 24 vollständige Spiele. Zwei Erwartungen für alte Sprint- und Move-Zeiten an die neuen Werte angepasst und mit den vier neuen Balancingtests erneut geprüft (28/28). Weiter mit D.
+
+## 006 D · Menü, HUD, Touch und Kamera
+
+Raster für Auswahl und Aktionen, PWA-Erkennung, kompakter Teamstand, adaptive Beschriftung, Passwahl und Brettgrenzen umgesetzt. Close auf 1,86 m abgestimmt. Fehlende UV-Daten der Ringgeometrie beim Court-Batching und Menüüberläufe korrigiert. 23 Kamera- und Update-Tests, vier neue Chromium-Tests, Typprüfung und Lint grün. WebSocket-Duelle mit zwei, vier und sechs Clients beendet. Weiter mit E.
+
+## 006 E · Regression und Freigabevorbereitung
+
+Sieben Vergleichsläufe, Lasttest, WebSocket-Duelle, neue Telemetrie- und Touchprüfungen. Nach npm ci bestanden beide Builds, Lint, Typprüfung und 151 Tests. Lokaler Chromium- und WebKit-Gesamtlauf gestartet. Endstatus in PR und Prüfbericht abgleichen. Messwerte in PERFORMANCE, Tests in TESTING, Rückkehr zu v0.2.0 in DEPLOYMENT. alpha-3 gemeinsam ausrollen, erst nach Freigabe. Kein Merge oder Deployment.

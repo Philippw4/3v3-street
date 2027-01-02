@@ -178,7 +178,7 @@ export class Training {
       returnAt: duration + t.returnDelay,
     }
   }
-  tick(input: Controls) {
+  tick(input: Controls, responsiveness = 1) {
     const s = this.state,
       p = this.player
     const options = this.practice
@@ -221,8 +221,8 @@ export class Training {
       ? t.reverse * style.drive
       : braking
         ? options.braking
-        : options.response * style.drive * (wantSprint ? 1.32 : 1)
-    const blend = 1 - Math.exp(-dt * response)
+        : options.response * style.drive * (wantSprint ? 1.12 : 1)
+    const blend = 1 - Math.exp(-dt * response * responsiveness)
     s.vx += (dx - s.vx) * blend
     s.vz += (dz - s.vz) * blend
     if (!scale && Math.hypot(s.vx, s.vz) < 0.025) s.vx = s.vz = 0
@@ -246,7 +246,7 @@ export class Training {
     const ratio = moved / dt / speed
     s.intensity += (Math.min(1, ratio / options.sprint) - s.intensity) * (1 - Math.exp(-dt * 22))
     s.brake = Math.max(s.brake - dt * 5, braking || reversing ? Math.min(1, before / speed) : 0)
-    s.stride += moved * (2.85 - 0.54 * s.intensity)
+    s.stride += moved * (2.98 - 0.54 * s.intensity)
     const [stand, run, fast] = t.dribble
     const hz =
       stand +

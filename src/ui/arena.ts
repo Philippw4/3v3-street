@@ -5,7 +5,7 @@ import { clamp, tuning } from '../config/game'
 import { roster } from '../game/characters/roster'
 import type { BallPhysics } from '../game/physics/ball'
 import { Match, type Frame } from '../match/game'
-import { difficulties, impact, lineups } from '../match/model'
+import { difficulties, dist, impact, lineups } from '../match/model'
 import { pad } from '../match/pad'
 import { coach } from '../match/ai'
 import type { createView } from '../rendering/view'
@@ -23,8 +23,9 @@ export function arena(
   signal: AbortSignal,
   selected: () => number,
   home: () => void,
+  lab: ReturnType<typeof import('./developer').developer>,
 ) {
-  const clock = new Clock(),
+  const clock = new Clock(2),
     panel = el('panel') as HTMLDialogElement
   const area = el('arena'),
     keys = el('pad'),
@@ -170,6 +171,15 @@ export function arena(
     },
     { signal },
   )
+  for (const event of ['visibilitychange', 'resize'])
+    window.addEventListener(
+      event,
+      () => {
+        last = performance.now()
+        lab.pause()
+      },
+      { signal },
+    )
   function advance() {
     const now = performance.now()
     if (match && !document.hidden && innerWidth > innerHeight)
@@ -228,6 +238,7 @@ export function arena(
     leave()
   }
   function begin() {
+    lab.mode()
     panel.close()
     finished = false
     el('menu').hidden = el('art').hidden = true
@@ -317,44 +328,101 @@ export function arena(
   net.onFrame = (f) => {
     if (online && !finished) syncControls(f)
   }
+  function write(key: string, text: string) {
+    const node = el(key)
+    if (node.textContent !== text) node.textContent = text
+  }
   function render(f: Frame, dt: number) {
     const me = f.actors[id],
       p = roster[me.index],
       owner = f.actors[f.owner]
     const pos = view.match(f, id, dt)
+    lab.frame(performance.now(), f.actors.length, p.name, online ? net : undefined)
     if (!el('frames').hidden) {
       el('frames').textContent = Math.round(view.engine.getFps()) + ' FPS'
       area.dataset.draws = String(view.drawCalls())
       area.dataset.animation = view.animation().toFixed(2)
     }
     if (!online) syncControls(f)
-    const team = me.team ? 'B' : 'A'
+    const defending = f.offense !== me.team
+    let mark = -1,
+      nearest = Infinity
+    if (defending && owner) {
+      for (const actor of f.actors) {
+        if (actor.team === me.team) continue
+        const d = dist(actor.pose, me.pose)
+        if (d < nearest) {
+          nearest = d
+          mark = actor.id
+        }
+      }
+      if (dist(owner.pose, me.pose) < 1.62) mark = f.owner
+    }
     if (!tags.children.length)
       for (const a of f.actors) {
         const tag = document.createElement('span')
-        tag.className = a.id === id ? 'you' : a.team ? 'red' : 'blue'
+        tag.className = a.id === id ? 'you' : a.team !== me.team ? 'red' : 'blue'
         tags.append(tag)
       }
     let index = 0
     for (const a of f.actors) {
       const tag = tags.children[a.id] as HTMLElement
+      const mine = a.id === id,
+        focus = a.id === mark,
+        lead = a.id === f.owner
+      const ally = a.team === me.team
+      if (ally && !mine) index++
+      let y = Math.max(16, Math.round(pos[a.id].y))
+      for (const other of f.actors) {
+        if (other.id === a.id || Math.abs(pos[other.id].x - pos[a.id].x) > 40) continue
+        const dy = pos[other.id].y - pos[a.id].y
+        if (dy >= 0 && dy < 16 && (dy > 0 || other.id < a.id)) y -= 15
+      }
+      tag.classList.toggle('marked', focus)
+      tag.classList.toggle('carrier', lead)
+      tag.classList.toggle('preparing', a.charge >= 0 && !mine)
+      tag.setAttribute(
+        'aria-label',
+        names[a.index] + (focus ? ' · Zuordnung' : '') + (lead ? ' · Ball' : ''),
+      )
+
       tag.style.transform =
         'translate(-50%, -100%) translate(' +
         Math.round(pos[a.id].x) +
         'px,' +
-        Math.max(20, Math.round(pos[a.id].y)) +
+        Math.max(15, y) +
         'px)'
       tag.dataset.x = a.pose.x.toFixed(2)
       tag.dataset.z = a.pose.z.toFixed(2)
       const label =
-        (a.id === f.owner ? '● ' : '') +
-        (a.id === id ? 'Du' : (a.team === me.team ? ++index + ' · ' : '') + names[a.index]) +
+        (lead ? '● ' : '') +
+        (mine
+          ? 'DU'
+          : a.charge >= 0
+            ? 'Wurf'
+            : focus
+              ? '◆ ' + names[a.index]
+              : ally
+                ? String(index)
+                : lead
+                  ? names[a.index]
+                  : '▾') +
         (a.call ? ' !' : '')
       if (tag.textContent !== label) tag.textContent = label
     }
-    el('teams').textContent = 'A ' + f.score[0] + ' – ' + f.score[1] + ' B'
-    el('timer').textContent = f.phase === 'Live' ? String(Math.ceil(f.clock)) : '–'
-    el('myName').textContent = team + ' · ' + p.name + '  /  Ball ' + (f.offense ? 'B' : 'A')
+    write('teams', 'Wir ' + f.score[me.team] + ' – ' + f.score[1 - me.team] + ' Gegner')
+    write('timer', f.phase === 'Live' ? String(Math.ceil(f.clock)) + 's' : '–')
+    write(
+      'possession',
+      f.owner === id
+        ? '● Dein Ball'
+        : f.owner < 0 && f.target < 0
+          ? 'Freier Ball'
+          : defending
+            ? '◆ Verteidigung'
+            : '● Unser Ball',
+    )
+    write('myName', p.name + ' · ' + Math.round(me.energy) + ' %')
     ;(el('power').firstElementChild as HTMLElement).style.width = me.energy + '%'
     const guidance =
       f.phase === 'Live'
@@ -362,12 +430,12 @@ export function arena(
           ? 'Clear · Hinter die Dreierlinie'
           : ''
         : f.phase + (owner ? ' · ' + (owner.id === id ? 'Du' : names[owner.index]) : '')
-    el('notice').textContent = [guidance, f.message].filter(Boolean).join('  ·  ')
+    write('notice', [guidance, f.message].filter(Boolean).join('  ·  '))
     gauge.hidden = me.charge < 0
     if (!gauge.hidden) {
       gauge.style.left =
         clamp(
-          pos[id].x + (pos[id].x > innerWidth * 0.7 ? -1 : 1) * innerHeight * 0.09,
+          pos[id].x + (pos[id].x > innerWidth * 0.58 ? -1 : 1) * innerHeight * 0.09,
           12,
           innerWidth - 24,
         ) + 'px'

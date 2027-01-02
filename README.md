@@ -1,16 +1,16 @@
-# Streetball 3v3 · v0.2.0 · Online-Alpha
+# Streetball 3v3 · v0.2.1 · Freigabekandidat
 
 Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private Online-Lobbys für 1v1, 2v2 und 3v3. Die Kamera blickt von hinter dem Angriff zum Korb. Für Internetspiele benötigt die Alpha einen eingerichteten WSS-Server. Steht im Menü **Online-Info**, sind Training und KI-Partien verfügbar. **Online spielen** erscheint im Build mit Serveradresse.
 
-**Gegen KI** öffnet Modus, Stufe und Figur. **Online spielen** öffnet Gastzugang, Code und Lobby. **Layout** bearbeitet die Match-Tasten. Eine Figur pro Person, cyanfarbenes Team A, rotes Team B und gelber eigener Bodenring. Spiele bis 21 Punkte mit 14 Sekunden Shotclock.
+**Gegen KI** öffnet Modus, Stufe und Figur. **Online spielen** öffnet Gastzugang, Code und Lobby. **Tastenlayout** bearbeitet die Match-Tasten. Eine Figur pro Person, cyanfarbene Mitspieler, rote Gegner und gelber eigener Bodenring. Spiele bis 21 Punkte mit 14 Sekunden Shotclock.
 
-[Gemeinsamer iPhone-Test](docs/MULTIPLAYER.md) · [Match-Steuerung](docs/CONTROLS.md) · [KI](docs/AI_DESIGN.md) · [Protokoll](docs/NETWORK_PROTOCOL.md) · [Hosting](docs/HOSTING.md)
+[Performance und Diagnose](docs/PERFORMANCE.md) · [Gemeinsamer iPhone-Test](docs/MULTIPLAYER.md) · [Match-Steuerung](docs/CONTROLS.md) · [KI](docs/AI_DESIGN.md) · [Protokoll](docs/NETWORK_PROTOCOL.md) · [Hosting](docs/HOSTING.md)
 
 Öffentliche Testversion unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
 
 ## Erste Trainingsrunde
 
-1. Im Querformat öffnen. Einen Spieler antippen und **Training starten** wählen. Optional vorher FPS einschalten.
+1. Im Querformat öffnen. Einen Spieler antippen und **Freies Training** wählen. Optional vorher FPS einschalten.
 2. Links aufsetzen und ziehen. Rechts **Sprint** halten. Mit **Wurf** aufladen und loslassen, sobald die weiße Markierung im grünen Bereich liegt.
 3. Am Startpunkt zählt ein Treffer drei Punkte. Ein Stück Richtung Korb gehen, um innerhalb der Linie für zwei Punkte zu werfen. Der Ball kommt automatisch zurück.
 4. Der Kreispfeil setzt die Einheit zurück. Der Pfeil nach links führt zur Auswahl.
@@ -34,7 +34,7 @@ Zum Ausprobieren zuerst tippen, dann nach dem ersten Viertel der Finte nach rech
 
 ## Lokale Testeinstellungen
 
-Zur [Installation auf dem Homescreen](docs/PWA.md). Im Training zweimal schnell auf **Punkte** tippen oder F8 drücken. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
+Zur [Installation auf dem Homescreen](docs/PWA.md). Im Training zweimal schnell auf **Punkte** oder im Match auf den Spielstand tippen. F8 öffnet den Bereich ebenfalls. Der Bereich ist beim Start verborgen. Über × oder Escape schließen.
 
 - **Korbkamera** bietet die Presets Close, Balanced und Wide. Die zwölf Parameter wirken auf die Kameraführung. Beim Dribbeln folgt die Kamera der Figur. Während des Wurfs öffnet sie den Bildausschnitt für den Korb. An den Rändern schützt ein seitlicher Grenzwert vor dem Korbständer und den Zäunen. „Kopieren“ exportiert die gewählte Konfiguration als JSON.
 - **Training** verändert nur die lokalen Versuchsparameter. „Wurftempo ×“ zwischen zwei Würfen einstellen. 1,00 entspricht bei Philipp 700 ms, 1,25 ergibt 560 ms. Die fünf Profile bleiben unverändert. „Kopieren“ liefert das gesamte lokale Profil.
