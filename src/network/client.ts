@@ -288,16 +288,16 @@ export class Client {
       return frame
     }
     const blend = (x: number, y: number) => x + (y - x) * k
-    if (frame.owner !== id)
+    if (frame.owner !== id || frame.finisher === id)
       for (const axis of ['x', 'y', 'z'] as const)
         frame.ball[axis] = blend(a.frame.ball[axis], b.frame.ball[axis])
     for (const actor of frame.actors) {
       const i = actor.id,
         p = actor.pose
-      if (i !== id) {
+      if (i !== id || frame.finisher === i) {
         const from = a.frame.actors[i].pose,
           to = b.frame.actors[i].pose
-        for (const key of ['x', 'z', 'jump', 'reach', 'bx', 'by', 'bz', 'flex'] as const)
+        for (const key of ['x', 'z', 'jump', 'reach', 'lift', 'bx', 'by', 'bz', 'flex'] as const)
           p[key] = blend(from[key], to[key])
         for (const key of ['sink', 'shift', 'split', 'spread', 'open', 'pivot'] as const)
           p.foot[key] = blend(from.foot[key], to.foot[key])

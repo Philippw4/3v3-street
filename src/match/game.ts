@@ -804,6 +804,7 @@ export class Match {
       ball: { ...this.ball },
       target: this.pass?.to.id ?? -1,
       passer: this.pass?.from.id ?? -1,
+      finisher: this.carrier?.wind ? this.owner : undefined,
       finishLabel:
         this.carrier && !this.clear && dist(this.carrier.s) <= rules.close
           ? (this.carrier.sequence?.dunk ?? this.selection(this.carrier).dunk)

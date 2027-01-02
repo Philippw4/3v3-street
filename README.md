@@ -1,4 +1,4 @@
-# Streetball 3v3 · v0.2.1 · Freigabekandidat
+# Streetball 3v3 · v0.2.2 · Entwicklungsstand
 
 Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private Online-Lobbys für 1v1, 2v2 und 3v3. Die Kamera blickt von hinter dem Angriff zum Korb. Für Internetspiele benötigt die Alpha einen eingerichteten WSS-Server. Steht im Menü **Online-Info**, sind Training und KI-Partien verfügbar. **Online spielen** erscheint im Build mit Serveradresse.
 
@@ -6,7 +6,11 @@ Auf Urban Street gibt es freies Training, lokale Partien gegen KI und private On
 
 [Performance und Diagnose](docs/PERFORMANCE.md) · [Gemeinsamer iPhone-Test](docs/MULTIPLAYER.md) · [Match-Steuerung](docs/CONTROLS.md) · [KI](docs/AI_DESIGN.md) · [Protokoll](docs/NETWORK_PROTOCOL.md) · [Hosting](docs/HOSTING.md)
 
-Öffentliche Testversion unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
+Öffentliche Testversion v0.2.1 unter [Philippw4.github.io/3v3-street/](https://philippw4.github.io/3v3-street/)
+
+## Neuerungen im Match
+
+Innerhalb von 2,35 m zeigt die Abschlusstaste die aktuelle Auswahl **Korbleger** oder **Dunk** an. Antippen oder F drücken. Für einen Dunk mit Tempo und freiem Weg zum Ring anlaufen. Bei einem hohen Zuspiel mit Tip / Oop abspringen. Im Bereich **Performance** die Farbreduktion der Gegner lokal von 0 bis 80 % einstellen. Standard sind 40 %. Die Darstellung der Mitspieler bleibt unverändert.
 
 ## Erste Trainingsrunde
 

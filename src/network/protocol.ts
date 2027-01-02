@@ -1,5 +1,5 @@
 import type { Frame } from '../match/game'
-export const version = 'alpha-3'
+export const version = 'alpha-4'
 export const limits = {
   grace: 90_000,
   idle: 900_000,

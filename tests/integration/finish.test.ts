@@ -115,3 +115,39 @@ test.each([0, 8])('Timing am Ball erlaubt einen echten Block %i', (i) => {
   expect(m.score).toEqual([0, 0])
   expect(m.shot?.blocked).toBe(true)
 })
+test('Kaderwerte steuern Lauf, Sprung, Post, Pass und Release unabhängig voneinander', () => {
+  const results = roster.map((p, index) => {
+    physics.clear()
+    const m = new Match(
+      physics,
+      2,
+      lineups(2, [[{ index, name: p.name, bot: false }], []]),
+      1,
+      () => 0,
+    )
+    const a = m.actors[0]
+    m.set('Live')
+    a.input.x = 1
+    run(m, 40)
+    const speed = a.s.vx
+    m.action(0, 'pass', 1)
+    const pass = Math.hypot(m.pass!.end.x - m.actors[1].s.x, m.pass!.end.z - m.actors[1].s.z)
+    a.jump = 0.52
+    return [speed, a.rise, a.mass, pass, p.release]
+  })
+  for (const [col, index] of [1, 3, 4, 0, 2].entries()) {
+    const values = results.map((r) => r[col])
+    expect(values.indexOf(col < 3 ? Math.max(...values) : Math.min(...values))).toBe(index)
+  }
+})
+test('3v3 hält das Datenbudget und die Simulation erreicht 120 Hz', () => {
+  const m = setup(3)
+  const t = performance.now()
+  let bytes = 0
+  for (let j = 0; j < 600; j++) {
+    m.tick()
+    if (j % 6 === 0) bytes += Buffer.byteLength(JSON.stringify(encode(m.snapshot())))
+  }
+  expect(bytes / 100).toBeLessThan(1400)
+  expect(performance.now() - t).toBeLessThan(5000)
+})

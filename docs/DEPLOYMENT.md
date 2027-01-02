@@ -22,13 +22,17 @@ Nur der separate Deploy-Job erhält pages: write und id-token: write zusätzlich
 
 Bei 404 zuerst Projektname, Schrägstrich, Pages-Quelle und Artefaktwurzel prüfen. Bei Startfehler WebGL, WASM-Antwort mit application/wasm und fehlende Chunks prüfen. Bei abgewiesenem Deploy Environment-Regeln und Berechtigungen prüfen. Für ein Rollback einen geprüften Revert-PR des fehlerhaften Commits freigeben. Ein erneuter manueller Lauf von main baut den aktuellen Stand.
 
-## Freigabeverfahren v0.2.1
+## Freigabeverfahren v0.2.2
 
 Dieser Branch verändert weder den laufenden Dienst noch die Pages-Quelle. Er benötigt eine gemeinsame Freigabe für Server und Client. Die GitHub-Variable und die Pages-Quelle nicht stillschweigend ändern. Bei aktiven Partien warten, da ein Serverwechsel Räume und Gastberechtigungen im Speicher verwirft.
 
 1. Geprüfte Commit-ID und CI bestätigen. Im bestehenden Dienst street-3v3-alpha in My Workspace die Quelle auf diesen Stand setzen. Keine zweite Instanz anlegen. Frankfurt, Node 24, Free, automatische Deployments aus. render.yaml beschreibt den Kandidaten. Build mit `npm ci --include=dev && npm run build:server`, Start mit `npm start`, PORT von Render, NODE_ENV production und ALLOWED_ORIGINS ausschließlich https://philippw4.github.io.
-2. Unter https://street-3v3-alpha.onrender.com/health müssen ok und alpha-3 vorliegen. Alte Clients werden für Internetspiele abgewiesen. Die Umstellung kurz halten und bei Fehlern beide Teile zurücksetzen. Server und Browser verwenden dieselbe Protokollkonstante.
+2. Unter https://street-3v3-alpha.onrender.com/health müssen ok und alpha-4 vorliegen. Alte Clients werden für Internetspiele abgewiesen. Die Umstellung kurz halten und bei Fehlern beide Teile zurücksetzen. Server und Browser verwenden dieselbe Protokollkonstante.
 3. Client desselben Stands mit `VITE_SERVER_URL=wss://street-3v3-alpha.onrender.com/ npm run build` erstellen. Nur dist und .nojekyll über einen regulären Commit auf gh-pages veröffentlichen. Basis /3v3-street/. Anschließend frischen Seitenaufruf, Manifest, Worker, WASM und zwei Browser mit privatem Spiel, Reconnect und Revanche prüfen. Alle alten Tabs und Standalone-Fenster schließen. Vor dem Löschen des Feature-Branches Render auf den freigegebenen Stand von main umstellen.
+
+## Rückkehr zu v0.2.1
+
+Vor Freigabe den aktiven Dienst prüfen. Render verwendete für v0.2.1 den historischen Branch feature/v0.2.0-online-alpha, Deploy dep-dcs3uu4s728c73eg1lkg. Auf demselben Dienst diesen Deploy wiederherstellen oder den gesicherten Quellstand a4b9f25d21e3adcc9a8f958cabf61facb9a8a6ce bauen. Health muss alpha-3 melden. Den Baum von gh-pages 80878611a2c9e7270d94689434e3e4c98be1fb7e inklusive .nojekyll per neuem Commit wiederherstellen. Kein Force-Push. Das geprüfte Bundle rollback-v0.2.1.bundle enthält backup/v0.2.1-source und backup/v0.2.1-pages. Browser neu starten und privaten Raum testen.
 
 ## Rückkehr zu v0.2.0
 

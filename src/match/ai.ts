@@ -110,6 +110,9 @@ export function coach(m: Match) {
       if (game.elapsed > 0.58 + brain.min) gather()
       return
     }
+    const bigFinisher = p.stats[6] >= 95
+    const creator = p.stats[2] >= 95
+    const shooter = p.stats[4] >= 95
     const mates = game.team(a.team).filter((c) => c !== a)
     if (!b) {
       if (game.pass) {
@@ -125,7 +128,10 @@ export function coach(m: Match) {
         .team(a.team)
         .sort((a, b) => dist(a.s, ball) - dist(b.s, ball) - (a.p.stats[9] - b.p.stats[9]) * 0.022)
         .indexOf(a)
-      const chase = order === 0 || game.age > 1.6
+      const chase =
+        order === 0 ||
+        game.age > 1.6 ||
+        (bigFinisher && d < 2.8 && game.shot !== undefined && game.age > 0.38)
       const spot = game.shot && game.age < 0.69 && !game.shot.blocked ? rim : ball
       steer(
         a,
@@ -184,7 +190,14 @@ export function coach(m: Match) {
       let goal = { x: big ? 1.35 : -1.58, z: side * (big ? 3.7 : 5.19) }
       if (game.clear) goal = { x: -3.5, z: side * 3.1 }
       else if (state.roll > now) goal = { x: 3.18, z: side * 0.8 }
-      else if (big && stage < 3.1 && m.level && dist(b.s) > 3.4) {
+      else if (p.position === 'PF' && stage > 1.3 && stage % 5 < 3.6 && dist(b.s) > 3)
+        goal = { x: 3.09, z: side * 0.8 }
+      else if (p.position === 'C' && stage > 2.8) goal = { x: 2.86, z: side * 1.04 }
+      else if (shooter && stage > 1.4) {
+        const wing = { x: -1.55, z: side * 4.85 },
+          corner = { x: 1.04, z: side * 6.67 }
+        goal = dist(game.closest(wing, 1 - a.team).s, wing) < 1.9 ? corner : wing
+      } else if (big && stage < 3.1 && m.level && dist(b.s) > 3.4) {
         const mark = game.closest(b.s, 1 - a.team)
         goal = { x: mark.s.x - 0.28, z: mark.s.z + side * 0.65 }
         if (dist(s, goal) < 0.64) {
@@ -221,18 +234,40 @@ export function coach(m: Match) {
       }))
       .sort((a, b) => b.utility - a.utility)
     const option = teammates[0]
+    const openInside =
+      bigFinisher && d < 1.53 && (pressure < 0.75 || (p.position === 'C' && mismatch && d < 1.17))
+    if (openInside && !option?.a.call) {
+      act('finish')
+      return
+    }
     if (
       remaining > 1.6 &&
       option &&
       now - game.received > 0.48 &&
       random() < brain.team &&
       (option.a.call > 0 ||
-        option.utility > 1.16 - pressure + (p.name === 'Philipp' ? -0.24 : 0.07))
+        option.utility >
+          1.16 -
+            pressure +
+            (creator
+              ? -0.24
+              : p.position === 'C' && d < 3.8
+                ? 0.43
+                : bigFinisher && d < 3
+                  ? 0.26
+                  : 0.07) ||
+        (option.a.p.stats[6] >= 95 &&
+          dist(option.a.s) < 1.45 &&
+          game.pressure(option.a) < 0.39 &&
+          d > 3))
     ) {
       act('pass', option.a.id)
       return
     }
-    if (d < 1.57 || (d < 2.34 && (remaining < 1 || random() < 0.37))) {
+    if (
+      d < (bigFinisher ? 1.42 : 1.57) ||
+      (d < 2.34 && (remaining < 1 || random() < (bigFinisher ? 0.09 : 0.37)))
+    ) {
       act('finish')
       return
     }
@@ -242,7 +277,7 @@ export function coach(m: Match) {
       skill * (triple ? 1.08 : 1) -
       pressure * 0.56 +
       (a.catchTime ? 0.21 : 0) +
-      (p.name === 'Paul' ? 0.15 : 0) +
+      (p.position === 'SF' ? 0.08 : creator ? -0.1 : p.position === 'SG' && triple ? 0.055 : 0) +
       random() * 0.27
     if (
       remaining < 1.28 ||
@@ -257,7 +292,7 @@ export function coach(m: Match) {
       state.side = mark.s.z > s.z ? -1 : 1
       if (random() < brain.mistake) state.side *= -1
     }
-    const post = p.name === 'Tim' && d < 4 && mismatch
+    const post = p.position === 'C' && d < 4 && (mismatch || pressure > 0.28)
     const lane = mates.find((c) => c.input.stance)
     steer(
       a,
@@ -271,7 +306,9 @@ export function coach(m: Match) {
     if (!post && pressure > 0.19 && now >= state.nextMove && s.stamina > 15) {
       if (p.name === 'Paul' && d > 4) a.input.x = -1
       act('dribble')
-      state.nextMove = now + (0.49 + random() * 0.63) * (1.26 - brain.team * 0.46)
+      state.nextMove =
+        now +
+        (p.position === 'SG' ? 0.78 : 1) * (0.49 + random() * 0.63) * (1.26 - brain.team * 0.46)
     }
   }
   return m

@@ -108,7 +108,7 @@ export function developer(
     const frame = series[(count + 599) % 600]
     const ms = (n?: number) => (n ? n.toFixed(1) + ' ms' : '–')
     return [
-      'v0.2.1 · ' +
+      'v0.2.2 · ' +
         (name || game.player.name) +
         ' · ' +
         profile.quality +

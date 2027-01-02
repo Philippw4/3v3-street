@@ -2,16 +2,16 @@ import { test, expect, type Page } from '@playwright/test'
 import { decode } from '../../src/network/protocol'
 import type { Frame } from '../../src/match/game'
 
-async function player(p: Page, i: number) {
-  await p.addInitScript(() => {
+async function player(p: Page, i: number, fixture = false) {
+  await p.addInitScript((fixture) => {
     const original = WebSocket
     window.WebSocket = class extends original {
       constructor(url: string | URL, protocols?: string | string[]) {
-        super(url, protocols)
+        super(fixture ? String(url).replace('127.0.0.1:8787', '127.0.0.1:8788') : url, protocols)
         Object.assign(window, { gameSocket: this })
       }
     }
-  })
+  }, fixture)
   await p.goto('./')
   await expect(p.locator('#start')).toBeEnabled({ timeout: 90000 })
   await p.locator('#fps').tap()
@@ -287,5 +287,82 @@ test('Direkter Doppelpass über zwei private Clients @cdp', async ({ browser, ba
     expect(errors).toEqual([])
   } finally {
     await Promise.all(pages.map((p) => p.close()))
+  }
+})
+
+test('Abschlüsse von beiden Clients mit identischen Posen, Ball und Punkten', async ({
+  browser,
+  baseURL,
+}, info) => {
+  test.setTimeout(240000)
+  const pages = await Promise.all(
+    [0, 1].map((i) =>
+      browser.newPage({
+        baseURL,
+        isMobile: true,
+        hasTouch: true,
+        viewport: { width: 844, height: 390 },
+        recordVideo:
+          process.env.CAPTURE && i === 0
+            ? { dir: info.outputPath('finish'), size: { width: 844, height: 390 } }
+            : undefined,
+      }),
+    ),
+  )
+  const states = [new Map<number, Frame>(), new Map<number, Frame>()]
+  const [a, b] = pages
+  try {
+    await Promise.all(
+      pages.map(async (p, i) => {
+        p.on('websocket', (ws) =>
+          ws.on('framereceived', ({ payload }) => {
+            const d = JSON.parse(payload.toString())
+            if (d.type === 'frame') {
+              const f = decode(d.frame)
+              states[i].set(f.time, f)
+            }
+          }),
+        )
+        await player(p, i, true)
+      }),
+    )
+    await a.locator('#create').tap()
+    await expect(a.locator('#code')).toHaveText(/^[A-F0-9]{8}$/)
+    await b.locator('#invite').fill((await a.locator('#code').innerText()).trim())
+    await b.locator('#join').tap()
+    await b.locator('#character').selectOption('3')
+    await expect(a.locator('#members')).toContainText('Sam')
+    await a.locator('#character').selectOption('1')
+    for (const p of pages) await p.locator('#ready').tap()
+    await a.locator('#launch').tap()
+    for (let turn = 0; turn < 4; turn++) {
+      const id = turn % 2,
+        p = pages[id],
+        label = turn < 2 ? 'Korbleger' : 'Dunk'
+      const button = p.getByText(label, { exact: true })
+      await expect(button).toBeVisible({ timeout: 60000 })
+      if (turn === 0) {
+        await Promise.all(
+          pages.map((p, i) => p.screenshot({ path: info.outputPath('Team' + i + '.png') })),
+        )
+      }
+      await button.tap()
+      await expect
+        .poll(
+          () =>
+            states.every((s) => Array.from(s.values()).some((f) => f.score[0] === 2 * (turn + 1))),
+          { timeout: 25000 },
+        )
+        .toBe(true)
+      const motion = Array.from(states[0].values()).filter(
+        (f) => f.score[0] === turn * 2 && f.actors[id].pose.jump > 0.22 && states[1].has(f.time),
+      )
+      expect(motion.length).toBeGreaterThan(1)
+      for (const f of motion) expect(states[1].get(f.time)).toEqual(f)
+      expect(Math.max(...motion.map((f) => f.actors[id].pose.jump)) > 0.9).toBe(turn >= 2)
+    }
+  } finally {
+    await Promise.all(pages.map((p) => p.close()))
+    if (process.env.CAPTURE) await a.video()?.saveAs(info.outputPath('finishes.webm'))
   }
 })

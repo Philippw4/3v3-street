@@ -128,3 +128,9 @@ Die vorhandene Taste nennt Korbleger oder Dunk anhand derselben Entscheidung wie
 ## 007 D · Bewegungen und Übergaben
 
 Handkontakt, Stützbein und Rotation der zwölf Dribblings, größenbezogene Schritte, Bremsen, Atmung, Gewichtsverlagerung, tiefer Stand in Defense, Post und Screen, Sprunglandung, Steal und Armführung überarbeitet. Bei früher Freigabe läuft die verbleibende Wurfbewegung vor dem Physikschritt. Das Timing bleibt beim Loslassen gespeichert. Fünf Passarten mit Übergang aus der tatsächlichen Ballposition und Fangziel. Rotation aus Flugzustand und Weg. Havok, Ringprüfung und bestehende Kontaktregeln bleiben. Die kleine Figur kann bei weit entfernten Fangpunkten die Arme nicht beliebig strecken. 153 Tests bestanden, einschließlich Geometrie, kontrollierter Interception und Passhöhen. Weiter mit KI, Online und Vergleichsmessungen.
+
+## 007 E · Teamspiel, lokale Testumgebung und Protokoll
+
+Rollen für Drives, freie Würfe, Cuts, schnellen Ballwechsel, Post und Rebounds angepasst. Die erste 160er-Serie mit neuen Abschlüssen enthielt alle 14 Varianten. Tim gab den Ball im Post häufig ab. Er sucht im Größenvorteil jetzt öfter den eigenen Abschluss. F prüft jede Kombination mit beiden Startteams je Seed.
+
+Zwei mobile Browserkontexte lösten in Chromium und WebKit je zwei Korbleger und zwei Dunks aus. Bei beiden Szenarien stimmten Ball, Punkte, Besitz und Posen an den verglichenen Zeitstempeln überein. Separater Testserver auf Loopback mit gestellten Startpositionen, ruhender Abwehr und reproduzierbarem Zufall. Kein solcher Einstieg im Server-Build. Danach Interpolation von Armhub und Ballführung bei der eigenen Aufnahme angepasst. alpha-4 für den gemeinsamen Wechsel von Browser und Server. Build, Typprüfung und Formatprüfung erfolgreich. Nächster Schritt F mit Gesamtprüfung, Messvergleich und PR. Der separate Abnahmetest für die Rating-Vorgabe bleibt bis zur Entscheidung über den Widerspruch rot.

@@ -18,6 +18,17 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
+      command: 'node tests/scenario.mjs',
+      env: {
+        PORT: '8788',
+        HOST: '127.0.0.1',
+        ALLOWED_ORIGINS: 'http://127.0.0.1:4175',
+        NODE_ENV: 'test',
+      },
+      url: 'http://127.0.0.1:8788/health',
+      reuseExistingServer: false,
+    },
+    {
       command: 'node tests/e2e/serve.mjs',
       url: baseURL,
       reuseExistingServer: false,
