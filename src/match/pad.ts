@@ -236,6 +236,7 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
       f?.offense,
       f?.actors.length,
       finish,
+      f?.finishLabel,
       post,
     ].join('/')
     if (context === signature) return
@@ -257,7 +258,11 @@ export function pad(signal: AbortSignal, send: (input: Input, key?: Action, to?:
       has ? ['Dribble', 'dribble'] : ['Sprung', 'jump'],
       ['Sprint', 'sprint'],
       [has ? 'Post' : loose ? 'Box Out' : attack ? 'Screen' : 'Defense', 'stance'],
-      has ? ['Abschluss', 'finish'] : attack ? ['Tip / Oop', 'tip'] : ['Box Out', 'stance'],
+      has
+        ? [f?.finishLabel || 'Abschluss', 'finish']
+        : attack
+          ? ['Tip / Oop', 'tip']
+          : ['Box Out', 'stance'],
     ]
     if (edit || pass)
       for (let i = 0; i < 2; i++) {

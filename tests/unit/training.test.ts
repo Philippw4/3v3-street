@@ -19,7 +19,8 @@ function tick(g: Training, seconds: number, input: Controls = idle) {
 }
 describe('Kader', () => {
   it('berechnet OVR aus allen zehn Attributen', () => {
-    expect(roster.map((p) => p.ovr)).toEqual([83, 92, 82, 82, 83])
+    expect(roster.map((p) => p.stats.reduce((x, y) => x + y))).toEqual([850, 855, 855, 850, 850])
+    expect(roster.map((p) => p.ovr)).toEqual([85, 86, 86, 85, 85])
     expect(ovr([0, 0, 0, 0, 0, 0, 0, 0, 0, 5])).toBe(1)
   })
   it('enthält genau fünf freie Profile mit gültigen Werten', () => {
@@ -167,4 +168,19 @@ describe('Würfe', () => {
     expect(g.state).toEqual(game().state)
     expect(g.ball.state).toBe('held')
   })
+})
+
+import { teamColors } from '../../src/rendering/palette'
+it('färbt identische Modelle nur für das gegnerische Team und respektiert die lokale Stärke', () => {
+  for (const p of roster) {
+    const own = teamColors(p, 0, 0),
+      opponent = teamColors(p, 0, 1)
+    expect(own).toBe(p)
+    expect(teamColors(p, 1, 1)).toBe(p)
+    expect(teamColors(p, 1, 0)).toEqual(opponent)
+    expect(opponent.color).not.toBe(own.color)
+    expect(teamColors(p, 0, 1, 0)).toBe(p)
+    expect(teamColors(p, 0, 1, 80).color).not.toBe(opponent.color)
+    expect(opponent.color).toMatch(/^#[a-f0-9]{6}$/)
+  }
 })

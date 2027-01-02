@@ -20,7 +20,7 @@ async function game(n) {
       settings = false,
       last = 0,
       id = -1
-    const send = (type, data = {}) => ws.send(JSON.stringify({ version: 'alpha-3', type, ...data }))
+    const send = (type, data = {}) => ws.send(JSON.stringify({ version: 'alpha-4', type, ...data }))
     const input = (action) =>
       send('input', {
         x: 0,
@@ -99,7 +99,7 @@ try {
   for (let i = 0; i < 200; i++) {
     const response = await globalThis.fetch('http://127.0.0.1:18789/health').catch(() => undefined)
     if (response?.ok) {
-      assert.equal((await response.json()).version, 'alpha-3')
+      assert.equal((await response.json()).version, 'alpha-4')
       break
     }
     assert.equal(server.exitCode, null)

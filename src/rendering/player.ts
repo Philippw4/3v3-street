@@ -112,7 +112,7 @@ export function avatar(s: Shapes, p: Player) {
   ])
   const collar = s.ring(body, [0, 1.515, -0.019], 0.19, 0.018, color)
   collar.rotation.x = -0.48
-  const print = s.ink('jersey' + p.name, 512, 512, (ctx) => {
+  const print = s.ink('jersey' + p.name + color, 512, 512, (ctx) => {
     ctx.textAlign = 'center'
     ctx.fillStyle = white
     ctx.font = 'italic 900 78px "Barlow Condensed"'
@@ -205,7 +205,7 @@ export function avatar(s: Shapes, p: Player) {
     hips.position.setAll(0)
     body.rotation.setAll(0)
     body.position.setAll(0)
-    body.position.y = 0.005 * Math.sin(time * 2.3)
+    body.position.y = 0.006 * Math.sin(time * 2.3)
     face.rotation.set(-0.08, -0.29, 0)
     for (const { i, hip, knee, shoe, arm, elbow } of limbs) {
       shoe.rotation.set(0, -i * 0.18, 0)
@@ -248,11 +248,12 @@ export function avatar(s: Shapes, p: Player) {
         flex +
         0.015 * Math.abs(sway) * strideWeight,
     )
-    const lean = -(0.105 + walk * 0.18 + 0.35 * foot.sink) * (1 - reach) + 0.04 * lift
+    const lean =
+      -(0.09 + walk * (0.21 / width) + 0.35 * foot.sink - 0.16 * brake) * (1 - reach) + 0.04 * lift
     const sn = Math.sin(lean),
       cs = Math.cos(lean)
-    const shift = foot.shift + 0.027 * sway * strideWeight
-    const rise = jump / scale - stance + 0.008 * Math.sin(time * 2.7) * (1 - reach)
+    const shift = foot.shift + 0.027 * width * sway * strideWeight
+    const rise = jump / scale - stance + 0.009 * Math.sin((time * 2.7) / width) * (1 - reach)
     hips.position.set(shift, rise, 0)
     body.position.set(shift, rise + 0.946 * (1 - cs), -0.946 * sn)
     body.rotation.x = lean
@@ -261,12 +262,12 @@ export function avatar(s: Shapes, p: Player) {
     for (const { i, hip, knee, shoe, arm, elbow } of limbs) {
       // Solve a planted sole and a travelling foot with the actual thigh
       // and shin lengths. Split the stance before the ball crosses the legs.
-      const swing = i * sway * strideWeight
+      const swing = i * sway * strideWeight * (1 - 0.28 * brake)
       const stepLift =
-        Math.max(0, -i * Math.cos(stride)) ** 1.5 * 0.16 * strideWeight +
+        Math.max(0, -i * Math.cos(stride)) ** 1.5 * (0.12 + 0.065 * walk) * strideWeight +
         Math.max(0, i * foot.pivot) * 0.1
-      const spread = i * (0.1 + foot.spread) * (1 - reach) - shift * 0.45
-      const toe = -0.39 * swing + i * foot.split + 0.046 * i * (1 - reach)
+      const spread = i * (0.1 + foot.spread) * (1 - reach * 0.65) - shift * 0.45
+      const toe = -0.39 * swing + i * foot.split + 0.085 * brake + 0.046 * i * (1 - reach)
       const legHeight = 0.946 - stance - stepLift
       const length = Math.min(0.9459, Math.hypot(toe, legHeight, spread))
       const thigh = 0.441,
@@ -284,11 +285,13 @@ export function avatar(s: Shapes, p: Player) {
       shoe.rotation.z = -hip.rotation.z
       shoe.rotation.y = -i * 0.18 - 0.55 * foot.pivot
       hip.position.y = legHeight + stance
-      const dominant = i === -p.hand
+      const dominant = i === (lift > 0.1 && foot.hand ? Math.sign(foot.hand) : -p.hand)
       const control = Math.max(0, foot.hand * i)
-      const touch = flight ? 0 : control * (1 - reach)
-      const weight = touch + reach
-      const goalX = bx + i * 0.112 * (dominant ? 0 : 1) * reach - shift
+      const grip = Math.max(0, Math.min(1, (by - 0.19) / 0.51))
+      const touch = flight ? 0 : control * (1 - reach) * grip
+      const oneHand = jump > 0.31 && lift > 0.4 && Math.abs(foot.hand) > 0.95
+      const weight = touch + reach * (oneHand && !dominant ? 1 - lift * 0.82 : 1)
+      const goalX = bx + i * 0.112 * (!foot.hand || !dominant ? 1 : 0) * reach - shift
       const goalY = Math.max(
         0.72 + rise,
         by + 0.14 * (1 - reach) - (dominant ? 0.12 : 0.035) * reach,

@@ -44,3 +44,7 @@ Dieselben zwölf Paarungen mit jeweils zwei Seeds, unveränderte Profile. Alle 2
 | Profi   |             93/224 |   268 |      47 |     34 |     44 |        186 |
 
 24 reguläre Spielenden ohne Shotclock-Verstoß. 4.056,74 simulierte Sekunden, 112.807 aktive Havok-Schritte in 1.268 ms und 858 ms für KI inklusive Steuerung. Kleine Serie, Bots gegen Bots. Profi blockt weiterhin oft.
+
+## 007 · Rollen
+
+Philipp baut auf und zieht häufiger zum Korb. Wolfgang verkürzt die Pause zwischen Dribbling-Entscheidungen, soweit die gemeinsamen Combo-Regeln es erlauben. Die Distanzspieler wechseln vom Flügel in die Ecke, wenn der Flügel zugestellt ist. Sam schneidet zum Ring, Tim hält den tiefen Post. Beide priorisieren freie Abschlüsse und nahe Abpraller. Reaktionsintervalle, Wurffehler und Fehlentscheidungsraten der vier Stufen bleiben unverändert. Bot und Mensch verwenden dieselben Aktionen.

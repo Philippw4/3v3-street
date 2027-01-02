@@ -56,6 +56,11 @@ export function developer(
   const status = el('labStatus')
   const output = el('export') as HTMLTextAreaElement
   const presetsList = el('presets') as HTMLSelectElement
+  const fade = el('fade') as HTMLSelectElement
+  fade.onchange = () => {
+    profile.fade = fade.selectedIndex * 20
+    apply()
+  }
   const qualityList = el('quality') as HTMLSelectElement
   const tabs = el('tabs') as HTMLSelectElement
   const overlay = el('metrics')
@@ -74,6 +79,8 @@ export function developer(
   function apply(save = true) {
     Object.assign(view.settings, profile.camera)
     if (game.ball.state === 'held') Object.assign(game.practice, profile.practice)
+    fade.selectedIndex = profile.fade / 20
+    view.setFade(profile.fade)
     qualityList.value = profile.quality
     if (save) {
       output.hidden = true
@@ -101,7 +108,7 @@ export function developer(
     const frame = series[(count + 599) % 600]
     const ms = (n?: number) => (n ? n.toFixed(1) + ' ms' : '–')
     return [
-      'v0.2.1 · ' +
+      'v0.2.2 · ' +
         (name || game.player.name) +
         ' · ' +
         profile.quality +

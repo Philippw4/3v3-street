@@ -73,3 +73,9 @@ Mit `node tests/load.mjs` nach dem Serverbuild. Sechs lokale 3v3-Räume mit jewe
 | variabel      | 119,99 |  0,0838 |  19,14 |          18,34 |        162/229 |            125 |   488 |            0 |
 
 3.372 zeitgleiche Punktestände stimmten überein, auch bei 88 absichtlich verworfenen Zuständen im letzten Raum. 29 Telemetrieproben pro Raum. Prozesslast im Mittel 25,66 % eines CPU-Kerns, am Ende 99,91 MiB RSS, anschließend null Räume. Beim früheren Vergleichslauf mit v0.2.0 waren es 41,9 % und 100,57 MiB. Diese Werte betreffen den lokalen Node-Prozess. Die Spielverläufe und die Standardschwierigkeit unterscheiden sich. Keine Kapazitätszusage für Render Free.
+
+## 007 · Vergleich mit v0.2.1
+
+Erste Messung beider Builds im selben Cloud-System mit identischen Skripten. Lokales 3v3 von 3,12 auf 3,76 FPS, online von 4,36 auf 3,56. Ohne Zeichnen lokal von 54,19 auf 56,32. Unverändert 111 Draw Calls und 40.846 Dreiecke. Kurze CPU-gerenderte Stichproben mit ausgeprägter Streuung. Keine Hochrechnung auf iOS. Vergleichsserie und vollständige Tabellen im separaten Prüfbericht.
+
+Sechs Räume bei 100 ms simuliertem RTT von 119,98 auf 119,99 Hz, durchschnittlich 967 auf 982 Byte pro Übertragung. Prozess-CPU von 30,8 auf 31,8 %, RSS von 107,7 auf 108,9 MiB. 3.377 übereinstimmende Zustände nach der Änderung, kein Fehler und am Ende null Räume. Die hohen Perzentile der Bestätigungszeiten stiegen in der ersten Reihe, bei 250 ms RTT von 305 auf 630 ms.

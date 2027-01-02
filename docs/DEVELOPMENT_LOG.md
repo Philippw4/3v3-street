@@ -108,3 +108,35 @@ Raster für Auswahl und Aktionen, PWA-Erkennung, kompakter Teamstand, adaptive B
 ## 006 E · Regression und Freigabevorbereitung
 
 Sieben Vergleichsläufe, Lasttest, WebSocket-Duelle, neue Telemetrie- und Touchprüfungen. Nach npm ci bestanden beide Builds, Lint, Typprüfung und 151 Tests. Lokaler Chromium- und WebKit-Gesamtlauf gestartet. Endstatus in PR und Prüfbericht abgleichen. Messwerte in PERFORMANCE, Tests in TESTING, Rückkehr zu v0.2.0 in DEPLOYMENT. alpha-3 gemeinsam ausrollen, erst nach Freigabe. Kein Merge oder Deployment.
+
+## 007 A · Ausgangslage
+
+GitHub Actions 53220484531, Versuch 2 erfolgreich. Das 21:0 in Versuch 1 nach sieben Dreiern setzt keine KI-Offensive voraus. Nach Treffern behält der Angriff den Ball. Die automatisierten Teamkollegen passten einander zu. Keine Evidenz für einen Statistikdefekt. Zwei bestandene Havok-Fälle isolieren die freie Serie bei ruhender Abwehr sowie KI-Pass nach Ruf und KI-Wurf bei knapper Uhr einschließlich Statistik. Im E2E bekommt der Bot gezielt einen Pass. Die bisherige Aktivitätsprüfung bleibt erhalten.
+
+Sicherung als geprüftes Git-Bundle mit main a4b9f25 und gh-pages 8087861. Referenz in Chromium mit Softwaregrafik auf Medium, 844 × 390, je 24 Intervalle. 3v3 lokal 3,12 FPS und online 4,36 FPS mit 111 Draw Calls. Sechs Räume, 30 Sekunden, rund 120 Hz, 30,8 % Prozess-CPU, 107,7 MiB RSS, bei 100 ms RTT 19,34 kB/s. Weiter mit B bis F. Keine Veröffentlichung.
+
+## 007 B · Kader und Teams
+
+Einzelwerte laut Auftrag. Wolfgang und Paul ergeben dabei jeweils 855 statt 850, gerundet 86 statt 85. Entscheidung über je fünf Punkte ausstehend. Die übrigen Profile erreichen exakt 850. Gegnerfarbe lokal unter Training → Grafik/Performance von 0 bis 80 % mit Standard 40 %, eigene Trikots unverändert. Farbschlüssel trennt die Nummerntexturen. Keine zusätzliche Kamera oder Transparenz.
+
+Typprüfung und 178 Tests bestanden. Vorläufige Liga mit Havok, zehn Einzelpaarungen, je fünf 2er- und 3er-Duelle, vier Stufen, zwei Seeds und umgekehrter Slot-Reihenfolge. In 80 Teamauftritten pro Profil gewann Paul 67,5 %, Tim 30 %. Stichprobe vor den Änderungen an Abschlüssen und KI. Erneut messen in E/F. Nächster Schritt C.
+
+## 007 C · Abschluss
+
+Die vorhandene Taste nennt Korbleger oder Dunk anhand derselben Entscheidung wie die Simulation. Acht Korbleger und sechs Dunks mit gemeinsamem Bewegungs- und Freigabezeitpunkt, Brettziel bei seitlichem Anlauf, Eurostep, wechselndem Knie, ein- und beidhändiger Führung. Verteidiger können vor der Freigabe am Ball blocken. Der Projektionsfehler bestimmt die Zielabweichung, nur die Havok-Flugbahn durch beide Ebenen zählt. Je Verteidiger ein Versuch während der Aufnahme. Das Modell hat keine Finger- oder Ringgriffsimulation. 33 Match- und Abschlusstests bestanden, darunter 14 kontrollierte Varianten, Brett, Fehlwurf und zwei zeitversetzte Blocks. D ergänzt die übrigen Bewegungsübergänge, E und F prüfen die Integration.
+
+## 007 D · Bewegungen und Übergaben
+
+Handkontakt, Stützbein und Rotation der zwölf Dribblings, größenbezogene Schritte, Bremsen, Atmung, Gewichtsverlagerung, tiefer Stand in Defense, Post und Screen, Sprunglandung, Steal und Armführung überarbeitet. Bei früher Freigabe läuft die verbleibende Wurfbewegung vor dem Physikschritt. Das Timing bleibt beim Loslassen gespeichert. Fünf Passarten mit Übergang aus der tatsächlichen Ballposition und Fangziel. Rotation aus Flugzustand und Weg. Havok, Ringprüfung und bestehende Kontaktregeln bleiben. Die kleine Figur kann bei weit entfernten Fangpunkten die Arme nicht beliebig strecken. 153 Tests bestanden, einschließlich Geometrie, kontrollierter Interception und Passhöhen. Weiter mit KI, Online und Vergleichsmessungen.
+
+## 007 E · Teamspiel, lokale Testumgebung und Protokoll
+
+Rollen für Drives, freie Würfe, Cuts, schnellen Ballwechsel, Post und Rebounds angepasst. Die erste 160er-Serie mit neuen Abschlüssen enthielt alle 14 Varianten. Tim gab den Ball im Post häufig ab. Er sucht im Größenvorteil jetzt öfter den eigenen Abschluss. F prüft jede Kombination mit beiden Startteams je Seed.
+
+Zwei mobile Browserkontexte lösten in Chromium und WebKit je zwei Korbleger und zwei Dunks aus. Bei beiden Szenarien stimmten Ball, Punkte, Besitz und Posen an den verglichenen Zeitstempeln überein. Separater Testserver auf Loopback mit gestellten Startpositionen, ruhender Abwehr und reproduzierbarem Zufall. Kein solcher Einstieg im Server-Build. Danach Interpolation von Armhub und Ballführung bei der eigenen Aufnahme angepasst. alpha-4 für den gemeinsamen Wechsel von Browser und Server. Build, Typprüfung und Formatprüfung erfolgreich. Nächster Schritt F mit Gesamtprüfung, Messvergleich und PR. Der separate Abnahmetest für die Rating-Vorgabe bleibt bis zur Entscheidung über den Widerspruch rot.
+
+## 007 F · Regression und Prüfbericht
+
+Die erste vollständige Vitest-Serie mit 320 Liga-Partien bestand alle 499 Fälle. Im Einzel lag die Siegquote zwischen 43,8 und 56,3 %. Die eingeschränkten Teamkombinationen ergaben 33,8 bis 63,8 %. Zur Kontrolle der Zusammensetzung ist die Liga auf 640 Partien erweitert. Das Prüfprotokoll in TESTING.md ermöglicht die Wiederholung. Der Browserfall für Farbe prüft auch Speichern und Zurücksetzen. Die vergleichbaren Leistungsdaten stehen in PERFORMANCE.md. Endergebnisse und Commit-ID werden im PR und im Abgabebericht dokumentiert.
+
+Offen bleiben die Freigabe der zwei abweichenden Summen, ein Praxistest am iPhone, die Bewertung der Teamstärke und die ausdrückliche Freigabe zum gemeinsamen Wechsel des Clients und des bestehenden Servers. Kein automatischer Rollout.

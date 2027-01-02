@@ -10,6 +10,7 @@ import { Color3, Color4 } from '@babylonjs/core/Maths/math.color'
 import { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight'
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import { Shapes, Vector3, type TransformNode } from './shapes'
+import { teamColors } from './palette'
 import { avatar, basketball } from './player'
 import { court } from './court'
 import { clamp } from '../config/game'
@@ -98,6 +99,7 @@ export function createView(canvas: HTMLCanvasElement) {
   const players: Vector3[] = [],
     projected: Vector3[] = []
   const head = new Vector3()
+  let fade = 40
   const squad: ReturnType<typeof avatar>[] = []
   function clearMatch() {
     for (const r of squad) r.root.dispose()
@@ -117,7 +119,7 @@ export function createView(canvas: HTMLCanvasElement) {
       rig.root.setEnabled(false)
       shadow.setEnabled(false)
       for (const a of f.actors) {
-        const r = avatar(s, roster[a.index])
+        const r = avatar(s, teamColors(roster[a.index], a.team, me.team, fade))
         squad.push(r)
         players.push(new Vector3())
         projected.push(new Vector3())
@@ -183,8 +185,12 @@ export function createView(canvas: HTMLCanvasElement) {
     spot.position.set(local.x, 0.04, local.z)
     hint.setEnabled(!!f.indicator)
     if (f.indicator) hint.position.set(f.indicator.x, 0.035, f.indicator.z)
+    const travel = f.owner < 0 ? 0.95 : 1.8
+    ball.rotation.z +=
+      Math.max(-0.55, Math.min(0.55, (f.ball.x - ball.position.x) * travel)) +
+      delta * (f.owner < 0 ? 5 : 1.2)
+    ball.rotation.x += Math.max(-0.55, Math.min(0.55, (ball.position.z - f.ball.z) * travel))
     ball.position.set(f.ball.x, f.ball.y, f.ball.z)
-    ball.rotation.z += delta * 6
     ballShadow.position.set(f.ball.x, 0.019, f.ball.z)
     ballShadow.visibility = 0.78
     scene.render()
@@ -327,6 +333,10 @@ export function createView(canvas: HTMLCanvasElement) {
     clearScore: () => clearScore,
     yaw: () => (settings.yaw * Math.PI) / 180,
     scene,
+    setFade(value: number) {
+      if (value !== fade && squad.length) clearMatch()
+      fade = value
+    },
     setBudget(mp: number) {
       budget = mp
       resize()

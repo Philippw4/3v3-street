@@ -139,5 +139,10 @@ export function handling(game: Training) {
   const weight = smooth(q / 0.19) * smooth((1 - q) / 0.16)
   out.shift = mix(restShift, out.shift * style.sway, weight)
   out.sink = mix(restSink, out.sink, weight)
+  // Load the supporting leg during the downward stroke and push off on recovery.
+  const plant = Math.sin(Math.PI * hit) * weight
+  out.pivot += 0.19 * plant * out.hand
+  out.sink += 0.018 * plant
+  out.open += 0.054 * wave * start * (1 - 2 * change)
   return out
 }
