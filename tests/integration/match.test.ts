@@ -288,3 +288,48 @@ test('Doppelpass hat pro Schritt einen Ball und zwei durchgehende Übergaben', (
   for (const a of m.actors)
     expect(a.stat.steals + a.stat.turnovers + a.stat.assists + a.stat.points).toBe(0)
 })
+test.each(['Chest', 'Bounce', 'Overhead', 'Push', 'Alley-Oop'])(
+  '%s beginnt in der Hand und erreicht den vorgesehenen Höhenbereich',
+  (kind) => {
+    const m = setup(2),
+      [a, b, c] = m.actors
+    m.random = () => 0.5
+    const d = kind === 'Push' ? 2 : kind === 'Bounce' ? 3.4 : kind === 'Alley-Oop' ? 6.1 : 4.7
+    Object.assign(b.s, { x: a.s.x + d, z: 0 })
+    Object.assign(c.s, { x: a.s.x + d * 0.5, z: ['Bounce', 'Overhead'].includes(kind) ? 0 : 3 })
+    m.action(0, 'pass', 1)
+    expect(m.pass?.kind).toBe(kind)
+    m.tick()
+    expect(a.pose(false).ball).toEqual(m.ball)
+    let low = 4,
+      high = 0
+    while (m.pass) {
+      const prev = m.ball
+      m.tick()
+      expect(Math.hypot(m.ball.x - prev.x, m.ball.z - prev.z, m.ball.y - prev.y)).toBeLessThan(0.36)
+      if (m.age > 0.095) {
+        low = Math.min(low, m.ball.y)
+        high = Math.max(high, m.ball.y)
+      }
+    }
+    if (kind === 'Bounce') expect(low).toBeLessThan(0.18)
+    else if (kind === 'Overhead' || kind === 'Alley-Oop') expect(high).toBeGreaterThan(2.5)
+    else expect(high).toBeLessThan(2)
+  },
+)
+test('Sehr frühe Freigabe führt den Ball erst zur Wurfhand und landet weich', () => {
+  const m = setup(),
+    a = m.actors[0]
+  m.action(0, 'shoot')
+  const origin = m.ball
+  m.action(0, 'release')
+  expect(m.ball).toEqual(origin)
+  while (m.age < 0) {
+    const prior = m.ball
+    m.tick()
+    expect(Math.hypot(m.ball.x - prior.x, m.ball.y - prior.y, m.ball.z - prior.z)).toBeLessThan(0.2)
+  }
+  expect(a.pose(false).jump).toBeGreaterThan(0.24)
+  run(m, 49)
+  expect(a.pose(false).jump).toBe(0)
+})

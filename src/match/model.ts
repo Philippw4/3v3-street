@@ -1,4 +1,6 @@
-import { finishPose, type Sequence } from './finish'
+import { smooth } from '../game/simulation/dribble'
+import { mix } from '../game/simulation/handling'
+import { locate, finishPose, type Sequence } from './finish'
 import { court, clamp, type V } from '../config/game'
 import { roster } from '../game/characters/roster'
 import type { BallPhysics } from '../game/physics/ball'
@@ -105,6 +107,9 @@ export class Actor {
   quick?: number
   queuedShot = false
   finish = ''
+  release?: { from: ReturnType<typeof playerPose>; target: V; delay: number }
+  serve?: { point: V; kind: string }
+  receive?: V
   sequence?: Sequence
   wind = 0
   constructor(
@@ -135,6 +140,9 @@ export class Actor {
     this.s.stamina = Math.max(0, this.s.stamina - this.p.drain * cost)
   }
   reset() {
+    this.release = undefined
+    this.serve = undefined
+    this.receive = undefined
     this.sequence = undefined
     this.catchPoint = undefined
     this.quick = undefined
@@ -165,35 +173,68 @@ export class Actor {
       f.foot.split += 0.17
     }
     if (this.input.stance) {
-      f.foot.sink += 0.11
-      f.foot.spread += 0.09
+      // A low base in the post, a planted screen or a lateral shuffle facing the ball.
+      const lateral = (this.s.vx * Math.cos(f.yaw) - this.s.vz * Math.sin(f.yaw)) / 4
+      f.foot.sink += held ? 0.135 : 0.105
+      f.foot.spread += held ? 0.07 : 0.105 + 0.055 * Math.abs(lateral)
+      f.foot.shift += 0.05 * lateral
+      f.foot.split += held ? 0.13 : 0.045 * Math.sin(this.s.stride)
+      f.foot.pivot += 0.5 * lateral * Math.sin(this.s.stride)
     }
-    if (this.jump > rules.jumpDelay - 0.64 || this.wind > 0 || this.follow > 0) {
-      const dunk = this.finish === 'Dunk'
-      const k = this.wind
-        ? 1 - this.wind / 0.28
-        : this.follow
-          ? this.follow / 0.26
-          : clamp(this.rise * 3, 0, 1)
+    if (this.release && this.follow) {
+      const { from, target, delay } = this.release
+      const t = 0.38 - this.follow
+      const up = delay ? smooth(1 + t / delay) : 1
+      const land = smooth(t / 0.34)
+      const reach = 1 - smooth((t - 0.12) / 0.26)
+      f.lift = (1 - land) * mix(from.lift, 1, up)
+      f.reach = reach * mix(from.reach, 1, up)
+      f.jump = (1 - land) * mix(from.jump, 0.265, up)
+      f.flex = 0.104 * Math.sin(Math.PI * smooth((t - 0.21) / 0.17))
+      f.foot.hand = -this.p.hand
+      const yaw = from.yaw
+      f.yaw = yaw
+      f.x = mix(from.x, target.x + Math.cos(yaw) * 0.16 * this.p.hand + Math.sin(yaw) * 0.26, up)
+      f.z = mix(from.z, target.z - Math.sin(yaw) * 0.16 * this.p.hand + Math.cos(yaw) * 0.26, up)
+      f.x = mix(f.x, this.s.x, land)
+      f.z = mix(f.z, this.s.z, land)
+      locate(f, {
+        x: mix(from.ball.x, target.x, up),
+        y: mix(from.ball.y, target.y, up) - 0.26 * land,
+        z: mix(from.ball.z, target.z, up),
+      })
+      f.bz -= 0.12 * Math.sin(Math.PI * smooth(t / 0.36))
+      return f
+    }
+    if (this.jump > rules.jumpDelay - 0.64) {
+      const k = clamp(this.rise * 3, 0, 1)
       f.reach = f.lift = k
-      f.jump = this.wind || this.follow ? k * (dunk ? 1.02 : this.finish ? 0.54 : 0.27) : this.rise
-      f.bx = -this.p.hand * (dunk ? 0.09 : 0.16)
-      f.bz = dunk ? -0.45 : this.jump ? -0.3 - 0.1 * k : -0.3
-      f.by = this.p.height / 100 + f.jump + (this.jump > rules.jumpDelay - 0.64 ? 0.22 : 0)
+      f.jump = this.rise
+      f.foot.hand = -this.p.hand
+      f.foot.pivot = 0.48 * k * this.p.hand
+      f.bx = -this.p.hand * 0.16
+      f.bz = -0.3 - 0.1 * k
+      f.by = this.p.height / 100 + f.jump + 0.22
       if (held) f.ball = this.hand(f)
     } else if (!held) {
       f.foot.hand = 0
-      if (
-        this.passTime ||
-        this.catchTime ||
-        this.steal > rules.stealDelay - 0.28 ||
-        this.input.stance ||
-        this.call
-      ) {
+      if (this.jump) f.flex += 0.12 * Math.sin((Math.PI * this.jump) / 0.2)
+      const steal = this.steal > rules.stealDelay - 0.28
+      if (this.passTime && this.serve) {
+        f.reach = smooth(this.passTime / 0.2)
+        f.foot.hand = this.serve.kind === 'Push' ? -this.p.hand : 0
+        locate(f, this.serve.point)
+        f.flex = this.serve.kind === 'Bounce' ? 0.09 * f.reach : 0
+      } else if (this.receive) {
         f.reach = 0.8
-        f.by = this.call ? 1.94 : this.steal > rules.stealDelay - 0.28 ? 1.03 : 1.32
-        f.bx = 0
-        f.bz = this.passTime || this.steal > rules.stealDelay - 0.28 ? -0.64 : -0.37
+        locate(f, this.receive)
+      } else if (steal || this.input.stance || this.call) {
+        const swipe = steal ? Math.sin((Math.PI * (rules.stealDelay - this.steal)) / 0.28) : 0
+        f.reach = steal ? swipe : 0.68
+        f.by = this.call ? 1.94 : steal ? 1.21 - 0.25 * swipe : 1.26
+        f.bx = steal ? this.p.hand * (0.29 - 0.52 * swipe) : 0
+        f.bz = steal ? -0.36 - 0.39 * swipe : -0.34
+        f.foot.shift += swipe * 0.073 * this.p.hand
       }
     }
     // Keep the ball at the physical contact point, then guide it into the hand.
@@ -202,11 +243,7 @@ export class Actor {
       const w = u * u * (3 - 2 * u)
       for (const axis of ['x', 'y', 'z'] as const)
         f.ball[axis] += (this.catchPoint[axis] - f.ball[axis]) * w
-      const x = f.ball.x - f.x,
-        z = f.ball.z - f.z
-      f.bx = Math.cos(f.yaw) * x - Math.sin(f.yaw) * z
-      f.bz = Math.sin(f.yaw) * x + Math.cos(f.yaw) * z
-      f.by = f.ball.y
+      locate(f, f.ball)
       f.reach = Math.max(f.reach, 0.85 * w)
     }
     return f

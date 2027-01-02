@@ -1,3 +1,5 @@
+import { smooth } from '../game/simulation/dribble'
+import { mix } from '../game/simulation/handling'
 import { stepFinish, gather, selectFinish, finishPath } from './finish'
 import { clamp, court, dt, tuning, tempo, defense, type V } from '../config/game'
 import type { BallPhysics } from '../game/physics/ball'
@@ -19,6 +21,8 @@ type Pass = {
   next?: number
   to: Actor
   from: Actor
+  gather: number
+  release: V
   start: V
   end: V
   duration: number
@@ -154,6 +158,7 @@ export class Match {
     this.restart(phase, 1 - (phase === 'Aus' ? this.actors[this.touch].team : this.offense))
   }
   control(a: Actor) {
+    if (this.pass) this.pass.to.receive = undefined
     if (this.pass && this.pass.to !== a) this.pass.to.queuedShot = false
     const change = a.team !== this.offense
     if (this.shot) {
@@ -175,6 +180,7 @@ export class Match {
     this.received = this.time
     this.physics.clear()
     this.offense = a.team
+    a.release = undefined
     a.sequence = undefined
     a.follow = 0
     this.owner = this.last = this.touch = a.id
@@ -188,7 +194,10 @@ export class Match {
     a.queuedShot = false
   }
   loose(v: V) {
-    if (this.pass) this.pass.to.queuedShot = false
+    if (this.pass) {
+      this.pass.to.receive = undefined
+      this.pass.to.queuedShot = false
+    }
     this.carrier?.g.cancelShot()
     this.owner = -1
     this.pass = undefined
@@ -317,7 +326,26 @@ export class Match {
             ? 'Push'
             : 'Chest'
     const error = (1.03 - skill) * d * (0.28 + this.pressure(a) * 0.35)
+    const extent = kind === 'Overhead' ? 0.32 : 0.58
+    const release = {
+      x: a.s.x + ((to.s.x - a.s.x) * extent) / Math.max(0.1, d),
+      z: a.s.z + ((to.s.z - a.s.z) * extent) / Math.max(0.1, d),
+      y:
+        ((kind === 'Overhead' || kind === 'Alley-Oop' ? 1.98 : kind === 'Bounce' ? 1.08 : 1.35) *
+          a.p.height) /
+        183,
+    }
+    a.g.dribble.active = a.g.dribble.queued = undefined
+    a.serve = { point: this.ball, kind }
+    const gather =
+      kind === 'Overhead' || kind === 'Alley-Oop'
+        ? 0.106
+        : kind === 'Chest'
+          ? Math.min(0.105, Math.max(0.055, duration * 0.14))
+          : 0.082
     this.pass = {
+      gather,
+      release,
       from: a,
       to,
       kind,
@@ -330,25 +358,39 @@ export class Match {
       },
     }
     a.stat.passes++
-    a.passTime = 0.3
+    a.passTime = 0.21 + gather
     a.pay(0.07)
     this.owner = -1
     this.age = 0
     this.say(kind)
   }
   advancePass(p: Pass) {
-    const u = Math.min(1, this.age / p.duration),
-      k = p.kind
-    const lerp = (a: number, b: number) => a + (b - a) * u
+    const gather = p.gather
+    const k = p.kind
+    if (this.age < gather) {
+      const t = mix(this.age / gather, smooth(this.age / gather), 0.48)
+      this.ball = {
+        x: mix(p.start.x, p.release.x, t),
+        y: mix(p.start.y, p.release.y, t),
+        z: mix(p.start.z, p.release.z, t),
+      }
+      p.from.serve!.point = this.ball
+      return
+    }
+    p.from.serve!.point = p.release
+    const u = Math.min(1, (this.age - gather) / (p.duration - gather))
     this.ball = {
-      x: lerp(p.start.x, p.end.x),
-      z: lerp(p.start.z, p.end.z),
+      x: mix(p.release.x, p.end.x, u),
+      z: mix(p.release.z, p.end.z, u),
       y:
         k === 'Bounce'
-          ? 0.13 + Math.abs(2 * u - 1) * ((u < 0.5 ? p.start.y : p.end.y) - 0.13)
-          : lerp(p.start.y, p.end.y) +
-            Math.sin(Math.PI * u) * (k === 'Overhead' || k === 'Alley-Oop' ? 1.39 : 0.27),
+          ? tuning.radius +
+            Math.abs(2 * u - 1) * ((u < 0.5 ? p.release.y : p.end.y) - tuning.radius)
+          : mix(p.release.y, p.end.y, u) +
+            Math.sin(Math.PI * u) *
+              (k === 'Overhead' || k === 'Alley-Oop' ? 1.39 : k === 'Push' ? 0.1 : 0.27),
     }
+    if (u > 0.62) p.to.receive = this.ball
     for (const a of this.team(1 - this.offense)) {
       if (
         dist(a.s, this.ball) < (a.input.stance ? 0.59 : 0.39) &&
@@ -389,9 +431,11 @@ export class Match {
     const path = close
       ? finishPath(a, a.sequence!, pressure, this.random())
       : trajectory(a.s, a.p, j.onTarget, j.timing === 'Zu früh')
+    const delay = close ? 0 : (1 - a.g.preparation) * tuning.gather
+    if (!close) a.release = { from: a.pose(true), target: path.start, delay }
     a.g.cancelShot()
     a.g.dribble.active = a.g.dribble.queued = undefined
-    a.follow = close ? 0.38 : 0.26
+    a.follow = 0.38 + delay
     a.pay(0.24)
     this.shot = { by: a, value: close ? 2 : j.value, gate: new BasketGate(), blocked: false }
     if (!this.opening) {
@@ -409,8 +453,17 @@ export class Match {
     )
     this.ball = path.start
     this.loose(path.velocity)
+    if (delay) {
+      this.age = -delay
+      this.ball = a.release!.from.ball
+    }
   }
   flight() {
+    if (this.age < 0 && this.shot?.by.release) {
+      this.ball = this.shot.by.pose(false).ball
+      return
+    }
+    if (this.age <= dt && this.shot?.by.release?.delay) this.ball = this.shot.by.release.target
     const prev = this.ball
     const b = (this.ball = this.physics.step())
     this.velocity = { x: (b.x - prev.x) / dt, y: (b.y - prev.y) / dt, z: (b.z - prev.z) / dt }
@@ -568,6 +621,7 @@ export class Match {
     ] as const)
       a[k] = Math.max(0, a[k] - dt)
     if (!a.follow && !a.wind) {
+      a.release = undefined
       a.finish = ''
       a.sequence = undefined
     }

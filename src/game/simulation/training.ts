@@ -246,7 +246,7 @@ export class Training {
     const ratio = moved / dt / speed
     s.intensity += (Math.min(1, ratio / options.sprint) - s.intensity) * (1 - Math.exp(-dt * 22))
     s.brake = Math.max(s.brake - dt * 5, braking || reversing ? Math.min(1, before / speed) : 0)
-    s.stride += moved * (2.98 - 0.54 * s.intensity)
+    s.stride += moved * (3.4 - 0.75 * s.intensity) * (183 / p.height)
     const [stand, run, fast] = t.dribble
     const hz =
       stand +

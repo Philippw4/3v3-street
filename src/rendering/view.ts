@@ -185,8 +185,12 @@ export function createView(canvas: HTMLCanvasElement) {
     spot.position.set(local.x, 0.04, local.z)
     hint.setEnabled(!!f.indicator)
     if (f.indicator) hint.position.set(f.indicator.x, 0.035, f.indicator.z)
+    const travel = f.owner < 0 ? 0.95 : 1.8
+    ball.rotation.z +=
+      Math.max(-0.55, Math.min(0.55, (f.ball.x - ball.position.x) * travel)) +
+      delta * (f.owner < 0 ? 5 : 1.2)
+    ball.rotation.x += Math.max(-0.55, Math.min(0.55, (ball.position.z - f.ball.z) * travel))
     ball.position.set(f.ball.x, f.ball.y, f.ball.z)
-    ball.rotation.z += delta * 6
     ballShadow.position.set(f.ball.x, 0.019, f.ball.z)
     ballShadow.visibility = 0.78
     scene.render()
