@@ -12,17 +12,21 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Streetball 3v3 · Urban Street</title>
     <link rel="icon" href="/3v3-street/assets/ball-CU5GgBX0.svg" />
-    <script type="module" crossorigin src="/3v3-street/assets/index-DQaSjCHi.js"></script>
-    <link rel="stylesheet" crossorigin href="/3v3-street/assets/index-KezVjyV-.css">
+    <script type="module" crossorigin src="/3v3-street/assets/index-CGru_zCr.js"></script>
+    <link rel="stylesheet" crossorigin href="/3v3-street/assets/index-B7QPgdtP.css">
   </head>
   <body>
     <canvas id="art" aria-hidden="true"></canvas>
     <canvas id="view" aria-label="3D-Spielfeld und Spieler"></canvas>
-    <dialog id="install">
+    <dialog id="install" class="scroll">
       <h2>Streetball als App</h2>
       <p>
         iPhone in Safari öffnen, auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen. Danach über
         das App-Icon starten.
+      </p>
+      <p>
+        Safari kann seine Leisten beim Surfen einblenden. Im App-Modus startest du ohne die üblichen
+        Browserleisten.
       </p>
       <p>Auf Android im Browsermenü „App installieren“ wählen.</p>
       <form method="dialog"><button>Verstanden</button></form>
@@ -30,13 +34,13 @@
     <main id="menu">
       <header>
         <h1><img src="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2054'%3e%3cg%20fill='%23ffd226'%3e%3ccircle%20cx='37'%20cy='27'%20r='25'/%3e%3cpath%20d='M0%2019h23l-2%205H6zm1%2010h22v5H7zm7%2010h14l4%205H14z'/%3e%3c/g%3e%3cg%20stroke='%23111114'%20fill='none'%20stroke-width='2.8'%3e%3cpath%20d='M16%2043%2058%2011M20%206q14%206%2020%2018t11%2024M34%201q-2%2017-22%2026m50-1Q41%2029%2035%2053'/%3e%3c/g%3e%3c/svg%3e" alt="" />Streetball <em>3v3</em></h1>
-        <div class="tools">
-          <button id="online" class="playmode">Online spielen</button
-          ><button id="solo" class="playmode">Gegen KI</button>
-          <button id="layout">Layout</button>
-          <button id="full">Vollbild</button
-          ><button id="fps" aria-pressed="false">FPS <span></span></button><small>v0.2.0</small>
-        </div>
+        <small>v0.2.1</small>
+        <nav class="tools" aria-label="Einstellungen">
+          <button id="fps" aria-pressed="false">FPS <span></span></button>
+          <button id="layout">Tastenlayout</button>
+          <button id="full">Vollbild</button>
+          <button id="appHelp">App installieren</button>
+        </nav>
       </header>
       <section id="roster">
         <h2><i></i>Spieler wählen</h2>
@@ -52,19 +56,12 @@
           <div id="ovr"></div>
         </div>
         <div id="stats"></div>
-        <div id="action">
-          <div class="venue">
-            <svg viewBox="0 0 24 24">
-              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" /></svg
-            >Urban Street <b>Freies Training</b>
-          </div>
-          <button id="start" disabled>
-            Training starten
-            <svg viewBox="0 0 30 24"><path d="m3 2 10 10-10 10M15 2l10 10-10 10" /></svg>
-          </button>
-        </div>
       </section>
+      <nav id="action" aria-label="Spielmodus">
+        <button id="online">Online spielen</button>
+        <button id="solo">Gegen KI</button>
+        <button id="start" disabled>Freies Training</button>
+      </nav>
     </main>
     <section id="arena" hidden>
       <div id="tags"></div>
@@ -72,7 +69,10 @@
         <div id="mstick" hidden><i></i></div>
       </div>
       <div id="board">
-        <div id="line"><strong id="teams"></strong><strong id="timer"></strong></div>
+        <div id="line">
+          <strong id="teams"></strong><strong id="timer" aria-label="Shotclock"></strong>
+        </div>
+        <div id="possession"></div>
         <div id="myName"></div>
         <div id="power"><i></i></div>
       </div>
@@ -238,7 +238,7 @@
       <div class="labrow">
         <button id="copy">Kopieren</button><button id="defaults">Alles zurücksetzen</button>
       </div>
-      <output id="notice"></output>
+      <output id="labStatus"></output>
       <textarea id="export" readonly hidden aria-label="Export"></textarea>
     </aside>
     <pre id="metrics" hidden></pre>
