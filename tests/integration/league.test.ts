@@ -87,3 +87,49 @@ for (const n of [1, 2, 3])
         60000,
       )
     }
+
+test('Kontrollierter Ballbesitz der KI zählt Pass und Wurf getrennt', () => {
+  physics.clear()
+  const m = coach(new Match(physics, 3, lineups(3, [[], []]), 1, () => 0))
+  m.set('Live')
+  const [guard, wing] = m.actors
+  for (const a of m.actors) a.slot.bot = a === guard
+  m.time = 1
+  m.action(wing.id, 'call')
+  m.tick()
+  expect(m.pass?.to).toBe(wing)
+  expect(guard.stat.passes).toBe(1)
+  expect(guard.stat.attempts).toBe(0)
+  for (let i = 0; i < 100 && m.pass; i++) m.tick()
+  expect(m.owner).toBe(wing.id)
+  guard.slot.bot = false
+  wing.slot.bot = true
+  m.clock = 1.2
+  m.random = () => 0.5
+  for (let i = 0; i < 130 && !m.shot; i++) m.tick()
+  expect(m.shot?.by).toBe(wing)
+  expect(wing.stat.attempts).toBe(1)
+  expect(wing.stat.passes).toBe(0)
+  m.set('Ende')
+  const result = m.snapshot()
+  expect(result.actors[0].stat?.passes).toBe(1)
+  expect(result.actors[1].stat?.attempts).toBe(1)
+})
+test('Sieben freie Dreier können ein Spiel ohne gegnerischen Ballbesitz beenden', () => {
+  physics.clear()
+  const m = new Match(physics, 3, lineups(3, [[], []]), 2, () => 0.499)
+  const guard = m.actors[0]
+  guard.slot.bot = m.actors[1].slot.bot = false
+  m.set('Live')
+  for (let j = 0; j < 7; j++) {
+    expect(m.owner).toBe(guard.id)
+    m.action(guard.id, 'shoot')
+    for (let i = 0; i < 84; i++) m.tick()
+    m.action(guard.id, 'release')
+    for (let i = 0; i < 600 && m.score[0] < 3 * (j + 1); i++) m.tick()
+    expect(m.score).toEqual([3 * (j + 1), 0])
+    for (let i = 0; i < 360 && !m.live && m.phase !== 'Ende'; i++) m.tick()
+  }
+  expect(m.phase).toBe('Ende')
+  for (const bot of m.actors.slice(2)) expect(bot.stat.attempts + bot.stat.passes).toBe(0)
+})

@@ -108,3 +108,9 @@ Raster für Auswahl und Aktionen, PWA-Erkennung, kompakter Teamstand, adaptive B
 ## 006 E · Regression und Freigabevorbereitung
 
 Sieben Vergleichsläufe, Lasttest, WebSocket-Duelle, neue Telemetrie- und Touchprüfungen. Nach npm ci bestanden beide Builds, Lint, Typprüfung und 151 Tests. Lokaler Chromium- und WebKit-Gesamtlauf gestartet. Endstatus in PR und Prüfbericht abgleichen. Messwerte in PERFORMANCE, Tests in TESTING, Rückkehr zu v0.2.0 in DEPLOYMENT. alpha-3 gemeinsam ausrollen, erst nach Freigabe. Kein Merge oder Deployment.
+
+## 007 A · Ausgangslage
+
+GitHub Actions 53220484531, Versuch 2 erfolgreich. Das 21:0 in Versuch 1 nach sieben Dreiern setzt keine KI-Offensive voraus. Nach Treffern behält der Angriff den Ball. Die automatisierten Teamkollegen passten einander zu. Keine Evidenz für einen Statistikdefekt. Zwei bestandene Havok-Fälle isolieren die freie Serie bei ruhender Abwehr sowie KI-Pass nach Ruf und KI-Wurf bei knapper Uhr einschließlich Statistik. Im E2E bekommt der Bot gezielt einen Pass. Die bisherige Aktivitätsprüfung bleibt erhalten.
+
+Sicherung als geprüftes Git-Bundle mit main a4b9f25 und gh-pages 8087861. Referenz in Chromium mit Softwaregrafik auf Medium, 844 × 390, je 24 Intervalle. 3v3 lokal 3,12 FPS und online 4,36 FPS mit 111 Draw Calls. Sechs Räume, 30 Sekunden, rund 120 Hz, 30,8 % Prozess-CPU, 107,7 MiB RSS, bei 100 ms RTT 19,34 kB/s. Weiter mit B bis F. Keine Veröffentlichung.

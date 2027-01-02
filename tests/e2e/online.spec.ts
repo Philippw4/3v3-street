@@ -38,6 +38,10 @@ async function keys(p: Page, id: number) {
         if (passed < 2) {
           key('Digit1', 45)
           passed++
+        } else if (passed === 2) {
+          // Make-it-take-it can otherwise end 21–0 without any offensive touch for a bot.
+          key('Digit2', 45)
+          passed++
         } else key('Space', id ? 665 : 700)
         touched = now
       }
